@@ -1,0 +1,11 @@
+tcc -v: tcc version 0.9.28rc 2026-09-04 mob@0fb54300 (AArch64 Darwin)
+tcc path: the first tcc on PATH
+node --version: v23.10.0
+wasm-validate --version: 1.0.39
+wasm-objdump --version: 1.0.39
+The gate uses node, wasm-validate and wasm-objdump from /opt/homebrew/bin.
+make --version: GNU Make 3.81
+git --version: git version 2.50.1 (Apple Git-155)
+uname -srm: Darwin 25.4.0 arm64
+Kit validation: make -C hosts/tcc-wasm check GREEN on 2026-10-08.
+S0 gate: make check GREEN on 2026-12-18.
