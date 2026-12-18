@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def outside : Nat := fold (fun (n : Nat) => n) 0 18446744073709551615

@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def expose : Sum Unit Unit := truncRec (fun (b : Bool) => boolIf b (inl unit) (inr unit)) (squash true)

@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+postulate mystery : Path Bool true false

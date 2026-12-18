@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def confusion : Path E (score (rat 0 1)) (gate false) := refl

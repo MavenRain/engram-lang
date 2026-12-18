@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def unsupported : Nat -> Q := fun (n : Nat) => rat 1 (natSub n 1)

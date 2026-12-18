@@ -1,0 +1,3 @@
+def sentinel : Nat := 7
+def forgotten : Trunc Bool := squash true
+def expose : Prod Unit Bool := truncRec (fun (b : Bool) => pair unit b) forgotten

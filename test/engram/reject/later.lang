@@ -1,0 +1,3 @@
+def sentinel : Nat := 7
+def cycle : Bool := other
+def other : Bool := cycle

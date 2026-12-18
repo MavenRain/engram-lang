@@ -1,8 +1,7 @@
 # engram-lang plan
 
-Slice S0, 2026-12-18. An item with the mark USER is a requirement or a choice
-from the user. All other items are default readings. S1 asks the user to
-confirm them (section 12).
+Slice S2, 2026-12-18. USER marks a requirement or a user choice.
+Section 1 records the answers. The other design choices are proposals.
 
 ## 1. Requirements and fixed choices
 
@@ -47,15 +46,45 @@ confirm them (section 12).
     measurement of actual agent traffic and payments before larger work.
 16. USER. Name: engram-lang. The repository is public.
 
-## 2. Default readings
+### S1 decisions
 
-1. The three additions are namespaced GGUF metadata sections
-   (`engram.index.*`, `engram.memory.*`, `engram.decode.*`). The base tensors
-   do not change. Not verified: that stock llama.cpp and Ollama load such a
-   file. S1 probes this.
-2. Memory keys need frozen forward evaluations of the base model. Candidate:
-   a pinned llama.cpp for real models and a small C forward pass for fixture
-   models. No parameter changes.
+The numbers match the questions in section 12.
+
+1. USER 2026-12-18. Use Dedekind dimensions for `Path` and `PathP`.
+   Use twisted directed dimensions for executions.
+2. USER 2026-12-18. The typed holes are in engram-lang itself.
+3. USER 2026-12-18. Put memory keys in extra tensors. Put the rest in
+   GGUF metadata.
+4. USER 2026-12-18. Write the forward pass in our own C code for all
+   models, including fixtures.
+5. USER 2026-12-18. Round hidden states to fixed point with a declared
+   scale to form integer keys.
+6. USER 2026-12-18. The tests generate a tiny GGUF fixture.
+7. USER 2026-12-18. Start with an exact scan only.
+8. USER 2026-12-18. Use a FRI STARK for execution proofs.
+9. USER 2026-12-18. Prove the compile and decode traces. Include the
+   forward pass for fixture models. For other models bind committed
+   outputs to the base GGUF hash.
+10. USER 2026-12-18. Use one SQLite file.
+11. USER 2026-12-18. Choose a non-lattice post-quantum hash for
+    definition identity.
+12. USER 2026-12-18. Mark the stock target's different probability law
+    with a metadata key and a README warning.
+13. USER 2026-12-18. Wait for S12 and separate approval before listing
+    the service or offering a paid endpoint.
+
+S1 selects SHA3-512 for decision 11. The user set the criterion and left
+the algorithm to the project. [FIPS 202](https://csrc.nist.gov/pubs/fips/202/final)
+defines this permutation-based hash. Keep all 64 bytes. Quantum collision
+resistance is an assumption. The choice alone proves no security theorem.
+
+## 2. Design readings
+
+1. Keep base tensors unchanged. Use `engram.index.*`, `engram.memory.*`
+   and `engram.decode.*` metadata. Store key vectors in separate tensors.
+   See `probe/CAPABILITY.md` for the limits of stock loading.
+2. Generate memory keys with the project's frozen C forward pass.
+   Record the scale and rounding rule. Keep the first scan exact.
 3. The reference decoder uses exact arithmetic: integer keys, the Gram triple
    in Z[X]/(X^n + 1), the kernel max(0, c)^2, top-k with ties, and rational
    numbers only. It has no floating-point square root.
@@ -70,12 +99,11 @@ confirm them (section 12).
    series is a first-class object.
 7. Interval reading: Dedekind dimensions for `Path` and `PathP`, twisted
    directed dimensions for executions.
-8. Execution proofs are hash-based (a FRI STARK or Ligero). The predictor
-   outputs are committed inputs that bind to the hash of the base GGUF. A
-   proof of the transformer forward pass is out of the first scope.
+8. A FRI STARK covers the compile and decode traces. It includes the
+   fixture forward pass. Other model outputs enter as committed inputs.
 9. The database is one SQLite file. A hash identifies a definition. An
    import names a definition hash in the database file of another program.
-10. No endpoint, registry entry, price or payment exists at S0.
+10. No endpoint, registry entry, price or payment exists at S1.
 
 ## 3. Base types and operations
 
@@ -114,8 +142,12 @@ the interpolation `p = (alpha * b + v) / (alpha + V)`; the residual series;
   (prefix and suffix).
 - Kernel features that stay: Glue, computational paths, local truncation.
 
-`formers/FORMERS.md` and `formers/tcc-wasm.md` hold the kit list. S1 maps
-that list to the formers above and marks each former as kept or removed.
+`SPEC.md` section 3 maps each kit former to this boundary.
+`formers/FORMERS.md` and `formers/tcc-wasm.md` describe the kit.
+
+S2 gives the [finite kernel rules](KERNEL.md). Small set paths
+compute by transport. Execution axes carry a directed budget.
+S4 must supply the remaining presentations and descent checks.
 
 ## 5. Safety
 
@@ -129,11 +161,17 @@ that list to the formers above and marks each former as kept or removed.
 - The claim covers programs in the language. The C code of the compiler,
   the sampler and the proxy is tested, not proved.
 
+S2 checks an entire file before evaluating an entry. Arithmetic
+uses checked bounds, including in proofs. The checker can refuse a
+safe term outside its supported fragment. Exhaustion is inconclusive.
+The kit sample keeps its old behavior for comparison.
+
 ## 6. Database and transactions
 
 - One file holds all definitions in typed, resolved and checked form.
-- The key of a definition is the hash of its content. A name is a row that
-  points to a hash, so a rename changes one row.
+- The key is SHA3-512 of a domain tag and a canonical encoding of the
+  resolved definition. References contain hashes. Names live in separate
+  rows. A rename changes one binding and visits no callers.
 - `langc add` is one transaction. It checks the new text, reuses typing for
   unchanged hashes, and runs each affected test, contract and proof. On a
   failure nothing changes.
@@ -144,22 +182,30 @@ that list to the formers above and marks each former as kept or removed.
 
 | Target | Output | Probability law |
 |---|---|---|
-| llama.cpp native | One GGUF file with the three sections, and a C sampler built against `llama.h`. | The law of the design. |
+| llama.cpp native | One augmented GGUF and a C sampler built against `llama.h`. The adapter reads the key tensors. | The law of the design. |
 | Ollama bundle | The same GGUF, a Modelfile and a local proxy for the Ollama API. | The law of the design. |
-| Stock runtime | A GBNF grammar from the admissibility upper bound, and compiler facts in the prompt template. | Different. The memory is not used. |
+| Stock runtime | Base tensors, a GBNF upper bound and prompt facts. Warn in the README and set `engram.decode.law` to `stock-upper-bound`. | Different. The memory is not used. |
 | Sidecar GGUF | The base file stays identical. A second GGUF holds the three sections and names the base by hash. | The law of the design, with the sampler or the proxy. |
 
 The exact reference decoder is always built. It is the test oracle for all
 targets on small fixture models. A closed `Target` type selects the targets
 of a build.
 
+These are target contracts. [The S1 probe](../probe/CAPABILITY.md)
+found that stock llama.cpp build 12774 accepted extra metadata but
+refused an extra key tensor. Keep the tensor in memory-bearing packages.
+S8 must test a checked base view for consumers that require exactly the
+model tensors. S9 must test Ollama separately. The stock export omits
+the unused key tensor. Never silently downgrade an exact target.
+
 ## 8. Execution proofs
 
-- Statement: this output came from this program, this base model hash and
-  this input, by the semantics of the language.
-- System: hash-based and transparent, with no lattice assumption.
-- First scope: the compile trace and the decode trace. Model outputs enter
-  as committed inputs.
+- Bind the program, base model hash, input, model observations, randomness
+  and output. Prove the compile and decode traces by a transparent
+  hash-based FRI STARK with no lattice assumption. Require zero knowledge.
+- Prove the forward pass on generated fixtures. For other models the
+  statement is conditional on committed observations. A commitment alone
+  does not check the forward computation.
 - No claim of quantum soundness is made without a written proof or a cited
   theorem for the exact construction.
 
@@ -169,7 +215,8 @@ of a build.
   token-count comparison against Python and Rust.
 - S12: discovery files, an OpenAPI description, funding files, a price
   proposal, one paid endpoint and a measurement of traffic and payments.
-- A registry entry or a paid endpoint needs a go-ahead from the user.
+- A registry entry or a paid endpoint must wait for S12 and a new
+  go-ahead from the user.
 - Current funding link: https://github.com/sponsors/MavenRain
 
 ## 10. Slices
@@ -177,8 +224,8 @@ of a build.
 | Slice | Content |
 |---|---|
 | S0 | Kit, design, plan. Done. |
-| S1 | Answers to section 12, SPEC.md, host and loader probes. |
-| S2 | Kernel and refusal of unsafe programs. |
+| S1 | Decisions in section 1, SPEC.md, host, loader and size probes. Done. |
+| S2 | Kernel and refusal of unsafe programs. Finite fragment in [KERNEL](KERNEL.md). |
 | S3 | Database, transactions, imports. |
 | S4 | Type formers. |
 | S5 | GGUF reader and writer. Semantic index. |
@@ -186,24 +233,28 @@ of a build.
 | S7 | Decoding specification and the exact reference decoder. First test: the worked example of the design, result (1/4, 3/4, 0). |
 | S8 | llama.cpp native target and sidecar target. |
 | S9 | Ollama bundle and stock-runtime target. |
-| S10 | Execution proofs. |
+| S10 | Compile, decode and fixture forward proofs with a FRI STARK. |
 | S11 | Agent tools (section 9). |
 | S12 | Discovery, pricing, funding, endpoint, measurement. |
 
 ## 11. Risks
 
-1. A stock loader can refuse or ignore large metadata sections.
+1. The tested stock model loader refused an extra tensor. One U8 array
+   loaded at 64 MiB. The maximum and other loaders are unknown.
 2. The exact decoder is exponential in the token budget. A practical
    decoder needs a search limit and must report it.
 3. The design says that its equations are not machine checked.
-4. A proof of a real forward pass is too expensive at this time.
+4. A proof of a real forward pass remains outside the initial scope.
 5. A univalent cubical kernel in C is a large task.
 6. The kit writes WebAssembly. A GGUF writer must replace that writer.
 7. The market claims in the agent brief are not verified.
 
-## 12. Questions for S1
+## 12. S1 question record
 
-Each question has one default (a). The user selects one option.
+The original choices below are historical. The dated decisions in
+section 1 govern. The selections were 1a, 2a, 3b, 4b, 5a, 6a, 7a, 8a,
+9b, 10a, a written criterion for 11, 12a and 13a. The original reading
+8 covered compile and decode traces with committed model outputs.
 
 1. Interval: (a) reading 7; (b) one twisted interval for paths and
    executions; (c) other.
@@ -232,5 +283,6 @@ Each question has one default (a). The user selects one option.
 ## 13. Sources
 
 - `design/DESIGN.md`: "Typed completion as a weighted language".
-- The request and answers of the user, 2026-12-18.
+- The request, seed choices and 13 S1 answers of the user, 2026-12-18.
+- `SPEC.md` and `probe/CAPABILITY.md` for the S1 contract and evidence.
 - lang-template, host kit tcc-wasm (`docs/host/README.md`).

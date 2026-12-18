@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def impossible : Unit -> Empty := absurd

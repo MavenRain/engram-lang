@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def notProof : Path Bool true false := line i => branch i true false

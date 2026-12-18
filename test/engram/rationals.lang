@@ -1,0 +1,8 @@
+-- Substitution and observation must agree on reduced rationals.
+def passQ : Q -> Q := fun (q : Q) => q
+def viaMap : Nat -> Q := fun (n : Nat) => passQ (rat n 2)
+def reduction : Path (Prod Q Q) (pair (viaMap 2) (viaMap 6))
+  (pair (rat 1 1) (rat 3 1)) := refl
+def identical : Path Q (viaMap 4) (rat 2 1) := refl
+def impossible : Path Q (viaMap 4) (rat 3 1) -> Empty := absurd
+def distinguish : Path E (score (rat 0 3)) (gate false) -> Empty := absurd

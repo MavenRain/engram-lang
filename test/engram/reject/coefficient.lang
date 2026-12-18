@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def bad : E := multiply (score (rat 9223372036854775808 1)) (score (rat 2 1))

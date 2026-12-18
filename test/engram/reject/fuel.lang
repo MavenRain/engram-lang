@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def tooMany : Bool := fold (fun (b : Bool) => b) false 4097

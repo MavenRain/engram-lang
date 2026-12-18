@@ -1,0 +1,24 @@
+-- Neither of these squares is constant on all four edges.
+def flip : Bool -> Bool := fun (b : Bool) => boolIf b false true
+def swap : Equiv Bool Bool := equiv flip flip
+def turn : Path (Type 0) Bool Bool := ua swap
+def meetSquare : PathP (line i => Path (Type 0) Bool (at turn i)) refl turn :=
+  line i => line j => at turn (meet i j)
+def joinSquare : PathP (line i => Path (Type 0) (at turn i) Bool) turn refl :=
+  line i => line j => at turn (join i j)
+def diagonal : Path (Type 0) Bool Bool :=
+  line k => at (at meetSquare k) k
+def connectionLaw : Path (Path (Type 0) Bool Bool) diagonal turn := refl
+
+-- Transport must be contravariant in a function argument.
+def predicate : Bool -> Bool := fun (b : Bool) => b
+def dual : PathP (line i => at turn i -> Bool) predicate flip :=
+  line i => fun (x : at turn i) => coe (line j => at turn j) i i0 x
+def valueAt : Bool := (at dual i1) false
+def valueLaw : Path Bool valueAt true := refl
+
+-- Path application gives congruence without a new axiom.
+def witnessLine : PathP (line i => at turn i) false true :=
+  line i => coe (line j => at turn j) i0 i false
+def agreement : Path Bool false false :=
+  line i => (at dual i) (at witnessLine i)

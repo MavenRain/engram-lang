@@ -3,9 +3,30 @@ tcc path: the first tcc on PATH
 node --version: v23.10.0
 wasm-validate --version: 1.0.39
 wasm-objdump --version: 1.0.39
-The gate uses node, wasm-validate and wasm-objdump from /opt/homebrew/bin.
+The gate uses node, wasm-validate and wasm-objdump on PATH.
 make --version: GNU Make 3.81
 git --version: git version 2.50.1 (Apple Git-155)
 uname -srm: Darwin 25.4.0 arm64
 Kit validation: make -C hosts/tcc-wasm check GREEN on 2026-10-08.
 S0 gate: make check GREEN on 2026-12-18.
+
+S1 probe host on 2026-12-18
+Seed commit 98181c98522c7462ba2497575c1a98e4108206bb
+Seed tree 64306afb5fab1019d04d1b502b17244063f6eda7
+cc --version gives Apple clang 21.0.0 (clang-2100.0.123.102)
+llama-completion --version gives 1.1.0 (build 12774, commit 171527522)
+llama-gguf from the same llama.cpp 1.1.0 installation
+ggml headers 1.1.1
+Fixture format GGUF v3, F32 Llama, one block, context 256
+Probe only. The planned forward pass uses project C code.
+See probe/CAPABILITY.md for the exact loader flags.
+S1 gate: make check GREEN on 2026-12-18.
+
+S2 kernel host on 2026-12-18
+Same seed, TinyCC, Apple clang, Node and wasm-validate as above.
+TinyCC builds build/engram with C99, -Wall and -Werror.
+Clang checks the guest C sources with -Wextra -Wswitch-enum
+-Wconversion -Wshadow -pedantic -Werror.
+Second build adds -O1 -g -fno-omit-frame-pointer
+-fsanitize=address,undefined -fno-sanitize-recover=all.
+See docs/VALIDATION.md for the guest checks and separate kit gate.

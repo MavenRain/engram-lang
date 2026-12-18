@@ -1,0 +1,4 @@
+def sentinel : Nat := 7
+def include : Unit -> Bool := fun (u : Unit) => true
+def erase : Bool -> Unit := fun (b : Bool) => unit
+def bad : Equiv Unit Bool := equiv include erase

@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def tick : Exec 1 0 := exec t => branch i0 1 0

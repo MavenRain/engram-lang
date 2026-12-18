@@ -1,0 +1,4 @@
+def sentinel : Nat := 7
+def forgotten : Trunc Bool := squash true
+def leak : Unit -> Bool := truncRec
+  (fun (b : Bool) => fun (u : Unit) => b) forgotten

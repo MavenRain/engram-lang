@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def wrong : Bool := cast 42

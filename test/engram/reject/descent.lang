@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def unproved : Bool := bind true (fun (b : Bool) => b)

@@ -1,0 +1,6 @@
+-- Compare a reconstructed pair with an open variable.
+def repack : (s : Sigma (n : Nat) (Eq Nat n 3)) -> Sigma (n : Nat) (Eq Nat n 3) :=
+  fun (s : Sigma (n : Nat) (Eq Nat n 3)) => pack (witness s) (payload s)
+def sigmaEta : (s : Sigma (n : Nat) (Eq Nat n 3)) ->
+    Eq (Sigma (n : Nat) (Eq Nat n 3)) (repack s) s :=
+  fun (s : Sigma (n : Nat) (Eq Nat n 3)) => refl

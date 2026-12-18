@@ -11,9 +11,11 @@ positive probability only to continuations that the compiler can accept.
 
 ## State
 
-This repository is at slice S0. Only the sample language of the host kit
-runs. The engram-lang compiler does not exist. No GGUF file is read or
-written. `docs/STATUS.md` has the details.
+S2 checks and evaluates a [finite kernel](docs/KERNEL.md) of
+[the language](SPEC.md). It computes transport along paths and
+refuses arithmetic that could overflow. The standalone kit and GGUF
+probes remain separate. The compiler cannot yet produce an augmented
+model. See [status](docs/STATUS.md).
 
 ## When to use engram-lang
 
@@ -33,26 +35,39 @@ written. `docs/STATUS.md` has the details.
 | Stock runtime | A GBNF grammar and prompt facts. The probability law is different. |
 | Sidecar GGUF | The base file stays identical. A second GGUF holds the additions. |
 
+**Stock runtime warning.** This target skips memory and has a different
+probability law. A grammar alone can admit ill-typed completions. The
+planned export marks this with `engram.decode.law = stock-upper-bound`.
+The [loader probe](probe/CAPABILITY.md#11-stock-gguf-loader) found that
+the tested llama.cpp build refuses an extra memory tensor.
+
 ## Commands
 
-These commands work now. They build and test the kit sample.
+Build the tools and try the guest kernel.
 
 ```
 make build
-make check
+make check-engram
+build/engram check test/engram/weights.lang
+build/engram eval test/engram/weights.lang projected
+build/engram check test/engram/reject/increment.lang
 ```
 
-`docs/host/README.md` gives the commands of the kit sample language.
+The value is `(true, 1/2)`. The last command should refuse the file
+with `ARITH_ADD` and exit 1. Run `make check` for the separate kit gate.
+`docs/host/README.md` describes its sample language and `build/langc`.
 
 ## Layout
 
 - `design/DESIGN.md`: the design, "Typed completion as a weighted language".
-- `docs/PLAN.md`: requirements, default readings, slices and open questions.
+- `docs/PLAN.md`: requirements, decisions and slices.
 - `docs/STATUS.md` and `docs/VALIDATION.md`: what works and the gate results.
 - `AGENTS.md`: commands and rules for coding agents.
-- `SPEC.md`, `formers/` and `probe/`: templates from the kit. Slice S1 fills
-  them.
-- `src/`, `domain/`, `examples/` and `test/`: the host kit and its sample.
+- `SPEC.md`: the language contract and the mapping of the kit formers.
+- `formers/`: the host kit reference.
+- `probe/CAPABILITY.md`: host and GGUF measurements and reproduction steps.
+- `src/engram/` and `test/engram/` hold the S2 kernel and guest cases.
+- The rest of `src/` and `test/`, plus `domain/` and `examples/`, hold the kit.
 
 ## Funding
 

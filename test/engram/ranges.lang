@@ -1,0 +1,17 @@
+-- Exercise open expressions kept for evaluation.
+def adjust : Nat -> Nat := fun (n : Nat) =>
+  natMul (natSub n 9223372036854775808) 2
+def offset : Nat -> Nat := fun (n : Nat) => natAdd (adjust n) 1
+def limit : Fin 18446744073709551615 -> Nat :=
+  fun (i : Fin 18446744073709551615) => natAdd (index i) 1
+def checked : Nat -> Fin 18446744073709551615 -> Prod Nat Q :=
+  fun (n : Nat) => fun (i : Fin 18446744073709551615) =>
+    pair (boolIf (natLe n 3) (limit i) (offset n)) (rat (adjust n) (limit i))
+def highLaw : Path (Prod Nat Q)
+  (checked 18446744073709551615 1)
+  (pair 18446744073709551615 (rat 9223372036854775807 1)) := refl
+def lowLaw : Path (Prod Nat Q) (checked 0 18446744073709551614)
+  (pair 18446744073709551615 (rat 0 1)) := refl
+def unknownLaw : (n : Nat) -> Path (Prod Nat Q) (checked n 0)
+  (pair (boolIf (natLe n 3) 1 (offset n)) (rat (adjust n) 1)) :=
+  fun (n : Nat) => refl

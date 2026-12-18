@@ -1,0 +1,3 @@
+def sentinel : Nat := 7
+def wrong : (p : Path (Type 0) Bool Bool) -> Path Bool (transport p false) false :=
+  fun (p : Path (Type 0) Bool Bool) => refl

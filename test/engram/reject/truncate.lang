@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def exposed : Bool := truncRec (fun (b : Bool) => b) (squash true)

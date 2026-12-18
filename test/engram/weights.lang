@@ -1,0 +1,16 @@
+-- D0. A legal zero is still legal. Test both coordinates.
+def prior : Q := rat 2 6
+def vote : E := multiply (gate true) (score prior)
+def combine : E := add vote (score (rat 1 6))
+def projected : Prod Bool Q := pair (ok combine) (mass combine)
+def weightLaw : Path (Prod Bool Q) projected (pair true (rat 1 2)) := refl
+
+def legalZero : E := multiply (score (rat 0 1)) vote
+def excluded : E := multiply (gate false) vote
+def zeroLaw : Path (Prod E E) (pair legalZero excluded)
+  (pair (score (rat 0 1)) (gate false)) := refl
+
+def admit : Bool -> E := fun (b : Bool) => multiply (gate b) vote
+def actionLaw : Path (Bool -> E) admit
+  (fun (b : Bool) => boolIf b vote excluded) :=
+  line i => fun (b : Bool) => admit b

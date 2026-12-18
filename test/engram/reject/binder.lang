@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def bad : Bool -> Bool := fun (true : Bool) => true

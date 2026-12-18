@@ -1,0 +1,3 @@
+def sentinel : Nat := 7
+def copy : Nat -> Nat := fun (x : Nat) => x
+def bad : Nat -> Nat := fun (x : Nat) => natAdd (copy x) 1

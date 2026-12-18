@@ -1,0 +1,21 @@
+-- The kit's Nat, indexed families, equality and dependent pairs.
+def squareOf : (n : Nat) -> Nat :=
+  fun (n : Nat) => fold (fun (acc : Nat) => natAdd acc n) 0 n
+def floorSub : Nat := natSub 2 5
+def product : Nat := natMul 6 7
+def compare : Flag := flagIf (natEq product 42) (natLe 3 4) flagNo
+def largest : Nat := 18446744073709551615
+def increment : (n : Nat) -> Nat := fun (n : Nat) => natAdd n 1
+def sizeThree : Lot 3 := makeLot 3 250
+def quoted : Nat := lotPrice sizeThree
+def certified : Sigma (n : Nat) (Eq Nat n 3) := pack 3 refl
+def count : Nat := witness certified
+def verified : Eq Nat count 3 := payload certified
+def lifted : Eq Nat (increment count) (increment 3) := cong increment verified
+def movedLot : Lot 3 := transport (fun (n : Nat) => Lot n) verified sizeThree
+def movedPrice : Nat := lotPrice movedLot
+def polyId : (A : Type 0) -> (x : A) -> A := fun (A : Type 0) (x : A) => x
+def typedId : (A : Type 0) -> (x : A) -> Eq A (polyId A x) x :=
+  fun (A : Type 0) (x : A) => refl
+def byFlag : Eq Flag (polyId Flag flagYes) flagYes := typedId Flag flagYes
+def byNat : Eq Nat (polyId Nat 3) 3 := typedId Nat 3

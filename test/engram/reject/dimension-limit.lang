@@ -1,0 +1,3 @@
+def sentinel : Nat := 7
+def wrong : Path (Path (Path (Path (Path (Path (Path Bool true true) refl refl) refl refl) refl refl) refl refl) refl refl) refl refl :=
+  line i => line j => line k => line l => line m => line n => line o => true

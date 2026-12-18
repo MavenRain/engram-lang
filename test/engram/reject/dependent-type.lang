@@ -1,0 +1,6 @@
+def sentinel : Nat := 7
+def f : Bool -> Fin 2 := fun (b : Bool) => boolIf b 1 0
+def g : Fin 2 -> Bool := fun (i : Fin 2) => natEq (index i) 1
+def e : Equiv Bool (Fin 2) := equiv f g
+def u : Path (Type 0) Bool (Fin 2) := ua e
+def wrong : PathP (line i => at u i) true true := line i => true

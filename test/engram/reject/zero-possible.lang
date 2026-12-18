@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def massOf : Nat -> Q := fun (n : Nat) => rat 1 n

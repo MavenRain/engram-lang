@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def noWork : Nat := fold (fun (x : Nat) => natAdd x 1) 0 0

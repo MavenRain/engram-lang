@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def increment : (n : Nat) -> Nat := fun (n : Nat) => natAdd n 1

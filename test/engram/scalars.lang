@@ -1,0 +1,15 @@
+-- Symbolic scalar maps. Check range and reductions through application.
+def shift : Nat -> Nat := fun (n : Nat) => natSub n 1
+def depends : Nat -> Bool -> Nat :=
+  fun (n : Nat) => fun (b : Bool) => boolIf b (shift n) n
+def half : Nat -> Q := fun (n : Nat) => rat n 2
+def back : Nat -> Nat := fun (n : Nat) => natMul (shift n) 0
+def identity : Nat -> Nat := fun (n : Nat) => depends n false
+def arbitrary : (n : Nat) -> Path (Prod Nat Nat) (pair (identity n) (back n)) (pair n 0) :=
+  fun (n : Nat) => refl
+def stable : (q : Q) -> Path Q (mass (score q)) q := fun (q : Q) => refl
+def forecast : Nat -> E := fun (n : Nat) => score (half n)
+def reduced : Path E (forecast 42) (score (rat 21 1)) := refl
+def period : Nat -> Bool := fun (n : Nat) => natEq (shift n) 0
+def longest : Bool := fold (fun (b : Bool) => boolIf b false true) true 4096
+def foldBoundary : Path Bool longest true := refl

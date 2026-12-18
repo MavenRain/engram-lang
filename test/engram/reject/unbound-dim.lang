@@ -1,0 +1,5 @@
+def sentinel : Nat := 7
+def flip : Bool -> Bool := fun (b : Bool) => boolIf b false true
+def swap : Equiv Bool Bool := equiv flip flip
+def turn : Path (Type 0) Bool Bool := ua swap
+def escape : Type 0 := at turn j

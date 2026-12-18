@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def bad : Nat := natMul 4294967296 4294967296

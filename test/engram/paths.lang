@@ -1,0 +1,35 @@
+-- An observable loop. Its endpoints alone do not determine it.
+def flip : Bool -> Bool := fun (b : Bool) => boolIf b false true
+def swap : Equiv Bool Bool := equiv flip flip
+def turn : Path (Type 0) Bool Bool := ua swap
+def idBool : Bool -> Bool := fun (b : Bool) => b
+def same : Equiv Bool Bool := equiv idBool idBool
+def switched : Bool := transport turn false
+def swapLaw : Path (Prod Bool Bool)
+  (pair switched (transport turn true)) (pair true false) := refl
+
+-- Glue computes on both faces. Reversing a path uses inverse transport.
+def glued : Path (Type 0) Bool Bool :=
+  line i => Glue Bool (face0 i) swap (face1 i) same
+def glueLaw : Path (Path (Type 0) Bool Bool) glued turn := refl
+def roundTrip : Path (Type 0) Bool Bool := compose turn (inv turn)
+def inverseLaw : Path (Path (Type 0) Bool Bool) roundTrip refl := refl
+def decodeLaw : Path (Equiv Bool Bool) (pathEquiv turn) swap := refl
+def encodeLaw : Path (Path (Type 0) Bool Bool) (ua (pathEquiv glued)) glued := refl
+
+def moved : PathP (line i => at turn i) false true :=
+  line i => coe (line j => at turn j) i0 i false
+def viaGlue : PathP (line i => at glued i) false true :=
+  line i => glue (Glue Bool (face0 i) swap (face1 i) same) true
+def endpoints : Path (Prod Bool Bool) (pair (at moved i0) (at viaGlue i1))
+  (pair false true) := refl
+def projected : Path Bool true true :=
+  line i => unglue (Glue Bool (face0 i) swap (face1 i) same) (at viaGlue i)
+def sectionLaw : Path (PathP (line i => at turn i) false true) moved viaGlue := refl
+
+-- Nonconstant inner lines. Check substitution under a second binder.
+def connection : Path (Path (Type 0) Bool Bool) turn turn :=
+  line i => line j => at turn (join j (meet j i))
+def diagonal : Path (Type 0) Bool Bool :=
+  line k => at (at connection k) (meet k (join i0 k))
+def diagonalLaw : Path (Path (Type 0) Bool Bool) diagonal turn := refl

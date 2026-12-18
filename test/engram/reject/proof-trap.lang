@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def falseProof : Path Nat (natAdd 18446744073709551615 1) 0 := refl

@@ -1,0 +1,3 @@
+def sentinel : Nat := 7
+def code : Exec 1 0 := exec t => branch t 1 0
+def castProof : Path (Exec 1 0) code code := refl

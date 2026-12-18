@@ -1,0 +1,115 @@
+#include "kernel.h"
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define ARENA_BYTES (128u * 1024u * 1024u)
+#define CHECK_BUDGET 4000000u
+
+const char *file_name;
+Token *location;
+const char *def_name;
+
+static unsigned char *arena;
+static size_t used;
+static unsigned budget = CHECK_BUDGET;
+
+static void diagnostic(int rc, const char *code, const char *fmt, va_list ap)
+{
+    fprintf(stderr, "engram: %s: %s: %s:%u:%u: ", code,
+            def_name ? def_name : "-", file_name ? file_name : "-",
+            location ? location->line : 1, location ? location->column : 1);
+    vfprintf(stderr, fmt, ap);
+    fputc('\n', stderr);
+    exit(rc);
+}
+
+void fail(const char *code, const char *fmt, ...)
+{
+    va_list ap;
+    va_start(ap, fmt);
+    diagnostic(1, code, fmt, ap);
+    va_end(ap);
+}
+
+void problem(const char *code, const char *fmt, ...)
+{
+    va_list ap;
+    va_start(ap, fmt);
+    diagnostic(2, code, fmt, ap);
+    va_end(ap);
+}
+
+void unknown(const char *why)
+{
+    fprintf(stderr, "engram: INCONCLUSIVE: %s: %s:%u:%u: %s\n",
+            def_name ? def_name : "-", file_name ? file_name : "-",
+            location ? location->line : 1, location ? location->column : 1, why);
+    exit(3);
+}
+
+void charge(void)
+{
+    if (!budget)
+        unknown("checker work limit reached");
+    --budget;
+}
+
+void *allocate(size_t count, size_t width)
+{
+    size_t n;
+    void *p;
+    charge();
+    if (!width || count > (ARENA_BYTES - used) / width)
+        unknown("checker storage limit reached");
+    n = (count * width + 15u) & ~(size_t)15u;
+    p = arena + used;
+    used += n;
+    return p;
+}
+
+int is(const char *x, const char *y)
+{
+    return !strcmp(x, y);
+}
+
+static char *read_source(void)
+{
+    FILE *in = fopen(file_name, "rb");
+    size_t n;
+    char *source;
+    if (!in)
+        problem("IO", "cannot open input");
+    source = allocate(SOURCE_BYTES + 1, 1);
+    n = fread(source, 1, SOURCE_BYTES + 1, in);
+    if (ferror(in) || fclose(in))
+        problem("IO", "cannot read input");
+    if (n > SOURCE_BYTES)
+        problem("IO_SIZE", "source exceeds %d bytes", SOURCE_BYTES);
+    if (memchr(source, 0, n))
+        fail("LEX_BYTE", "NUL byte in source");
+    return source;
+}
+
+int main(int argc, char **argv)
+{
+    int check = argc == 3 && is(argv[1], "check");
+    int eval = argc >= 4 && is(argv[1], "eval");
+    if (!check && !eval)
+        problem("USAGE", "expected check FILE or eval FILE NAME [ARGS...]");
+    file_name = argv[2];
+    arena = calloc(1, ARENA_BYTES);
+    if (!arena)
+        unknown("cannot allocate checker arena");
+    parse(read_source());
+    check_program();
+    if (eval)
+        evaluate(argv[3], argc - 4, argv + 4);
+    else
+        puts("ok");
+    free(arena);
+    if (fflush(stdout) || ferror(stdout))
+        problem("IO", "cannot write result");
+    return 0;
+}

@@ -1,0 +1,5 @@
+-- A directed execution consumes the remaining text budget.
+def tick : Exec 2 1 := exec i => branch i 2 1
+-- The older direction is reversed in the source face.
+def square : Exec 3 0 := exec i j => branch j (branch i 2 3) (branch i 1 0)
+def done : Exec 0 0 := close

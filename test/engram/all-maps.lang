@@ -1,0 +1,20 @@
+-- Quantify over every map in these finite function spaces.
+def etaMap : (f : Bool -> Bool) ->
+  Path (Bool -> Bool) (fun (x : Bool) => f x) f :=
+  fun (f : Bool -> Bool) => line i => fun (x : Bool) => f x
+def exactMap : (f : Bool -> Bool) -> Bool := fun (f : Bool -> Bool) => f false
+def applied : Path Bool (exactMap (fun (b : Bool) => boolIf b false true)) true := refl
+
+-- Check both directions of univalence with nonconstant input.
+def computeUA : (e : Equiv Bool (Fin 2)) ->
+  Path (Equiv Bool (Fin 2)) (pathEquiv (ua e)) e :=
+  fun (e : Equiv Bool (Fin 2)) => refl
+
+def recoverPath : (p : Path (Type 0) Bool Bool) ->
+  Path (Path (Type 0) Bool Bool) (ua (pathEquiv p)) p :=
+  fun (p : Path (Type 0) Bool Bool) => refl
+
+-- There is one function out of an empty domain.
+def emptyMap : Fin 0 -> Bool := absurd
+def unique : (f : Fin 0 -> Bool) -> Path (Fin 0 -> Bool) f emptyMap :=
+  fun (f : Fin 0 -> Bool) => refl

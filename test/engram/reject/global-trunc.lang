@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def falseProof : Path (Prod Bool (Trunc Bool)) (pair true (squash false)) (pair false (squash false)) := refl

@@ -1,0 +1,3 @@
+def sentinel : Nat := 7
+def firstIndex : Fin 2 := 0
+def wrong : Fin 3 := firstIndex

@@ -1,0 +1,27 @@
+-- Reindex a finite observation by a different representation.
+def encode : Bool -> Fin 2 := fun (b : Bool) => boolIf b 1 0
+def decode : Fin 2 -> Bool := fun (i : Fin 2) => natEq (index i) 1
+def code : Equiv Bool (Fin 2) := equiv encode decode
+def change : Path (Type 0) Bool (Fin 2) := ua code
+def result : Fin 2 := transport change true
+def reverse : Bool := transport (inv change) 0
+def isoLaw : Path (Prod (Fin 2) Bool) (pair result reverse) (pair 1 false) := refl
+def item : PathP (line i => at change i) true 1 :=
+  line i => coe (line j => at change j) i0 i true
+
+-- D8. Move the witness and its evidence together.
+def certified : PathP
+  (line i => Sigma (x : at change i) (Path (at change i) x (at item i)))
+  (pack true refl) (pack 1 refl) :=
+  line i => pack (at item i) refl
+def checkIndex : Path (Fin 2) (witness (at certified i1)) 1 := payload (at certified i1)
+
+-- A function domain moves in the opposite direction.
+def before : Bool -> Q := fun (b : Bool) => boolIf b (rat 3 4) (rat 1 4)
+def after : Fin 2 -> Q := fun (i : Fin 2) => before (decode i)
+def measurePath : PathP (line i => (at change i) -> Q) before after :=
+  line i => coe (line j => (at change j) -> Q) i0 i before
+def massLaw : Path Q ((at measurePath i1) result) (rat 3 4) := refl
+
+def proofLine : PathP (line i => Trunc (at change i)) (squash false) (squash 1) :=
+  line i => squash (at item i)

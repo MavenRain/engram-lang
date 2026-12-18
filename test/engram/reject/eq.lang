@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def old : Eq Bool true true := refl

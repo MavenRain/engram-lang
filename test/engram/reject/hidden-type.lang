@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def bad : Trunc (Path Nat 0 (natMul 2 9223372036854775808)) := squash refl

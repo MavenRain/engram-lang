@@ -1,0 +1,5 @@
+-- Well scoped. Its extensional table exceeds the checker budget.
+def sentinel : Nat := 7
+def large : Fin 64 -> Fin 64 -> Fin 64 -> Fin 64 -> Bool :=
+  fun (a : Fin 64) => fun (b : Fin 64) => fun (c : Fin 64) => fun (d : Fin 64) =>
+    natLe (natAdd (index a) (index b)) (natAdd (index c) (index d))

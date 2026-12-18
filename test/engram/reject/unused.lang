@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def left : Bool := boolIf true true (natEq (natMul 2 18446744073709551615) 0)

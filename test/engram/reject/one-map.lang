@@ -1,0 +1,3 @@
+def sentinel : Nat := 7
+def wrong : (f : Bool -> Bool) -> Path Bool (f true) true :=
+  fun (f : Bool -> Bool) => refl

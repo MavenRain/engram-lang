@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def stuck : Nat -> Nat := fun (i : Nat) => boolIf true i (stuck i)

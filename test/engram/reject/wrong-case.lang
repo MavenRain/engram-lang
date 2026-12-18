@@ -1,0 +1,3 @@
+def sentinel : Nat := 7
+def a : Sum Bool Unit := inl true
+def wrong : Bool := either (fun (b : Bool) => b) (fun (b : Bool) => b) a

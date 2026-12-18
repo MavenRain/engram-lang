@@ -1,0 +1,19 @@
+-- D8. Reindex the proposition in a dependent observation.
+def f : Bool -> Fin 2 := fun (b : Bool) => boolIf b 1 0
+def g : Fin 2 -> Bool := fun (i : Fin 2) => natEq (index i) 1
+def e : Equiv Bool (Fin 2) := equiv f g
+def u : Path (Type 0) Bool (Fin 2) := ua e
+def proof : Path (Type 0) (Trunc Bool) (Trunc (Fin 2)) :=
+  line i => Trunc (at u i)
+def original : Sigma (v : Bool) (Trunc Bool) := pack true (squash false)
+def changed : Sigma (v : Bool) (Trunc (Fin 2)) := pack true (squash 1)
+def together : PathP (line i => Sigma (v : Bool) (at proof i)) original changed :=
+  line i => coe (line j => Sigma (v : Bool) (at proof j)) i0 i original
+def p : (Sigma (v : Bool) (Trunc Bool)) -> Q :=
+  fun (x : Sigma (v : Bool) (Trunc Bool)) => boolIf (witness x) (rat 1 2) (rat 0 1)
+def q : (Sigma (v : Bool) (Trunc (Fin 2))) -> Q :=
+  fun (x : Sigma (v : Bool) (Trunc (Fin 2))) => boolIf (witness x) (rat 1 2) (rat 0 1)
+def preserve : PathP (line i => (Sigma (v : Bool) (at proof i)) -> Q) p q :=
+  line i => fun (x : Sigma (v : Bool) (at proof i)) => boolIf (witness x) (rat 1 2) (rat 0 1)
+def agree : Path Q (p original) (q changed) :=
+  line i => (at preserve i) (at together i)

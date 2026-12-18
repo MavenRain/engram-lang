@@ -1,0 +1,8 @@
+-- D1. Forget a derivation only at the named evidence site.
+def seen : Trunc Bool := squash true
+def sameSite : Path (Trunc Bool) seen (squash false) := refl
+def forget : Bool -> Trunc Unit := fun (b : Bool) => squash unit
+def evidence : Trunc Unit := truncRec forget seen
+def useLaw : Path (Trunc Unit) evidence (squash unit) := refl
+def choices : Prod Bool (Trunc Bool) := pair false seen
+def distinguish : Path (Prod Bool (Trunc Bool)) choices (pair false (squash false)) := refl

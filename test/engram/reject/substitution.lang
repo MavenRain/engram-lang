@@ -1,0 +1,6 @@
+def sentinel : Nat := 7
+def flip : Bool -> Bool := fun (b : Bool) => boolIf b false true
+def swap : Equiv Bool Bool := equiv flip flip
+def turn : Path (Type 0) Bool Bool := ua swap
+def wrong : Path (Path (Type 0) Bool Bool) turn turn :=
+  line i => line j => at turn (meet i j)

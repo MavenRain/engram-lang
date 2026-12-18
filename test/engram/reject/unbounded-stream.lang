@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def stream : Nat -> E := fun (n : Nat) => unfold (fun (s : Nat) => s) n n

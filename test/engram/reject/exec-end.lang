@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def wrong : Exec 3 0 := exec t => branch t 2 1

@@ -1,0 +1,4 @@
+def sentinel : Nat := 7
+def outBit : Bool -> Prod E (Bool -> Bool) := fun (b : Bool) => pair (gate b) (fun (v : Bool) => v)
+def word : Fin 4097 -> Bool := fun (i : Fin 4097) => true
+def excessive : E := unfold outBit false word

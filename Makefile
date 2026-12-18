@@ -1,4 +1,4 @@
-# Builds the tcc-wasm kit with TinyCC. See README.md.
+# Engram and the original tcc-wasm kit have separate entry points.
 TCC ?= tcc
 CC ?= cc
 CFLAGS = -std=c99 -Wall -Werror -Isrc
@@ -9,9 +9,25 @@ SRC = src/main.c $(FRONT) $(TARGET)
 FRONT_TOOL = test/fronttool.c $(filter-out src/front/front.c src/front/lower.c,$(FRONT))
 HEADERS = $(wildcard src/*.h src/front/*.h)
 
-.PHONY: build check check-clang clean
+ENGRAM = $(addprefix src/engram/,main.c syntax.c check.c functions.c \
+         observe.c value.c transport.c cube.c path.c execution.c output.c)
+ENGRAM_HEADERS = src/engram/kernel.h src/engram/check.h
+ENGRAM_LAWS = weights bounds observations paths families local execution \
+              all-maps connections scalars result-edge rationals evidence ranges
 
-build: build/langc build/fronttool
+.PHONY: build check check-clang check-engram clean $(addprefix law-,$(ENGRAM_LAWS))
+
+build: build/langc build/fronttool build/engram
+
+build/engram: $(ENGRAM) $(ENGRAM_HEADERS)
+	mkdir -p build
+	$(TCC) $(CFLAGS) -o $@ $(ENGRAM)
+
+check-engram: $(addprefix law-,$(ENGRAM_LAWS))
+	$(CC) $(CLANG_FLAGS) -Wconversion -Wshadow -pedantic $(ENGRAM)
+
+$(addprefix law-,$(ENGRAM_LAWS)): law-%: build/engram test/engram/%.lang
+	build/engram check test/engram/$*.lang
 
 build/domain.c: domain/domain.lang gen/embed.c
 	mkdir -p build

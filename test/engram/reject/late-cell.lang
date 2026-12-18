@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def votes : Fin 3 -> Nat := fun (i : Fin 3) => natAdd (index i) 18446744073709551614

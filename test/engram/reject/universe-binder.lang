@@ -1,0 +1,3 @@
+def sentinel : Nat := 7
+def shadow : (i : Bool) -> PathP (line i => Type 0) Bool Bool :=
+  fun (flag : Bool) => refl

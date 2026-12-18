@@ -1,0 +1,30 @@
+-- The limit counts cells. Even an empty fold checks its step.
+def flip : Bool -> Bool := fun (x : Bool) => boolIf x false true
+def foldLaw : Path (Prod Bool Bool)
+  (pair (fold flip false 0) (fold flip false 5)) (pair false true) := refl
+
+-- D6. Observe the empty word or a derivative along a bounded word.
+def outBit : Bool -> Prod E (Bool -> Bool) :=
+  fun (s : Bool) => pair (gate s) (fun (t : Bool) => boolIf t (flip s) s)
+def emptyWord : Fin 0 -> Bool := absurd
+def three : Fin 3 -> Bool := fun (i : Fin 3) => true
+def emptyObs : E := unfold outBit false emptyWord
+def nextObs : E := unfold outBit false three
+def observeLaw : Path (Prod E E) (pair emptyObs nextObs)
+  (pair (gate false) (gate true)) := refl
+
+-- A tagged missing observation has a real branch.
+def absent : Sum Unit Bool := inl unit
+def present : Sum Unit Bool := inr true
+def asGate : (x : Sum Unit Bool) -> E :=
+  fun (x : Sum Unit Bool) => either (fun (u : Unit) => gate false)
+    (fun (b : Bool) => gate b) x
+def coverageLaw : Path (Prod E E) (pair (asGate absent) (asGate present))
+  (pair (gate false) (gate true)) := refl
+def noIndex : Fin 0 -> E := absurd
+def endOnly : Sum Unit (Fin 0) -> E :=
+  fun (a : Sum Unit (Fin 0)) => either (fun (u : Unit) => gate true) noIndex a
+
+def observation : Sigma (b : Bool) (Path Bool b true) := pack true refl
+def obsLaw : Path (Sigma (b : Bool) (Path Bool b true)) observation
+  (pack (witness observation) (payload observation)) := refl

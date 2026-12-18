@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def square : Nat -> Nat := fun (n : Nat) => natMul n n

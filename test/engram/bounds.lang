@@ -1,0 +1,17 @@
+-- These are checked representations of budgets and indices.
+def largest : Nat := 18446744073709551615
+def increment : (n : Fin 18446744073709551615) -> Nat :=
+  fun (n : Fin 18446744073709551615) => natAdd (index n) 1
+def aligned : Nat := natMul 4294967295 4294967297
+def edgeLaw : Path (Prod Nat Nat)
+  (pair (increment 18446744073709551614) aligned) (pair largest largest) := refl
+
+def keep : Nat -> Nat := fun (n : Nat) => natMul (natAdd n 0) 1
+def clear : Nat -> Nat := fun (n : Nat) => natMul n 0
+def rangeLaw : (n : Nat) -> Path (Prod Nat Nat) (pair (keep n) (clear n)) (pair n 0) :=
+  fun (n : Nat) => refl
+
+def bounded : Fin 16 -> Nat := fun (n : Fin 16) => natMul (index n) (index n)
+def smallLaw : Path (Prod Nat Nat) (pair (bounded 0) (bounded 15)) (pair 0 225) := refl
+def unitWeight : Fin 4 -> Q := fun (i : Fin 4) => rat 1 (natAdd (index i) 1)
+def lastWeight : Path Q (unitWeight 3) (rat 1 4) := refl

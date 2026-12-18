@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def secret : Trunc Nat := squash (natMul 9223372036854775808 2)

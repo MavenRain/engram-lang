@@ -1,0 +1,4 @@
+def sentinel : Nat := 7
+def passQ : Q -> Q := fun (q : Q) => q
+def viaMap : Nat -> Q := fun (n : Nat) => passQ (rat n 2)
+def lie : Path Q (viaMap 2) (rat 1 1) -> Empty := absurd

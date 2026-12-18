@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def impossible : Path Bool true false := refl

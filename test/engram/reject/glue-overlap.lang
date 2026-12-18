@@ -1,0 +1,7 @@
+def sentinel : Nat := 7
+def flip : Bool -> Bool := fun (b : Bool) => boolIf b false true
+def swap : Equiv Bool Bool := equiv flip flip
+def turn : Path (Type 0) Bool Bool := ua swap
+def ident : Bool -> Bool := fun (b : Bool) => b
+def same : Equiv Bool Bool := equiv ident ident
+def wrong : Path (Type 0) Bool Bool := line i => Glue Bool (face0 i) swap (face0 i) same
