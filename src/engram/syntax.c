@@ -1,8 +1,6 @@
 #include "kernel.h"
 #include <string.h>
 
-#define TOKENS 65536
-
 Definition defs[MAX_DEFS];
 int def_count;
 static Token *tokens;
@@ -67,6 +65,16 @@ static int initial(char c)
     return ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z') || c == '_';
 }
 
+int identifier(const char *s)
+{
+    const char *p;
+    if (!initial(*s) || strlen(s) > NAME_BYTES || reserved(s))
+        return 0;
+    for (p = s + 1; *p; ++p)
+        if (!initial(*p) && !digit(*p)) return 0;
+    return 1;
+}
+
 int decimal(const char *s, Nat *out)
 {
     Nat n = 0;
@@ -89,7 +97,10 @@ static void lex(const char *s)
 {
     unsigned line = 1, column = 1;
     int n = 0;
-    tokens = allocate(TOKENS + 2, sizeof(Token));
+    size_t cap = strlen(s);
+    if (cap > TOKEN_LIMIT) cap = TOKEN_LIMIT;
+    pos = 0;
+    tokens = allocate(cap + 2, sizeof(Token));
     while (*s) {
         const char *start = s;
         char *copy;
@@ -113,8 +124,8 @@ static void lex(const char *s)
         location = &tokens[n];
         location->line = line;
         location->column = column;
-        if (n == TOKENS)
-            fail("BOUND_TOKENS", "at most %d tokens", TOKENS);
+        if (n == TOKEN_LIMIT)
+            fail("BOUND_TOKENS", "at most %d tokens", TOKEN_LIMIT);
         if (initial(*s)) {
             while (initial(*s) || digit(*s))
                 ++s;
@@ -306,6 +317,20 @@ static Expr *parse_expr(int depth)
         a->head = e;
         a->body = parse_expr(depth + 1);
         return a;
+    }
+    return e;
+}
+
+Expr *parse_field(const char *text)
+{
+    Expr *e;
+    if (strlen(text) > SOURCE_BYTES)
+        problem("IO_SIZE", "field exceeds source limit");
+    lex(text);
+    e = parse_expr(1);
+    if (!sees("")) {
+        location = &tokens[pos];
+        fail("PARSE_EXPECT", "expected exactly one expression");
     }
     return e;
 }

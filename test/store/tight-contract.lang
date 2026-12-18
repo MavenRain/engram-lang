@@ -1,0 +1,2 @@
+def boundedQuote : (n : Fin 3) -> Path Bool (natLe (natAdd (index n) 1) quote) true :=
+  fun (n : Fin 3) => refl

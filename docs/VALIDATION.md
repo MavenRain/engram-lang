@@ -1,5 +1,95 @@
 # Validation
 
+## S3, 2026-12-18
+
+Use [PIN](../PIN) and the [store replay](STORE.md#replay). The
+[guest files](../test/store) contain the terms and obligations. Run
+each update as a fresh process. Check status, both streams and the
+committed state. A byte comparison uses the closed SQLite file.
+A file digest used for this comparison has no role in guest identity.
+
+### Guest and store
+
+Before storage, the S2 driver returned usage errors for the new
+commands. The positive base file already checked. The hidden false
+path and overflowing body already failed file checking. A usage error
+did not discharge either control.
+
+`make build check-engram` passed 14 positive checks, eight whole-file
+hash runs and the strict C syntax check. The target runs no negative
+cases. The full S2 run below passed all 284 checks on TinyCC and on
+Clang with address and undefined behavior sanitizers. Their byte
+streams agreed. No sanitizer diagnostic appeared.
+
+Each build also passed 677 store checks. The count includes state
+comparisons, setup checks and explicit error outcomes.
+
+| Group | Checks | Evidence |
+|---|---:|---|
+| S2 manifest | 254 | Add and reopen 14 good files. Try hash and add on 112 refusals and one inconclusive file. |
+| Database evaluation | 39 | Match 27 exact values and 12 invalid requests. |
+| Transactions | 98 | Check query rows, reuse, relinking, invalidation and rollback. |
+| Identity and cubical evidence | 39 | Check alpha conversion, capture, repeated slots, type changes and import of a path. |
+| Fan-out and indexing | 53 | Check rename, type assumptions, old names and dependent bounds. |
+| Imports | 88 | Verify sharing, missing or corrupt objects, cycles, conflicts, failed updates and source removal. |
+| Stale data | 27 | Refuse inconsistent content, binding history and live links. |
+| Aggregate limit | 11 | Each 176-definition file fits. Combining them exceeds the token budget. |
+| Interrupted import | 18 | Check prior bytes, reopened state and successful retry. |
+| Store replay | 36 | Check hashes, query rows, revisions and observations from the guide. |
+| Changed operands | 10 | Point to the failing second input and preserve both original values. |
+| Twin bindings | 4 | Edit one of two names that share a stored object. The other name keeps its value. |
+
+A deliberate timeout interrupted an import on a blocking input.
+The timeout itself gives no judgment. The prior state survived.
+The suite made 42 unchanged-state comparisons per build. The final
+edit, import and two replay databases matched byte for byte across
+builds. Integrity and foreign key checks passed on the valid files.
+
+### Controls to replay
+
+Use [the version 1 vectors](STORE.md#definition-identity-version-1).
+OpenSSL independently matched all three and a fourth preimage for
+type `Nat` with body `false`. The fourth key was correct. Import
+refused the body with `TYPE_MISMATCH`. Other controls changed the
+schema, removed a transitive object, changed a slot or key, added
+a cycle or supplied a noncanonical numeral. Check the original
+destination after each failure. Compare objects, refs, bindings,
+links and history. A copy already in the destination must never
+excuse a bad source.
+
+Start each row with a fresh database. Add the named files in order
+from `test/store/`. Append `.lang` to each name.
+
+| Accepted prefix | Next file | Required result |
+|---|---|---|
+| `base` | `unsafe` | `ARITH_ADD`. No early binding. |
+| `base` | `broken-body` | `TYPE_MISMATCH` with the same declared type. |
+| `base` | `wrong` | `TYPE_MISMATCH` at `amount`. |
+| `base` | `bad` | `PATH_END` at `testQuote`, line 8, column 41. |
+| `base`, `tight-contract` | `lower` | `PATH_END` at `boundedQuote`. |
+| `base`, `tight-proof` | `good` | `PATH_END` at `checkedPair`. |
+| `base`, `relink` | `good` | `quote` stays 6. Its dependency now follows `twin`. |
+| `indexed` | `shrink` | `INDEX_RANGE` through `last -> Slot -> size`. |
+| `indexed` | `same-index` | Same value, new key. Recheck five bodies. |
+| `operands` | `wrong-right` | `TYPE_MISMATCH`, line 3, column 31. Follow `due -> fee`. |
+
+In the fan-out check, bind `fan` to 3. Give each caller a distinct
+`natAdd fan N` body. With one caller and with 512 callers,
+`--stats rename fan basePrice` reported one restored object, one
+binding, one event and two row writes. Ordered digests of the caller
+bindings, objects, refs and links stayed fixed. The last caller
+returned 4 and 515 respectively. Its slot named `basePrice`.
+
+### Separate kit
+
+`make check` passed 10 examples, nine parse refusals, 19 checker
+refusals, 32 evaluations, 10 lowerings, 13 Wasm validations and
+813 differential cases with no mismatch. Review and domain
+regressions passed. The separate kit overflow probe still printed
+`trap` with status 0 in both engines. Only its evaluator also
+reported `EVAL_OVERFLOW`. The safe neighbor returned the largest
+Nat in both. No model was run for S3.
+
 ## S2, 2026-12-18
 
 [PIN](../PIN) gives the host tools. [KERNEL](KERNEL.md) states the

@@ -1,0 +1,8 @@
+-- Two bindings share each stored object. Only one of each pair will change.
+def rate : Nat := 2
+def twin : Nat := 2
+def scale : Bool -> Nat := fun (b : Bool) => natAdd rate 1
+def keep : Bool -> Nat := fun (b : Bool) => natAdd twin 1
+def amount : Nat := natAdd rate 1
+def untouched : Nat := natAdd twin 1
+def fixed : Path Nat (keep true) 3 := refl

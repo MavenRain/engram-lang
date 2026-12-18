@@ -1,8 +1,9 @@
 # engram-lang specification
 
-S2, 2026-12-18. This is the language contract. The [kernel](docs/KERNEL.md)
-implements a finite fragment of sections 2-4. Later slices add storage,
-the other presentations and the model targets. The kit sample and
+S3, 2026-12-18. This is the language contract. The [kernel](docs/KERNEL.md)
+implements a finite fragment of sections 2-4. The [store](docs/STORE.md)
+implements the database rules in section 8. Later slices add the other
+presentations and the model targets. The kit sample and
 stock llama.cpp probes remain independent.
 
 ## 1. Purpose
@@ -426,7 +427,7 @@ arithmetic bound, select a total representation or refuse. Require
 successful results from evaluation and emission, including proof
 computations. A process exit code alone cannot certify safety.
 
-In S2 the guest kernel has no lowering command. Its evaluator uses
+The guest kernel has no lowering command. Its evaluator uses
 a checked finite result and a bounded arithmetic plan. The kit
 evaluator and Wasm writer remain available only for kit input.
 
@@ -444,6 +445,15 @@ unchanged. Run every affected test, contract and proof. Roll back on
 any failure. Report the failing span, obligation and dependency chain.
 Support queries by name, hash, type, references, callers, dependents and
 history.
+
+[STORE](docs/STORE.md) specifies version 1 of the encoding and schema.
+It defines the query results and limits. Hashes identify resolved
+syntax. Definition names and live edit links are separate. A live
+edit follows binding references. An import pins a content hash.
+Both obey the same finite judgments as file input. A test, contract
+or proof states its claim as a type with checked evidence. An arbitrary
+Boolean result makes no assertion. A check that exhausts a bound gives
+no judgment. Stored bytes alone give no typing evidence.
 
 The S10 goal is a transparent zero-knowledge FRI STARK with no lattice
 assumption. Bind the input, program, world, model, parameters, randomness
@@ -485,6 +495,6 @@ details remain open.
 | S11 | Canonical printer, JSON checks, agent tools and token counts. |
 | S12 | Discovery and paid service, subject to separate approval. |
 
-2026-12-18. S1 specifies the work. S2 checks the finite fragment. See
-[STATUS](docs/STATUS.md) and [VALIDATION](docs/VALIDATION.md) for the
+2026-12-18. S1 specifies the work. S2 checks the finite fragment.
+S3 stores and updates its definitions. See [STATUS](docs/STATUS.md) and [VALIDATION](docs/VALIDATION.md) for the
 boundary of the measurements.

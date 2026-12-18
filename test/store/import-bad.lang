@@ -1,0 +1,2 @@
+def halfAdded : Nat := price
+def forged : Path Nat halfAdded 0 := refl

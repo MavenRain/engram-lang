@@ -1,0 +1,11 @@
+def fee : Nat := 002
+def sumOf : Nat := natAdd (fee) 1
+def different : Nat := natMul fee 1
+def small : Fin 3 := 2
+def computed : Nat := natAdd 1 1
+def agree : Path (Prod Nat Nat) (pair computed (index small)) (pair fee fee) := refl
+def leftId : Bool -> Bool := fun (a : Bool) => a
+def rightId : Bool -> Bool := fun (b : Bool) => b
+def capture : Bool -> Bool -> Bool := fun (x : Bool) => fun (y : Bool) => x
+def innermost : Bool -> Bool -> Bool := fun (p : Bool) => fun (q : Bool) => q
+def mapTest : Path (Bool -> Bool) leftId rightId := refl

@@ -1,0 +1,2 @@
+def joined : Nat := natAdd rate 1
+def earlier : Path Nat joined 4 := refl

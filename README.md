@@ -11,11 +11,12 @@ positive probability only to continuations that the compiler can accept.
 
 ## State
 
-S2 checks and evaluates a [finite kernel](docs/KERNEL.md) of
-[the language](SPEC.md). It computes transport along paths and
-refuses arithmetic that could overflow. The standalone kit and GGUF
-probes remain separate. The compiler cannot yet produce an augmented
-model. See [status](docs/STATUS.md).
+S3 stores checked definitions in [one SQLite file](docs/STORE.md).
+The [finite kernel](docs/KERNEL.md) computes transport along paths
+and refuses arithmetic that could overflow. The checker runs affected
+proofs before an edit can commit. The kit and GGUF probes remain
+separate. The compiler cannot yet produce an augmented model. See
+[status](docs/STATUS.md) and [the specification](SPEC.md).
 
 ## When to use engram-lang
 
@@ -43,7 +44,8 @@ the tested llama.cpp build refuses an extra memory tensor.
 
 ## Commands
 
-Build the tools and try the guest kernel.
+Build with TinyCC and the SQLite 3.37 or newer C library and headers.
+Try the guest kernel.
 
 ```
 make build
@@ -57,6 +59,16 @@ The value is `(true, 1/2)`. The last command should refuse the file
 with `ARITH_ADD` and exit 1. Run `make check` for the separate kit gate.
 `docs/host/README.md` describes its sample language and `build/langc`.
 
+Try a fresh database. The value of `quote` is 6.
+
+```
+build/engram --db build/shop.db add test/store/base.lang
+build/engram --db build/shop.db query name quote
+build/engram --db build/shop.db eval quote
+```
+
+See [the store guide](docs/STORE.md) for edits, rollback and imports.
+
 ## Layout
 
 - `design/DESIGN.md`: the design, "Typed completion as a weighted language".
@@ -66,7 +78,8 @@ with `ARITH_ADD` and exit 1. Run `make check` for the separate kit gate.
 - `SPEC.md`: the language contract and the mapping of the kit formers.
 - `formers/`: the host kit reference.
 - `probe/CAPABILITY.md`: host and GGUF measurements and reproduction steps.
-- `src/engram/` and `test/engram/` hold the S2 kernel and guest cases.
+- `src/engram/` holds the guest checker and store.
+- `test/engram/` and `test/store/` hold guest cases.
 - The rest of `src/` and `test/`, plus `domain/` and `examples/`, hold the kit.
 
 ## Funding

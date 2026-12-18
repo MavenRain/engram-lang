@@ -1,0 +1,2 @@
+def stagedEarly : Nat := 13
+def wrongProof : Path Nat quote 1 := refl

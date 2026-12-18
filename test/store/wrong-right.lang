@@ -1,0 +1,2 @@
+def items : Nat := 3
+def fee : Bool := true

@@ -1,0 +1,5 @@
+def size : Nat := 3
+def Slot : Type 0 := Fin size
+def last : Slot := 2
+def selected : Nat := index last
+def isLast : Path Nat (natAdd selected 1) size := refl

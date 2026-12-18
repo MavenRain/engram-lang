@@ -30,3 +30,11 @@ Clang checks the guest C sources with -Wextra -Wswitch-enum
 Second build adds -O1 -g -fno-omit-frame-pointer
 -fsanitize=address,undefined -fno-sanitize-recover=all.
 See docs/VALIDATION.md for the guest checks and separate kit gate.
+
+S3 store on 2026-12-18
+Base 99c44996316df1bf9f8f4b7e32900ee4c9013440
+Same compilers and guest diagnostic flags as S2.
+Link the guest with -lsqlite3. Tested with SQLite 3.51.0.
+The schema uses STRICT tables. It requires SQLite 3.37 or newer.
+Hash format engram.definition version 1. SHA3-512 is in src/engram.
+OpenSSL 4.1.0 gives independent vectors in validation only.

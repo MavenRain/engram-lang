@@ -12,8 +12,10 @@ must yield a total result. Both arms of a choice, proofs and unused
 definitions have the same safety obligations as a selected term.
 
 `build/engram eval FILE NAME [ARGS...]` first checks the same file.
-It then checks the entry, arity and external values. No other guest
-entry point exists. The independent `build/langc` accepts kit input
+It then checks the entry, arity and external values. The [store](STORE.md)
+uses these checks for hashes, database edits and imports. It checks
+stored content before evaluation.
+The independent `build/langc` accepts kit input
 and writes Wasm. Its [overflow case](../probe/CAPABILITY.md#4-nat-and-the-safety-counterexample)
 shows why a kit check cannot establish this judgment.
 
@@ -288,5 +290,6 @@ Glue data. The kit's `Eq`, `Option`, `List`, filter and domain
 families are unavailable. Unchecked `pure`, `map` and `bind` give
 `REFUSE_DESCENT`. S4 must validate the family of presentations,
 monad laws, indexed descent and both context actions from D10.
-The finite examples do not prove D8 for a decoder. Storage, imports,
-model validation, emission and execution proofs each need new checks.
+The finite examples do not prove D8 for a decoder. Each extension
+must preserve the storage and import checks. Model validation,
+emission and execution proofs still need their own checks.

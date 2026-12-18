@@ -1,0 +1,4 @@
+-- A change of rate must not reach the twin bindings keep and untouched.
+def rate : Nat := 3
+def plain : Path Nat untouched 3 := refl
+def probe : Path Nat (keep true) 3 := refl

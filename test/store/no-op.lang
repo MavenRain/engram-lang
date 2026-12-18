@@ -1,0 +1,2 @@
+-- Rebinding the nested variable is still a source refusal.
+def nested : Bool -> Bool -> Bool := fun (x : Bool) => fun (x : Bool) => x

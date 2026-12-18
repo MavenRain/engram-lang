@@ -1,0 +1,274 @@
+# Checked definitions in SQLite
+
+S3, 2026-12-18. [SPEC](../SPEC.md) sections 2 and 8 give the contract.
+Use [the finite kernel](KERNEL.md) for every type and term below.
+The kit has a separate driver. See [validation](VALIDATION.md) for
+the measured outcomes.
+
+## Commands
+
+Run `make build` with the SQLite headers and C library available.
+Use a regular file for DB. Only add and import can create it.
+
+```
+build/engram hash FILE
+build/engram --db DB [--stats] add FILE
+build/engram --db DB [--stats] rename OLD NEW
+build/engram --db DB [--stats] import SOURCE HASH NAME [FILE]
+build/engram --db DB check
+build/engram --db DB eval NAME [ARGS...]
+build/engram --db DB query FORM [ARG]
+```
+
+`hash` checks the whole ordered file first. It prints one `HASH NAME`
+per definition in source order. The key is 128 lowercase hex digits.
+`check` rechecks the live graph. `eval` does this before checking the
+entry, arguments and result as in file mode. A successful update or
+check prints `ok`. A query prints zero or more lines.
+
+An update with `--stats` reports distinct objects checked on reopen
+(`restored`) and in the source (`imported`). It counts body checks
+during the edit (`checked`), reused signatures (`signature_reuse`),
+whole bindings reused (`reused`) and checks due to changed dependencies
+(`affected`). It counts new objects (`inserted`), history rows
+(`events`) and total SQLite row changes (`writes`). A rename also
+reports how many bindings it read for validation (`bindings`).
+
+### Query forms
+
+| Form and argument | Rows |
+|---|---|
+| `name NAME` | The current hash. |
+| `hash HASH` | Lines starting with `hash`, `type` and `body`. Then slots and any current `name` lines. |
+| `type TYPE` | `HASH NAME` for each current binding of this exact resolved signature. |
+| `refs NAME` or `refs HASH` | `SLOT KIND HASH NAME` in occurrence order. KIND is `type` or `body`. |
+| `callers NAME` | `HASH NAME` for each direct live user. |
+| `dependents NAME` | The same rows for all transitive live users. |
+| `callers HASH` or `dependents HASH` | One direct or transitive user hash per line. |
+| `history [NAME]` or `history HASH` | `SEQ TX ACTION BEFORE AFTER OLD_HASH HASH` in sequence order. |
+
+Use a single argument for the type. The checker resolves it in the
+current world. It compares canonical syntax and type dependency keys.
+Two types can compute to the same value and still differ here.
+References have zero-based slots. A dash means no live name. Reverse
+queries deduplicate users. Name results sort by name. Hash results
+sort by hash and include past versions and hidden imported objects.
+
+History without an argument returns all events. A current name selects
+its binding across renames. A former name works if it identifies one
+binding and has no current meaning. A hash selects either side of an
+event. A dash means an absent old value. Actions are `add`, `edit`,
+`propagate`, `relink`, `display`, `rename` and `import`. TX groups
+the changes of one update. A missing key gives an error. A valid query
+with no matches prints nothing.
+
+## Definition identity, version 1
+
+Resolve each occurrence of a free global to a checked definition.
+Its key commits to the declared type, the body and the complete
+ordered sequence of dependency keys. Equal checked syntax shares a
+key even when reached through different bindings. Syntax matters.
+For example, 2 and `natAdd 1 1` differ.
+
+A word is an unsigned 32-bit integer in big-endian order. A field
+is a word giving its byte length, then that many bytes. Concatenate
+the following bytes in order with no further separators or terminator.
+Apply SHA3-512 once. Retain all 64 bytes.
+
+```
+field("engram.definition")
+word(1)
+field(canonical type)
+field(canonical body)
+word(number of type slots)
+word(total number of slots)
+64 raw bytes per slot, in order
+```
+
+[canon.c](../src/engram/canon.c) writes ASCII from the parsed tree.
+
+- Print a natural as decimal with no leading zeros. Keep core names.
+  Drop comments, source spacing and redundant parentheses.
+- Visit type then body. Traverse each tree in source order. Give
+  every global occurrence a fresh slot, including repetitions.
+  Write `r0`, `r1` and so on. Do not restart after the type.
+- Print a bound name as `v0`, `v1` and so on by lexical level.
+  A binder enters scope after its annotation. Pop it on leaving
+  the body. A nondependent arrow adds no name.
+- Put one space between call operands. Parenthesize a non-atomic
+  call head or operand. For the left of an unnamed arrow, a whole
+  call needs no parentheses. Group a binder or arrow there.
+- Use the spelling and spacing in `(v0 : A) -> B`, `A -> B`,
+  `Sigma (v0 : A) B`, `fun (v0 : A) => t`, `line v0 => t`
+  and `exec v0 v1 => t`. Keep the actual number of variables.
+- Exclude the top-level name, file, spans, display data, history
+  and binding IDs. Use no host pointers or machine word layouts.
+
+The first vector below is `def rate : Nat := 2`. Its full preimage
+in hex is
+
+```
+00000011656e6772616d2e646566696e6974696f6e00000001000000034e617400000001320000000000000000
+```
+
+The three results are for `Nat` with bodies `2`, `3` and
+`natAdd r0 1`. The last has zero type slots and one body slot.
+Append the raw bytes of the first result for that slot.
+
+```
+4dd172087035623d0f8c0b47b7cd28820bd3bd179cc7a9f01a4ab6a74475202dc0abf79238f130da6bf2ee7f449569f6353eec90319518306e450de0478af76e
+2e607ddfcc3926e70e7d20b61a10a131b3e98e2313d8a4c5fb52fe53772925f48f9ced38336d1d5019a8482ff779404c66a7313ef49e8ebd659e23f8b4a8fc21
+b187e2e8c86d99b94f4d5ab8c9c72371610a99bae0d11da3ec91614c3d701f71daa757e3d7cd9053278e3d051e269a6c0694215d93d80d102ffe98a50a2ed1b5
+```
+
+The hash code also checks the empty message and 200 bytes of 0xa3
+against fixed vectors. The file format depends on the encoding
+version. A change to these judgments needs a version decision.
+
+## What commits
+
+[database.c](../src/engram/database.c) defines the exact STRICT schema.
+The application ID is 0x454e4752 and the user version is 1.
+`objects` stores immutable keys, canonical fields and slot counts.
+`refs` stores the target key for each object slot. These two tables
+suffice to import a closure. `bindings` maps a stable ID and a unique
+name to a key. It holds the pin flag, display path and source spans.
+`links` maps live slots to binding IDs. `history` records revisions.
+There is no stored checker success flag.
+
+1. Open a snapshot. Use `BEGIN IMMEDIATE` for a writer. Verify the
+   schema, indexes, version and rollback journal mode. For each
+   required object, parse both fields, check the canonical round trip
+   and slot order, follow every dependency and recompute the key.
+   Check the declared type and body. Reject cycles. Check live
+   bindings against their last revision and each link against its slot.
+2. `add` overlays all definitions in a file. A name already present
+   is an edit. A name absent from the file keeps its binding. Resolve
+   the file in order with earlier definitions and the unchanged world
+   in scope. Refuse duplicates, recursion and forward references.
+   A cycle through the old world also fails.
+3. Visit proposed dependencies first. Recompute keys through the
+   transitive users of an edit. Reuse a whole check only for unchanged
+   content. A checked signature can be reused when its syntax and
+   every type dependency key agree. Always check a different body.
+   All reused evidence comes from this process and snapshot. If an
+   alias changes the target binding while the target hash stays the
+   same, record the new live link for future edits.
+4. A test, contract or proof is a guest definition. Its type states
+   the obligation. For instance, use `Path Bool valid true` to require
+   truth and quantify a path over a finite domain for a contract.
+   Check every affected obligation by the same rule. No name prefix
+   has special force. An unused definition still has to check.
+5. Save all changes in the same transaction. Bound the final live
+   closure before commit. A failed check rolls back the objects,
+   names, links and history together. Repeating the same edit at the
+   same locations needs no writes. Old objects stay available by key.
+
+A rename is narrower. Look up the binding by index and check its
+outgoing closure. Update just its name and append one revision. A
+self-rename is a no-op. No caller or reverse edge needs a visit.
+The work depends on the forward closure and index lookups. The number
+of caller visits stays zero as fan-out grows.
+
+An import opens a second file in a read transaction. Use an independent
+cache even for hashes already in the destination. Verify the selected
+closure with the same schema, canonical, hash, type and safety checks.
+Compare existing content before sharing. Copy missing objects and refs
+in dependency order. Source names, history and live links stay behind.
+Bind just the requested root under a local name. A new import pins
+its dependencies by key. A name with another key is a conflict.
+An existing binding with the same key keeps its links. An optional
+input file can use the imported name in this transaction. It cannot
+replace it. A later explicit edit can replace a pin.
+
+## Limits and trust
+
+The [kernel bounds](KERNEL.md#resource-checks-and-evaluation) still
+apply. A world holds at most 1024 bindings and 1024 distinct live
+objects, including hidden dependencies. Bound each restored closure
+and the proposed live union. Charge the canonical fields plus 13 bytes
+and four tokens per object for `def x : ... := ...` and a newline.
+The total limits are 1 MiB and 65536 tokens. File hashing charges each
+definition. History can outgrow the live set. A query can exhaust a
+limit before it finishes. SQLite has a 4 MiB row limit, a 1500 ms busy
+timeout and a work limit of 50000 callbacks per connection at roughly
+1000 virtual machine steps each. Buffered query output must fit below
+4 MiB. The guest arena and work budget cover the whole invocation.
+
+Exit 0 needs the expected result and clean diagnostics. Exit 1 with
+the expected guest diagnostic records a refusal. Exit 2 covers a bad
+request, file error or invalid database. Exit 3 is inconclusive.
+A process error, timeout or exhausted budget proves no guest judgment.
+On an affected check failure, inspect the file, line, column,
+obligation, slot names and dependency chain. Source spans are display
+data. Imported objects can report canonical positions and hashes.
+
+Use the default DELETE journal. SQLite may need a journal during a
+write. First creation uses a private file and publishes by hard link
+after commit. It needs a local directory that supports this operation.
+Copy only a closed database. It needs no other file. A crash may leave
+a temporary file or a hot journal. Let SQLite recover before copying.
+If a process dies or output fails near commit, reopen and inspect
+history before retrying. Loss of a reply cannot prove rollback.
+
+Trust the checker, encoder, hash implementation, C tools, SQLite,
+filesystem locking and durability. Assume collision resistance.
+Schema and content checks give no authorship or history guarantee.
+A live check need not visit an unrelated historical object. A hash
+lookup checks the requested closure. A history query checks revision
+order and transitions. No command proves the honesty of the writer.
+There is no machine-checked soundness or cryptographic proof here.
+
+## Replay
+
+Use two fresh paths after `make build`. Run each line separately.
+
+```
+build/engram hash test/store/base.lang
+build/engram --db build/a.db add test/store/base.lang
+build/engram --db build/a.db check
+build/engram --db build/a.db query name quote
+build/engram --db build/a.db query type Nat
+build/engram --db build/a.db query refs quote
+build/engram --db build/a.db query callers rate
+build/engram --db build/a.db query dependents rate
+build/engram --db build/a.db eval quote
+```
+
+Expect 6. Only `amount` calls `rate` directly. The six dependents
+exclude `untouched`, which uses `twin`. The next command must fail
+with `PATH_END` and exit 1.
+
+```
+build/engram --db build/a.db add test/store/bad.lang
+```
+
+The chain is `testQuote -> valid -> quote -> amount -> rate`.
+The value stays 6. There is no `stagedEarly` binding or new revision.
+Use the full key returned by `query name quote`.
+
+```
+build/engram --db build/a.db eval quote
+build/engram --db build/a.db query history
+build/engram --db build/b.db import build/a.db c43793755e9be1119f7966bc8352b9c6ca61301bb1b31d918b522e0bb876234a15eda9387ef468b262d0e7b4a8e8822e254c32f05f7587843a5962bbf01a4d89 price test/store/import-use.lang
+build/engram --db build/b.db query hash c43793755e9be1119f7966bc8352b9c6ca61301bb1b31d918b522e0bb876234a15eda9387ef468b262d0e7b4a8e8822e254c32f05f7587843a5962bbf01a4d89
+build/engram --db build/b.db eval paid
+```
+
+Expect 7. The next edit in A rechecks seven bodies. The rename
+updates one binding and appends one revision. It reads no caller.
+
+```
+build/engram --db build/a.db --stats add test/store/good.lang
+build/engram --db build/a.db --stats rename rate cost
+build/engram --db build/a.db query history cost
+build/engram --db build/a.db eval quote
+```
+
+Expect 8. Move the closed A file out of the way. B keeps all the
+content needed to return 7.
+
+```
+build/engram --db build/b.db check
+build/engram --db build/b.db eval paid
+```

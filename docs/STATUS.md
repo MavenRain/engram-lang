@@ -1,7 +1,7 @@
 # engram-lang status
 
-S2, 2026-12-18. TinyCC builds a checker and evaluator for the
-[finite kernel](KERNEL.md). The sample kit remains separate.
+S3, 2026-12-18. TinyCC builds the [finite kernel](KERNEL.md)
+and its [SQLite store](STORE.md). The sample kit remains separate.
 There is no knowledge-augmented model yet.
 
 ## Available
@@ -10,13 +10,17 @@ There is no knowledge-augmented model yet.
   S1 decisions. [SPEC](../SPEC.md) maps the kit formers and states the
   program, safety, decoding and target contracts.
 - `make build` builds the guest kernel and kit. `make check-engram`
-  runs the positive files and a C diagnostic check. `make check`
+  runs the positive files, hashes and C diagnostics. `make check`
   runs the kit gate. See [validation](VALIDATION.md) for the refusal
   checks, value observations and independent probes.
 - `build/engram` checks ordered definitions. It computes finite
   transport, Glue and univalence, local truncation and directed
   budget checks. It checks bounds even in proof bodies. It evaluates
   closed observations and entries with supported scalar inputs.
+- `hash` computes SHA3-512 after a whole-file check. `--db` adds
+  checked edits, rename, queries and import by hash. It copies the
+  verified closure. A closed file works without its source database.
+  Affected tests, contracts and proofs are ordinary guest terms.
 - [CAPABILITY](../probe/CAPABILITY.md) records the host checks and
   reproduction steps for the standalone GGUF probes. The fixture
   writer creates tiny synthetic models for those measurements.
@@ -30,6 +34,10 @@ There is no knowledge-augmented model yet.
   A finite index bound admits the neighboring safe call. The checker
   can reject safe inputs outside its fragment. Work or arena exhaustion
   gives an inconclusive result. The trusted C implementation is tested.
+- Reopen checks live content. An edit reuses evidence inside that
+  process. A rename reads only the selected binding and its forward
+  closure. Equality of hashes assumes collision resistance. History
+  records changes. It has no signature or external trust anchor.
 - Stock llama.cpp build 12774 loaded the three extra metadata keys.
   A 64 MiB byte array worked. The same model with an extra I32 or F32
   tensor failed to load. The generic GGUF reader listed those tensors.
@@ -39,8 +47,8 @@ There is no knowledge-augmented model yet.
 
 ## Next
 
-S3 covers storage, transactions, queries and imports. S4 must check
-general cell presentations, descent and bidirectional observation.
+S4 must check finite observational quotients of cell presentations,
+their duals, indexed descent and bidirectional observation.
 Later slices cover GGUF compilation, forward evaluation, decoding,
 packages, proofs and agent tools.
 The design equations have no machine-checked proof here.

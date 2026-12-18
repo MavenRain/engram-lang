@@ -1,0 +1,13 @@
+def flip : Bool -> Bool := fun (b : Bool) => boolIf b false true
+def swap : Equiv Bool Bool := equiv flip flip
+def turn : Path (Type 0) Bool Bool := ua swap
+def firstMove : PathP (line i => at turn i) false true :=
+  line i => coe (line j => at turn j) i0 i false
+def secondMove : PathP (line p => at turn p) false true :=
+  line p => coe (line q => at turn q) i0 p false
+def endpoints : Path (Prod Bool Bool)
+  (pair (at firstMove i0) (at secondMove i1)) (pair false true) := refl
+def firstTrace : Exec 3 0 := exec i j => branch j (branch i 2 3) (branch i 1 0)
+def secondTrace : Exec 3 0 := exec x y => branch y (branch x 2 3) (branch x 1 0)
+def FamilyOne : Type 0 := Sigma (n : Fin 2) (Path Nat (index n) (index n))
+def FamilyTwo : Type 0 := Sigma (m : Fin 2) (Path Nat (index m) (index m))

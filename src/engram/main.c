@@ -1,4 +1,5 @@
 #include "kernel.h"
+#include "canon.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,6 +11,7 @@
 const char *file_name;
 Token *location;
 const char *def_name;
+void (*diagnostic_context)(void);
 
 static unsigned char *arena;
 static size_t used;
@@ -22,6 +24,7 @@ static void diagnostic(int rc, const char *code, const char *fmt, va_list ap)
             location ? location->line : 1, location ? location->column : 1);
     vfprintf(stderr, fmt, ap);
     fputc('\n', stderr);
+    if (diagnostic_context) diagnostic_context();
     exit(rc);
 }
 
@@ -46,6 +49,7 @@ void unknown(const char *why)
     fprintf(stderr, "engram: INCONCLUSIVE: %s: %s:%u:%u: %s\n",
             def_name ? def_name : "-", file_name ? file_name : "-",
             location ? location->line : 1, location ? location->column : 1, why);
+    if (diagnostic_context) diagnostic_context();
     exit(3);
 }
 
@@ -74,7 +78,7 @@ int is(const char *x, const char *y)
     return !strcmp(x, y);
 }
 
-static char *read_source(void)
+char *read_source(void)
 {
     FILE *in = fopen(file_name, "rb");
     size_t n;
@@ -96,18 +100,26 @@ int main(int argc, char **argv)
 {
     int check = argc == 3 && is(argv[1], "check");
     int eval = argc >= 4 && is(argv[1], "eval");
-    if (!check && !eval)
-        problem("USAGE", "expected check FILE or eval FILE NAME [ARGS...]");
+    int hash = argc == 3 && is(argv[1], "hash");
+    int db = argc >= 4 && is(argv[1], "--db");
+    if (!check && !eval && !hash && !db)
+        problem("USAGE", "expected check FILE, hash FILE, eval FILE NAME [ARGS...] or --db DB COMMAND");
     file_name = argv[2];
     arena = calloc(1, ARENA_BYTES);
     if (!arena)
         unknown("cannot allocate checker arena");
-    parse(read_source());
-    check_program();
-    if (eval)
-        evaluate(argv[3], argc - 4, argv + 4);
-    else
-        puts("ok");
+    if (db) {
+        store_command(argv[2], argc - 3, argv + 3);
+    } else {
+        parse(read_source());
+        check_program();
+        if (eval)
+            evaluate(argv[3], argc - 4, argv + 4);
+        else if (hash)
+            hash_program();
+        else
+            puts("ok");
+    }
     free(arena);
     if (fflush(stdout) || ferror(stdout))
         problem("IO", "cannot write result");

@@ -1,0 +1,12 @@
+-- Only one binding for identical content will change.
+def rate : Nat := 2
+def twin : Nat := 2
+def amount : Nat := natAdd rate 1
+def quote : Nat := natMul amount 2
+def untouched : Nat := natAdd twin 1
+def valid : Bool := natLe quote 8
+def testQuote : Path Bool valid true := refl
+def contractQuote : (n : Fin 3) -> Path Bool (natLe (index n) quote) true :=
+  fun (n : Fin 3) => refl
+def proofQuote : Path Nat (natSub quote 8) 0 := refl
+def stable : Path Nat untouched 3 := refl

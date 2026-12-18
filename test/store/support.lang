@@ -1,0 +1,6 @@
+def one : Nat := 1
+def eleven : Nat := 11
+def tags : Prod Nat Nat := pair one eleven
+def oppose : Prod Nat Nat := pair eleven one
+def both : Prod Nat Nat := pair one one
+def tagTest : Path (Prod Nat Nat) tags (pair 1 11) := refl

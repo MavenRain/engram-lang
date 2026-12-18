@@ -1,6 +1,6 @@
 # engram-lang plan
 
-Slice S2, 2026-12-18. USER marks a requirement or a user choice.
+Slice S3, 2026-12-18. USER marks a requirement or a user choice.
 Section 1 records the answers. The other design choices are proposals.
 
 ## 1. Requirements and fixed choices
@@ -172,11 +172,13 @@ The kit sample keeps its old behavior for comparison.
 - The key is SHA3-512 of a domain tag and a canonical encoding of the
   resolved definition. References contain hashes. Names live in separate
   rows. A rename changes one binding and visits no callers.
-- `langc add` is one transaction. It checks the new text, reuses typing for
-  unchanged hashes, and runs each affected test, contract and proof. On a
-  failure nothing changes.
-- Queries: name, hash, type, references, callers, dependents, history.
-- An import names a hash in a second database file.
+- `build/engram --db DB add FILE` is one transaction. Reuse a checked
+  signature only with the same resolved type assumptions. Check a
+  changed body and every affected test, contract and proof. A failed
+  check leaves the prior state intact.
+- Query by name, hash, type, references, callers, dependents and history.
+- Import a hash from a second file. Verify and copy its closure before
+  commit. See [the store](STORE.md) for the encoding and commands.
 
 ## 7. Targets
 
@@ -226,8 +228,8 @@ the unused key tensor. Never silently downgrade an exact target.
 | S0 | Kit, design, plan. Done. |
 | S1 | Decisions in section 1, SPEC.md, host, loader and size probes. Done. |
 | S2 | Kernel and refusal of unsafe programs. Finite fragment in [KERNEL](KERNEL.md). |
-| S3 | Database, transactions, imports. |
-| S4 | Type formers. |
+| S3 | [Store](STORE.md), checked transactions, queries and imports. |
+| S4 | Checked finite observational quotients, cell presentations and duals. |
 | S5 | GGUF reader and writer. Semantic index. |
 | S6 | Memory, keys and the Gram law. |
 | S7 | Decoding specification and the exact reference decoder. First test: the worked example of the design, result (1/4, 3/4, 0). |

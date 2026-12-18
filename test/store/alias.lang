@@ -1,0 +1,4 @@
+def two : Nat := 2
+def shadow : Nat -> Nat := fun (two : Nat) => two
+def refer : Nat -> Nat := fun (x : Nat) => two
+def together : Path (Prod Nat Nat) (pair (shadow 3) (refer 3)) (pair 3 2) := refl

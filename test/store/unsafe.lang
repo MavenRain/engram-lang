@@ -1,0 +1,2 @@
+def stagedEarly : Nat := 19
+def rate : Nat := natAdd 18446744073709551615 1

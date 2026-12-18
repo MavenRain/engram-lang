@@ -1,0 +1,2 @@
+def size : Nat := 5
+def last : Slot := 4

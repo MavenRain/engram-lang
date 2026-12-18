@@ -1,0 +1,2 @@
+def sentinel : Nat := 42
+def unselected : Path Nat sentinel 43 := refl

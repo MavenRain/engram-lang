@@ -73,6 +73,14 @@ Box *resolve(Context c, Expr *e, int code)
             fail("UNIVERSE", "a data observation is not a type");
         return b->term;
     }
+    if (e->resolved) {
+        Definition *d = e->resolved;
+        if (!d->checked)
+            fail("REFUSE_REC", "dependency has no checked value");
+        if (d->code != code)
+            fail("UNIVERSE", "dependency is %s", code ? "a term" : "a type");
+        return d->checked;
+    }
     k = definition(name);
     if (k >= current)
         fail("REFUSE_REC", "'%s' needs an earlier definition", name);
@@ -252,21 +260,34 @@ static Box *execution_type(Context c, Expr *e)
     return flat(t, NULL);
 }
 
-void check_program(void)
+Box *check_signature(Expr *e)
 {
     Context c = {NULL, 1, 0};
-    for (current = 0; current < def_count; ++current) {
-        Definition *d = &defs[current];
-        Box *t;
-        def_name = d->name->text;
-        location = d->type->at;
-        if (universe(d->type)) {
-            d->checked = read_type(c, d->body);
-            d->code = 1;
-            continue;
-        }
-        t = is(head(d->type), "Exec") ? execution_type(c, d->type) : read_type(c, d->type);
-        d->checked = term(c, d->body, t);
-        d->entry = prepare_entry(ROOT(d->checked), d->checked->p[0].value);
+    location = e->at;
+    if (universe(e)) return NULL;
+    return is(head(e), "Exec") ? execution_type(c, e) : read_type(c, e);
+}
+
+/* A supplied signature has already been checked in this arena
+   against precisely the same resolved type dependencies. */
+void check_definition(Definition *d, Box *signature)
+{
+    Context c = {NULL, 1, 0};
+    def_name = d->name->text;
+    location = d->type->at;
+    if (!signature) signature = check_signature(d->type);
+    if (!signature) {
+        d->checked = read_type(c, d->body);
+        d->code = 1;
+        return;
     }
+    d->signature = signature;
+    d->checked = term(c, d->body, signature);
+    d->entry = prepare_entry(ROOT(d->checked), d->checked->p[0].value);
+}
+
+void check_program(void)
+{
+    for (current = 0; current < def_count; ++current)
+        check_definition(&defs[current], NULL);
 }

@@ -1,0 +1,4 @@
+def items : Nat := 2
+def fee : Nat := 1
+def due : Nat := natAdd items fee
+def fitsDue : Path Bool (natLe due 4) true := refl

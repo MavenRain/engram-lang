@@ -5,7 +5,7 @@ work that is planned.
 
 ## State
 
-S2 adds a finite cubical kernel in `src/engram/`. Use `build/engram`
+S3 adds a store to the finite kernel in `src/engram/`. Use `build/engram`
 for guest programs. The separate `build/langc` runs the kit sample.
 It accepts a function that can trap. Neither tool emits GGUF yet.
 
@@ -17,10 +17,14 @@ It accepts a function that can trap. Neither tool emits GGUF yet.
 | `make check-engram` | Checks the positive guest files and C diagnostics. |
 | `build/engram check FILE` | Checks the whole file. |
 | `build/engram eval FILE NAME [ARGS...]` | Checks first. Evaluates an observable definition. |
+| `build/engram hash FILE` | Checks the whole file and lists content hashes. |
+| `build/engram --db DB add FILE` | Commits one checked update. |
+| `build/engram --db DB check` | Rechecks current bindings and their dependencies. |
+| `build/engram --db DB query name NAME` | Returns a full SHA3-512 key. |
 | `make check` | Runs the kit gate. Exit 0 is a pass. |
 
-Tools: tcc, cc, node, wasm-validate and wasm-objdump. `PIN` gives the
-versions.
+Use tcc, cc, SQLite 3.37 or newer with headers, node, wasm-validate
+and wasm-objdump. `PIN` gives the versions.
 
 ## Commands that do not exist yet
 
@@ -34,6 +38,7 @@ loader measurements only.
 - `docs/PLAN.md`: requirements, dated user decisions and slices.
 - `SPEC.md`: language contract. Section 3 governs the kit formers.
 - `docs/KERNEL.md` gives the S2 rules, limits and command outcomes.
+- `docs/STORE.md` gives the S3 commands, checks and replay steps.
 - `probe/CAPABILITY.md`: measured host limits and GGUF loader results.
 - `docs/STATUS.md` and `docs/VALIDATION.md`: what works and the gate results.
 - `docs/host/README.md`: how to build and test the host kit.
@@ -42,6 +47,7 @@ loader measurements only.
 
 - Run `make check` before you propose a change.
 - Run `make check-engram` and check the refusal manifest for guest changes.
+- Replay store edits and imports on fresh databases for store changes.
 - Check both streams and the status. Never count a crash or a timeout.
 - Write tests in the guest language.
 - Use ASCII and short sentences in repository text.
@@ -49,8 +55,8 @@ loader measurements only.
 
 ## Planned slices
 
-`docs/PLAN.md` section 10 has the list. S3 adds hashes, transactions,
-queries and imports. Keep the kit overflow example in
+`docs/PLAN.md` section 10 has the list. S4 checks finite observational
+quotients, cell presentations and duals. Keep the kit overflow case in
 `probe/CAPABILITY.md` section 4 separate from the guest checks.
 
 ## Funding

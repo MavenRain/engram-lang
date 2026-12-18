@@ -6,6 +6,7 @@
 
 /* Source and representation limits belong to this instance. */
 #define SOURCE_BYTES 1048576
+#define TOKEN_LIMIT 65536
 #define NAME_BYTES 95
 #define MAX_DEFS 1024
 #define MAX_ARGS 32
@@ -43,12 +44,14 @@ struct Expr {
     Expr *head, *body;
     int argc;
     Expr **args;
+    Definition *resolved;
 };
 
 struct Definition {
     Token *name;
     Expr *type, *body;
     Box *checked;
+    Box *signature;
     int code;
     int entry;
 };
@@ -66,6 +69,11 @@ void unknown(const char *why);
 void problem(const char *code, const char *fmt, ...);
 int is(const char *x, const char *y);
 void parse(const char *source);
+char *read_source(void);
+Expr *parse_field(const char *text);
+int identifier(const char *s);
+void store_command(const char *path, int argc, char **argv);
+extern void (*diagnostic_context)(void);
 int reserved(const char *name);
 int definition(const char *name);
 int decimal(const char *s, Nat *out);
@@ -207,6 +215,8 @@ Box *reverse_path(Box *x);
 
 Box *read_type(Context c, Expr *e);
 Box *term(Context c, Expr *e, Box *want);
+Box *check_signature(Expr *e);
+void check_definition(Definition *d, Box *signature);
 void check_program(void);
 int observable(Type *t);
 void evaluate(const char *name, int argc, char **argv);

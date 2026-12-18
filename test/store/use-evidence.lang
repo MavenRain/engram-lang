@@ -1,0 +1,2 @@
+def ends : Prod Bool Bool := pair (at certificate i0) (at certificate i1)
+def checkedEnds : Path (Prod Bool Bool) ends (pair false true) := refl

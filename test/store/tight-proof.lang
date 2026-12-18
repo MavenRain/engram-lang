@@ -1,0 +1,2 @@
+def checkedPair : Path (Prod Nat Nat)
+  (pair quote untouched) (pair 6 3) := refl

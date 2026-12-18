@@ -10,24 +10,32 @@ FRONT_TOOL = test/fronttool.c $(filter-out src/front/front.c src/front/lower.c,$
 HEADERS = $(wildcard src/*.h src/front/*.h)
 
 ENGRAM = $(addprefix src/engram/,main.c syntax.c check.c functions.c \
-         observe.c value.c transport.c cube.c path.c execution.c output.c)
-ENGRAM_HEADERS = src/engram/kernel.h src/engram/check.h
+         observe.c value.c transport.c cube.c path.c execution.c output.c \
+         sha3.c canon.c database.c object.c workspace.c query.c store.c)
+SQLITE_LIBS ?= -lsqlite3
+ENGRAM_HEADERS = $(wildcard src/engram/*.h)
 ENGRAM_LAWS = weights bounds observations paths families local execution \
               all-maps connections scalars result-edge rationals evidence ranges
 
-.PHONY: build check check-clang check-engram clean $(addprefix law-,$(ENGRAM_LAWS))
+ENGRAM_HASHES = base alpha alias indexed nested support cubical good
+
+.PHONY: build check check-clang check-engram clean
+.PHONY: $(addprefix law-,$(ENGRAM_LAWS)) $(addprefix hash-,$(ENGRAM_HASHES))
 
 build: build/langc build/fronttool build/engram
 
 build/engram: $(ENGRAM) $(ENGRAM_HEADERS)
 	mkdir -p build
-	$(TCC) $(CFLAGS) -o $@ $(ENGRAM)
+	$(TCC) $(CFLAGS) -o $@ $(ENGRAM) $(SQLITE_LIBS)
 
-check-engram: $(addprefix law-,$(ENGRAM_LAWS))
+check-engram: $(addprefix law-,$(ENGRAM_LAWS)) $(addprefix hash-,$(ENGRAM_HASHES))
 	$(CC) $(CLANG_FLAGS) -Wconversion -Wshadow -pedantic $(ENGRAM)
 
 $(addprefix law-,$(ENGRAM_LAWS)): law-%: build/engram test/engram/%.lang
 	build/engram check test/engram/$*.lang
+
+$(addprefix hash-,$(ENGRAM_HASHES)): hash-%: build/engram test/store/%.lang
+	build/engram hash test/store/$*.lang
 
 build/domain.c: domain/domain.lang gen/embed.c
 	mkdir -p build
