@@ -1,0 +1,23 @@
+project demo revision c018c0befcb516ea36546b9848c3bafb052dfe0f00d9963c7bdbb4bd63ab479d09b092ba6d693520f35b4038604a3194d52b85cae42d2a3f24ad27e23310001f
+owner 7 shadow unit 1 limit 6
+header [def shadow : Alias -> Bool := ]
+history-bytes 66756e2028666c6167203a20416c69617329203d3e2066
+history 105 120 113 259 43 105 111 260 106 259 61 259 68 111 108 260 118 44 259 64 65 259 105
+prompt 1 103 104 105 259 118 107 260 103 114 122 259 61 259 68 111 108 260 118 259 48 65 259 69 114 114 111 259 61 64 259 105 120 113 259 43 105 111 260 106 259 61 259 68 111 108 260 118 44 259 64 65 259 105
+position 53 remaining 202
+right none
+site known required Bool fragment 66
+constraints declared-type whole-program
+upper universal
+scope 1 Truth live Type 0 alias Bool
+scope 2 Alias live Type 0 alias Bool
+scope 4 twin live r0 r0=2.Alias resolved Bool
+scope 5 amount live Nat
+scope 6 use live Bool
+local 1 flag Bool
+key norm=2096704 0=1448
+total 32088520
+end 58664
+tokens 3..260 58664
+tokens 261..261 16777216
+tokens 262..263 58664

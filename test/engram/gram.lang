@@ -1,0 +1,30 @@
+-- All model-width inputs. The right endpoint uses direct products.
+def gramPath : (x : Key 32) -> (y : Key 32) ->
+  Path Gram (gram 32 x y) (Gram.direct x y) :=
+  fun (x : Key 32) => fun (y : Key 32) => refl
+
+-- inr j is -(j+1). Exercise inverse powers at both ends.
+def leftKey : Key 3 := pack (fun (i : Fin 3) =>
+  boolIf (natEq (index i) 0) (inl 2)
+    (boolIf (natEq (index i) 1) (inr 0) (inl 3)))
+def rightKey : Key 3 := pack (fun (i : Fin 3) =>
+  boolIf (natEq (index i) 0) (inr 3)
+    (boolIf (natEq (index i) 1) (inl 2) (inl 1)))
+def padded : Path Gram (gram 4 leftKey rightKey) (pack (inr 6) 14 21) := refl
+def signed : Path Gram (Gram.direct leftKey rightKey) (gram 64 leftKey rightKey) := refl
+def clippedVote : Q := kernel (gram 4 leftKey rightKey)
+def negativeKernel : Path Q clippedVote (rat 0 1) := refl
+
+def diagonal : Key 2 := pack (fun (i : Fin 2) => inl 1)
+def other : Key 2 := pack (fun (i : Fin 2) =>
+  boolIf (natEq (index i) 0) (inl 1) (inr 0))
+def perpendicular : Path Gram (gram 2 diagonal other) (pack (inl 0) 2 2) := refl
+def extreme : Key 32 := pack (fun (i : Fin 32) => inl 8191)
+def opposite : Key 32 := pack (fun (i : Fin 32) => inr 8190)
+def concrete : Path Gram (gram 32 extreme opposite) (Gram.direct extreme opposite) :=
+  gramPath extreme opposite
+def edgeGram : Path Gram (gram 32 extreme opposite)
+  (pack (inr 2146959391) 2146959392 2146959392) := refl
+def edgeVote : Q := kernel (gram 64 extreme extreme)
+def fullVote : Path Q edgeVote (rat 1 1) := refl
+def contrast : Prod Q Q := pair clippedVote edgeVote

@@ -2,7 +2,8 @@
 
 S5, 2026-12-18. This is the index stage of [SPEC](../SPEC.md)
 sections 7 and 8. Its input is a base and one frozen program.
-There is no inference, sampling or target selection in this stage.
+For the optional S6 fields and the frozen C pass, see [memory](MEMORY.md).
+The index-only commands here keep their S5 layouts.
 
 ## Commands
 
@@ -176,7 +177,8 @@ of proofs has no instance. A sum retains its tag even if the payload
 erases. Empty can occur as an unused alternative. Require both
 alternatives and all fibers to be in the fragment. Reject instance
 status for maps, codes, equivalences, universe paths, directed
-evidence, presentations, classes, series and states. There is no
+evidence, presentations, classes, series, states, Key, Gram and
+Memory. There is no
 pointer, private rank, raw table or chosen representative. Expose
 such data by checked guest observations. In particular a legal zero
 and an illegal zero differ. Positive mass requires legality.
@@ -270,8 +272,10 @@ a temporary file. A lost reply after publication requires inspection.
 The host C code, tools, SQLite and filesystem are trusted. These
 tests give no machine-checked soundness or durability theorem.
 
-S6 adds memory and the project's frozen C forward pass. Keep keys
-in extra tensors. S7 adds the always-built exact oracle. S8 and S9
+[Memory schema 1](MEMORY.md#wire-format) follows the S5 fields only
+for the explicit `gguf memory` commands. A positive key count adds one
+I32 tensor after the entire base tensor area. The ordinary S5 command
+refuses this extension. S7 adds the always-built oracle. S8 and S9
 must test the four [target contracts](../SPEC.md#7-targets-and-instance-encoding).
 The measured stock loader refuses the extra tensor. Keep a checked
 base view for that consumer. The stock export skips memory and

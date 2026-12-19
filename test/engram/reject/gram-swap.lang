@@ -1,0 +1,4 @@
+def sentinel : Nat := 7
+def x : Key 2 := pack (fun (i : Fin 2) => inl 1)
+def y : Key 2 := pack (fun (i : Fin 2) => inl 2)
+def bad : Path Gram (gram 2 x y) (Gram.direct y x) := refl

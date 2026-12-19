@@ -1,11 +1,11 @@
 # engram-lang specification
 
-S5, 2026-12-18. This is the language contract. The [kernel](docs/KERNEL.md)
+S6, 2026-12-19. This is the language contract. The [kernel](docs/KERNEL.md)
 and [cell rules](docs/CELLS.md) implement a finite fragment of sections
-2-6. The [store](docs/STORE.md) implements the database rules in section 8.
-The [GGUF implementation](docs/GGUF.md) covers a base and its semantic
-index in sections 7 and 8. Memory and decoding are planned. The kit
-sample and stock llama.cpp probes remain independent.
+2-6. The [store](docs/STORE.md) implements section 8. The guest can
+package the [index](docs/GGUF.md) and [typed memory](docs/MEMORY.md).
+It computes the frozen forecast and exact votes. The decoder is S7.
+The kit sample and stock llama.cpp probes remain independent.
 
 ## 1. Purpose
 
@@ -293,6 +293,25 @@ values define the exact keys. Treat an all-zero vector as absent.
 Fix the tie rule and numeric range in the file. Reject a value outside
 the chosen representation. Never silently clamp it.
 
+S6 checks the [finite retrieval judgments](docs/MEMORY.md) for the
+S5 profile. Use one body hole per live binding. Prompt with BOS, the
+canonical declaration through `:= ` and the observed history. No
+right context is available. Use text IDs 3 through 263. End has a
+separate tag and takes logit 2. Require at most 256 input positions
+including BOS. Only the whole program check decides membership.
+The prefix analysis returns the universal upper bound.
+
+Observe the last hidden vector after output normalization. Use a
+fixed binary64 evaluation order. Round max-shifted exponential
+scores times 2^24 with halves up. Divide by their positive integer
+sum. At scale 256 round the hidden coordinates to nearest with halves
+away from zero. Require magnitudes at most 8191. Use d = n = 32.
+The [guest law](test/engram/gram.lang) compares the three observations
+under the same two key binders. Use signed integer products for
+ranking and reduced rational votes. The D9 retrieval law checks all
+actions at once in [memory.lang](test/engram/memory.lang).
+
+S7 will combine the two observations and implement the rest of D5.
 Given positive rational alpha, mix `Dist(A) * Counts -> Dist(A)` once
 per history. With base b and votes v, put
 
@@ -420,6 +439,9 @@ sum tags, legality and exact reduced weights. A bare proof, class,
 series, state, pointer or private rank has no instance representation.
 Erasure cannot exempt a witness from checking.
 
+S6 preserves those closed observations. Key, Gram and Memory have no
+S5 value tags. A closed result in the S5 data fragment still has
+instance bytes. The memory tensor is a separate table of observations.
 The following contract covers S5 through S9. All memory-bearing
 targets store vector components in extra tensors. All other additions
 use versioned GGUF metadata. Base tensor names, types, shapes and bytes
@@ -430,15 +452,16 @@ are invariant. Their offsets may move in a combined file.
 | Identity | Bind the schema, base file digest, tokenizer, compiler semantics, program, revisions and build settings. Reject conflicting reserved keys. |
 | `engram.index.*` | Canonical tables of scoped symbols, types, hashes, dependency edges, obligations and relations. Preserve the order seen by the predictor. |
 | `engram.memory.*` metadata | Bind the feature space, row count, key tensor names, scale, rounding, site descriptors, next actions, provenance and scan index. Use an explicit end tag. |
-| `engram.memory.keys` tensor | Store d signed integer components per row. Row order matches the metadata. Check dimension, count, component range and positive norm. Empty memory needs no tensor. |
+| `engram.memory.keys` tensor | Store d signed I32 components per present key in slot order. Check dimension, count, range and positive norm. Omit the tensor if no key is present. |
 | `engram.decode.*` | Record the ring and dimension, kernel, prior, k, ties, eligibility, admissibility, budget and law. Use exact rational parameters. |
 | Sidecar | Bind to the digest of every byte of the base file. Refuse an absent or mismatched base. |
 
 Index schema 1 uses little-endian GGUF v3. Require fixed-width fields
 and length-delimited records in U8 arrays. Keep the inner definition
 frame at version 1. For memory keys use signed I32 only when all
-components fit. Reject unsupported widths. The memory and decoding
-fields need their own S6 and S7 round trips (O3).
+components fit. Reject unsupported widths. [Memory schema 1](docs/MEMORY.md)
+adds 19 ordered fields after the index. S7 must specify and round-trip
+the decoding fields (O3).
 
 | Target | Package and contract |
 |---|---|
@@ -489,6 +512,15 @@ scopes, links, keys, instances and observations. A file that is valid
 GGUF alone may still fail. Finish and reopen a private output before
 publishing a new name. Never overwrite an input or a previous result.
 
+For S6 require the expected project, base and checked world for every
+bag. Keep up to 4096 occurrences and 8192 prompt positions per file.
+Store each next action, even at absent keys. Rebuild the ordered
+goals, histories, sites, forecasts, keys and scan. Refuse any difference.
+Validate each project before merging. Allow up to four inputs and
+4096 distinct present origins. Deduplicate identical origins and
+refuse a second revision of the same project. Apply the exact scan
+to the compatible rows of the union. A row supplies no typing evidence.
+
 Keep typed, resolved, checked definitions in one portable SQLite file.
 Use all 64 bytes of SHA3-512 over a domain tag, schema version and
 canonical, unambiguously framed content. Include type, term and resolved
@@ -531,7 +563,7 @@ details remain open.
 |---|---|
 | O1 | S2 and S4 check finite cubical paths, directed budgets and indexed descent for the stated presentations. General higher quotients, arbitrary varying presentations and a mechanized soundness proof remain open. |
 | O2 | S2 checks termination, coverage and bounds in its fragment. Recheck those obligations for each extension and before any lowering. The kit has runtime tree and closure limits. |
-| O3 | S5 fixes one F32 profile, file limits and the index layout. S6 and S7 must pin memory and decoder fields, feature extraction, scale, rounding ties and exact arithmetic. A 64 MiB probe gives no general size limit. |
+| O3 | S5 fixes one base and index profile. S6 fixes its forecast, memory and exact lookup. S7 must pin the decoder fields and prove the admissibility and probability laws. A 64 MiB probe gives no general file limit. |
 | O4 | S8-S9 must test a checked base view, direct native use, sidecar identity, the proxy and stock grammar coverage. Probe-forced. Extra tensors fail on the measured loader. |
 | O5 | S10 must specify the proof relation, parameters, leakage and security argument for the exact construction. |
 
@@ -545,7 +577,7 @@ details remain open.
 | S3 | Hashed definitions, transactions, queries and imports. |
 | S4 | [Checked finite observational quotients and their duals](docs/CELLS.md). |
 | S5 | [GGUF input and output, validation and semantic index](docs/GGUF.md). |
-| S6 | Memory, frozen C forward evaluation, keys and Gram law. |
+| S6 | [Typed memory, frozen C forward evaluation, keys and Gram law](docs/MEMORY.md). |
 | S7 | Exact decoder, admissibility and D9 oracle. |
 | S8 | Native sampler and sidecar. |
 | S9 | Ollama bundle and labeled stock export. |
@@ -553,7 +585,8 @@ details remain open.
 | S11 | Canonical printer, JSON checks, agent tools and token counts. |
 | S12 | Discovery and paid service, subject to separate approval. |
 
-2026-12-18. S1 specifies the work. S2 checks the finite fragment.
+2026-12-19. S1 specifies the work. S2 checks the finite fragment.
 S3 stores and updates its definitions. S4 checks finite cells. S5
-replays them from an index. See [STATUS](docs/STATUS.md) and
-[VALIDATION](docs/VALIDATION.md) for the boundary of the measurements.
+replays them from an index. S6 builds memory and checks its votes.
+See [STATUS](docs/STATUS.md) and [VALIDATION](docs/VALIDATION.md)
+for the boundary of the measurements.

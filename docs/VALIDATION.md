@@ -1,5 +1,98 @@
 # Validation
 
+## S6, 2026-12-19
+
+Use [PIN](../PIN) and [the memory guide](MEMORY.md). Build the
+fixture with TinyCC. Use a fresh directory for each run. The guest
+uses its own forward pass even for generated bases.
+
+### Before and after
+
+The [guest suite](../test/engram/s6.txt) missed 57 of 58 outcomes
+on S5. Only the file of ordinary typed sites already passed. The
+first eight command checks returned `USAGE`. Later checks exposed
+a finite table demand during key substitution and incomplete type
+rendering. Fresh binders and resolved types fixed these cases. The open Gram path still
+quantifies over both full keys.
+
+### Frozen arithmetic
+
+For [the asymmetric trace](../test/gguf/asym.forward), use BOS and
+token 260 at positions 0 and 1. Let e be 10995116/2^40. Put
+u = 1/sqrt(1/32 + e) and v = 2/sqrt(4/32 + e). The two nonzero
+query pairs are v/4 at angle 1 and v/2 at angle 1/1000. Relative
+to self, the BOS scores on heads 0 and 3 are
+u v cos(1)/(16 sqrt(8)) and -u v cos(1/1000)/(8 sqrt(8)).
+The two BOS weights are 0.59434937 and 0.19561492.
+
+The attention residual adds 0.55357564 and -0.56876339 at 3 and 6.
+The down projection adds -0.75392662 and 0.41166975 at 4 and 7.
+The five final coordinates at 1, 3, 4, 6, 7 round to
+(1250,346,-942,-355,257). Their squared norm is 2761654. The end
+mass is 2518002. IDs 260, 261 and 263 get 13522571, 124652 and
+16777216. Adding 258 copies of 4949336 gives 1309871129 in total.
+Compare every line of the trace, including intermediate observations.
+
+Transposing the query weights gives a zero query and norm 2484157.
+Moving the observation one position gives 2333046. A later token
+that would overflow leaves the earlier trace unchanged. The
+[original base](../test/gguf/base.forward) gives 1448 at 0, squared
+norm 2096704 and mass sum 32088520. The [zero case](../test/gguf/zero.forward)
+has no key and total mass 4395630592.
+
+### Laws, bytes and state
+
+Use [gram.lang](../test/engram/gram.lang) for one `Path Gram` over
+both keys. The padded example gives (-7,14,21). The extreme opposite
+keys give (-2146959392,2146959392,2146959392).
+The [D9 example](../test/engram/memory.lang) gives (1,1/2,1/2)
+at k = 2. The [wide sum](../test/gguf/wide.votes) for
+263 agrees by cross multiplication with six terms from the rounded
+rows. Both reduced limbs have 36 decimal digits. At k = 1 all 4096
+equal maxima survive. The selected origins and counts include 205
+end actions.
+
+For `angled`, [pick](../test/gguf/pick.lang) and project `aa`, compare
+689 descriptor bytes at 6573 and 9364 and 108928 model bytes at
+7264 and 10112. The extra tensor occupies [119040,119680).
+Changing a label leaves the prior forecast and 128 key bytes equal.
+Changing an unseen suffix leaves all five vectors equal.
+The separate GGUF directory reader reports 48 fields and 13 tensors,
+including a 32 by 5 I32 tensor at relative offset 108928. It also
+opens a file with a flipped sign. Engram rejects it with `MEMORY_KEY`.
+This reader tests layout only.
+
+### Gates
+
+`make build check-engram check` passed 32 positive guest files,
+ten hash checks, strict C diagnostics, the host regressions and
+813 differential cases with zero mismatches. Keep the S4 kit probe
+separate. The bad evaluation and Wasm call still print `trap` with
+exit zero. The safe neighbor gives 18446744073709551615.
+
+TinyCC and Clang with address and undefined behavior sanitizers each
+passed 284 S2, 677 S3, 441 S4, 804 S5 and 723 S6 checks. There was no
+sanitizer diagnostic. S3 counts the reopen and retry as evidence after
+a deliberate interruption. Never accept a crash, timeout, cutoff or
+an incomplete run as a judgment.
+
+| S6 group | Checks | Evidence |
+|---|---:|---|
+| Guest | 61 | Five positive files and 28 refusals under both check and eval. |
+| Forward | 36 | Tokens, traces, rotations, orientation and range errors. |
+| First package and bags | 77 | File queries, ties, origins, zero, absence and multi-project votes. |
+| Wire | 163 | 71 [mutations](../test/gguf/memory.txt), setup and independent slice comparisons. |
+| Store and replay | 286 | Links, shadows, pins, stale worlds, offline data, rollback and S5 results. |
+| Limits and sums | 54 | Context, rows, total positions, wide counts and the 16 MiB boundary. |
+| Sites and identity | 46 | Resolved types, unknown facts, causality and four independent digests. |
+
+Compare statuses and both streams with run paths accounted for.
+Of 585 generated files per run, 582 matched byte for byte, including
+all 463 GGUF files. Three S3 databases record the run prefix in
+`bindings.file`. After replacing just that prefix, the schema and all
+five tables matched in both directions. The 31 S6 preservation checks
+include old outputs and inputs across failed writes.
+
 ## S5, 2026-12-18
 
 Use [PIN](../PIN) and the [file and index judgments](GGUF.md).

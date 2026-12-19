@@ -3,7 +3,7 @@
 #include <string.h>
 
 /* Match the generated profile by key. No extra model options may
-   silently change the assumptions of the future forward pass. */
+   silently change the assumptions of the frozen forward pass. */
 typedef struct {
     const char *name;
     uint32_t tag, number;
@@ -75,7 +75,7 @@ static void vocabulary(const GGUF *f)
     }
 }
 
-static void shapes(const GGUF *f)
+static void shapes(const GGUF *f, PackageKind kind)
 {
     static const struct {
         const char *name;
@@ -95,13 +95,14 @@ static void shapes(const GGUF *f)
         {"blk.0.ffn_down.weight", 64, 32}
     };
     size_t i, j;
-    if (f->ntensor != sizeof required / sizeof required[0])
+    size_t count = sizeof required / sizeof required[0];
+    if (f->ntensor != count && !(kind == WITH_MEMORY && f->ntensor == count + 1))
         problem("GGUF_MODEL", "expected twelve F32 model tensors");
-    for (i = 0; i < f->ntensor; ++i) {
+    for (i = 0; i < count; ++i) {
         const Tensor *t = &f->tensor[i];
-        for (j = 0; j < f->ntensor; ++j)
+        for (j = 0; j < count; ++j)
             if (is(t->name, required[j].name)) break;
-        if (j == f->ntensor)
+        if (j == count)
             problem("GGUF_MODEL", "unsupported tensor '%s'", t->name);
         if (t->rank != (required[j].height ? 2u : 1u) ||
             t->axis[0] != required[j].width || t->axis[1] != required[j].height)
@@ -109,7 +110,7 @@ static void shapes(const GGUF *f)
     }
 }
 
-void check_model(GGUF *f, size_t base_count)
+void check_model(GGUF *f, size_t base_count, PackageKind kind)
 {
     Sha3 hash = {{0}, 0};
     const size_t required = sizeof profile / sizeof profile[0];
@@ -126,11 +127,15 @@ void check_model(GGUF *f, size_t base_count)
         if (!strncmp(m->name, "tokenizer.", 10))
             sha3_append(&hash, m->raw.data, m->raw.size);
     }
-    for (i = base_count; i < f->nmeta; ++i)
-        if (strncmp(f->meta[i].name, "engram.index.", 13))
-            problem("INDEX_SCHEMA", "unexpected extension '%s'", f->meta[i].name);
+    for (i = base_count; i < f->nmeta; ++i) {
+        int memory = i >= base_count + GG_INDEX_KEYS;
+        const char *prefix = memory ? "engram.memory." : "engram.index.";
+        if (strncmp(f->meta[i].name, prefix, strlen(prefix)))
+            problem(memory ? "MEMORY_SCHEMA" : "INDEX_SCHEMA",
+                    "unexpected extension '%s'", f->meta[i].name);
+    }
     for (i = 0; i < required; ++i) parameter(f, &profile[i]);
     vocabulary(f);
     f->tokenizer = sha3_finish(&hash);
-    shapes(f);
+    shapes(f, kind);
 }

@@ -1,0 +1,3 @@
+def v0 : Bool := true
+def use : Bool -> Bool := fun (x : Bool) => boolIf x v0 false
+def checked : Path Bool (use true) true := refl

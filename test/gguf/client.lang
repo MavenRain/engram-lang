@@ -1,0 +1,2 @@
+def reader : Bool := copy
+def readerLaw : Path Bool reader true := refl

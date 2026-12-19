@@ -1,0 +1,10 @@
+def Truth : Type 0 := Bool
+def Alias : Type 0 := Truth
+def flag : Truth := true
+def twin : Alias := true
+def amount : Nat := 2
+def use : Bool := flag
+def shadow : Alias -> Bool := fun (flag : Alias) => flag
+def sibling : Bool -> Bool := fun (item : Bool) => item
+def choice : Bool := boolIf flag twin false
+def checked : Path Bool (shadow choice) true := refl

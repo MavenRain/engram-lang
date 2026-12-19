@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def bad : Sum Unit (Key 1) := Key.round 1 1 (fun (i : Fin 1) => inr (rat 1 3))

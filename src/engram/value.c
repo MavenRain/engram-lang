@@ -1,4 +1,5 @@
 #include "cells.h"
+#include "similarity.h"
 #include <inttypes.h>
 #include <stdio.h>
 
@@ -42,7 +43,7 @@ const char *label(Type *t)
         "Nat", "Fin", "Bool", "Unit", "Empty", "Q", "E", "Prod", "Sum",
         "Pi", "Sigma", "Trunc", "PathP", "Path (Type 0)", "Equiv",
         "FreeMon", "Bag", "W", "Series", "State", "W (Series)",
-        "Type 0", "Exec"
+        "Key", "Gram", "Memory", "Type 0", "Exec"
     };
     return names[t->kind];
 }
@@ -126,6 +127,13 @@ Value *symbol(Type *t)
         return value(FRACTION, variable(0, UINT64_MAX), variable(1, UINT64_MAX), NULL);
     if (t->kind == COEFF)
         return pair(symbol(scalar(BOOL)), symbol(scalar(RATIONAL)));
+    if (t->kind == KEY) {
+        int i;
+        Value *v = table((int)t->limit);
+        for (i = 0; i < v->count; ++i)
+            set_row(v, i, variable(0, 2u * KEY_LIMIT));
+        return v;
+    }
     if (t->kind == SERIES) {
         int i;
         Value *v = table(series_size(t));
@@ -476,6 +484,9 @@ int cardinal(Type *t)
     case RATIONAL:
     case COEFF:
     case SERIES:
+    case KEY:
+    case GRAM:
+    case MEMORY:
     case UNIVERSE:
     case DIRECTED:
         return -1;
@@ -578,6 +589,16 @@ static Type *replace_var(Type *t, Value *var, Value *x)
     charge();
     if (!t->a)
         return t;
+    /* Open keys have fixed coordinates. Freshen a nested key binder
+       before instantiating the outer one. The recursive calls still
+       require discrete ends and reject varying class assumptions. */
+    if (t->var && t->kind == PI && t->a->kind == KEY && !t->rows && !t->across) {
+        Value *fresh = symbol(t->a);
+        b = replace_var(t->b, t->var, fresh);
+        r = type(PI, t->a, replace_var(b, var, x));
+        r->var = fresh;
+        return r;
+    }
     if (t->var || t->rows || t->across)
         fail("BOUND_DOMAIN", "dependent substitution needs a finite table");
     if (is_class(t->kind) && !constant(t->left))
@@ -662,10 +683,12 @@ int same_value(Type *t, Value *x, Value *y)
         return 1;
     if (is_model(t->kind))
         return same_model(x->algebra, y->algebra);
-    if (t->kind == SERIES) {
+    if (t->kind == SERIES || t->kind == KEY || t->kind == MEMORY) {
+        Type *element = t->kind == SERIES ? scalar(COEFF) :
+                        t->kind == KEY ? scalar(NAT) : t->a;
         if (x->count != y->count) return 0;
         for (i = 0; i < x->count; ++i)
-            if (!same_value(scalar(COEFF), x->row[i], y->row[i])) return 0;
+            if (!same_value(element, x->row[i], y->row[i])) return 0;
         return 1;
     }
     if (t->kind == PI) {

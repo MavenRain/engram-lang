@@ -32,7 +32,7 @@ static const char *const keywords[] = {
     "plug", "accept", "fits", "ask", "feed", "lookup", "gram", "kernel",
     "mix", "words", "out", "in", "tot", "step", "emit", "end",
     "W.empty", "W.mul", "W.obs", "W.eq", "Bag.eligible", "Series.at",
-    "State.start", "State.right", "State.act",
+    "State.start", "State.right", "State.act", "Gram.direct", "Key.round",
     "cast", "unsafe", "writeFile", "foreign", "target", "wasm", "extern",
     "postulate", "admitProof", "sorry", "neg", "hole", "_", NULL
 };

@@ -1,0 +1,7 @@
+def sentinel : Nat := 7
+def x : Key 2 := pack (fun (i : Fin 2) => inl 1)
+def a : Example 2 1 := pair (pair 0 (pair 0 0)) (pair (pair 0 true) (pair x end))
+def b : Example 2 1 := pair (pair 0 (pair 0 1)) (pair (pair 0 true) (pair x end))
+def bag : Memory 2 1 := pack a b
+def votes : Counts 1 := lookup 1 bag (pair 0 true) (inr x)
+def bad : Path Q (votes end) (rat 1 1) := refl

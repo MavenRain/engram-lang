@@ -1,0 +1,5 @@
+def sentinel : Nat := 7
+def x : Key 2 := pack (fun (i : Fin 2) => inl 1)
+def a : Example 2 3 := pair (pair 0 (pair 0 0)) (pair (pair 0 true) (pair x (inl 1)))
+def b : Example 2 3 := pair (pair 0 (pair 0 0)) (pair (pair 0 true) (pair x end))
+def bad : Memory 2 3 := pack a b

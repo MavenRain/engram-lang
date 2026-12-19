@@ -239,12 +239,14 @@ const Metadata *require_meta(const GGUF *f, const char *name, uint32_t tag)
     return NULL;
 }
 
-static void descriptor(Reader *r, GGUF *f, size_t i)
+static void descriptor(Reader *r, GGUF *f, size_t i, int keys)
 {
     Tensor *t = &f->tensor[i];
     size_t j, elements = 1;
     uint64_t offset;
-    read_name(r, t->name, sizeof t->name, 1);
+    read_name(r, t->name, sizeof t->name, !keys);
+    if (keys && !is(t->name, GG_KEY_NAME))
+        problem("MEMORY_TENSOR", "unexpected key tensor name");
     for (j = 0; j < i; ++j)
         if (is(f->tensor[j].name, t->name))
             problem("GGUF_DUPLICATE", "duplicate tensor '%s'", t->name);
@@ -257,10 +259,11 @@ static void descriptor(Reader *r, GGUF *f, size_t i)
             problem("GGUF_EXTENT", "invalid extent %zu for '%s'", j, t->name);
         elements *= (size_t)t->axis[j];
     }
-    if (read32(r) != 0)
-        problem("GGUF_BLOCK", "only one-element F32 blocks supported for '%s'", t->name);
+    if (read32(r) != (keys ? 26u : 0u))
+        problem(keys ? "MEMORY_TENSOR" : "GGUF_BLOCK",
+                "expected %s data for '%s'", keys ? "I32" : "F32", t->name);
     if (elements > GG_FILE_LIMIT / 4)
-        problem("GGUF_EXTENT", "F32 byte count too large for '%s'", t->name);
+        problem("GGUF_EXTENT", "byte count too large for '%s'", t->name);
     t->size = elements * 4;
     offset = read64(r);
     /* An offset is relative to the data section. Validate the actual
@@ -284,7 +287,8 @@ static void tensor_bytes(Reader *r, GGUF *f)
             problem("GGUF_OFFSET", "expected offset %zu for '%s'", expected, t->name);
         if (t->size > r->bytes.size - r->pos)
             problem("GGUF_TRUNCATED", "incomplete tensor '%s' at byte %zu", t->name, r->pos);
-        finite_f32(take(r, t->size), t->name);
+        if (i < GG_WEIGHTS) finite_f32(take(r, t->size), t->name);
+        else (void)take(r, t->size);
         padding(r, f->alignment);
     }
     if (r->pos != r->bytes.size)
@@ -292,11 +296,12 @@ static void tensor_bytes(Reader *r, GGUF *f)
     f->data = (Slice){r->bytes.data + start, r->pos - start};
 }
 
-GGUF *read_gguf(const char *path, int indexed)
+GGUF *read_gguf(const char *path, PackageKind kind)
 {
     GGUF *f = allocate(1, sizeof(GGUF));
     uint64_t tensors, entries;
-    size_t i, start, base_count, extra = indexed ? GG_INDEX_KEYS : 0;
+    size_t i, start, base_count, extra = kind == BASE_ONLY ? 0 : GG_INDEX_KEYS;
+    if (kind == WITH_MEMORY) extra += GG_MEMORY_KEYS;
     Reader r;
     file_name = path;
     def_name = NULL;
@@ -318,9 +323,10 @@ GGUF *read_gguf(const char *path, int indexed)
     base_count = f->nmeta - extra;
     for (i = 0; i < f->nmeta; ++i) metadata(&r, f, i, base_count);
     start = r.pos;
-    for (i = 0; i < f->ntensor; ++i) descriptor(&r, f, i);
+    for (i = 0; i < f->ntensor; ++i)
+        descriptor(&r, f, i, kind == WITH_MEMORY && i == GG_WEIGHTS);
     f->descriptors = (Slice){r.bytes.data + start, r.pos - start};
-    check_model(f, base_count);
+    check_model(f, base_count, kind);
     tensor_bytes(&r, f);
     return f;
 }

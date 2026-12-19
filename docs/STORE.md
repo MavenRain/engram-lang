@@ -1,6 +1,6 @@
 # Checked definitions in SQLite
 
-S4, 2026-12-18. [SPEC](../SPEC.md) sections 2 and 8 give the contract.
+S6, 2026-12-19. [SPEC](../SPEC.md) sections 2 and 8 give the contract.
 Use [the finite kernel](KERNEL.md) for every type and term below.
 The kit has a separate driver. See [validation](VALIDATION.md) for
 the measured outcomes.
@@ -138,12 +138,27 @@ while the ordered root keys stay fixed. The old output still describes
 the old snapshot. See [index identity](GGUF.md#h-identity-and-layout).
 The store schema and definition key format remain at version 1.
 
+### S6 memory
+
+Use `build/engram --db DB gguf memory write BASE PROJECT NEW`.
+Verify with the same inputs and `verify` in place of `write`.
+These commands read a checked snapshot. They do not update SQLite.
+The revision includes history. Renaming a binding and changing its
+name back still invalidates the previous package. Live bodies supply
+occurrences in binding ID order. Imports remain checked even offline.
+Pins supply scope and evidence without invented source positions.
+A database containing only pins gives no rows. See [memory](MEMORY.md).
+
+Key, Gram and Memory use the same definition encoding as S5.
+`Key.round` and `Gram.direct` are reserved qualified heads.
+Previously valid input keeps its existing encoding.
+
 ### S4 compatibility
 
 Keep the schema and definition encoding at version 1. The new forms
 use ordinary application, binding and existing type syntax. The bare
 heads were reserved. Qualified names such as `W.obs` had no old parse.
-Only the qualified spellings in [the cell guide](CELLS.md) are valid.
+The [cell guide](CELLS.md) lists the qualified names added in S4.
 The count form of `fold` keeps its Nat argument, including nested
 `either` expressions. A previously valid field has the same meaning.
 An older checker refuses a new head it cannot check.

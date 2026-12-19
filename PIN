@@ -58,3 +58,15 @@ Cap files at 16 MiB and combined index tables at 8 MiB.
 Use llama-gguf only as an independent file reader in these tests.
 See docs/GGUF.md for exact wire types, settings and limits.
 See docs/VALIDATION.md for checks and fixture identities.
+
+S6 frozen prediction and typed memory on 2026-12-19
+Base 850f8f7ba95f53114bfc81a55a5798541685f227
+Keep the S5 profile and index schema. Memory schema 1.
+Same TinyCC and Apple Clang as S2. Same SQLite and OpenSSL as S3.
+Link the guest with -lsqlite3 -lm. Use the system math library.
+Use nearest binary64 with separate products and sums. No fast math.
+Bind the frozen base, tokenizer, observation point and numeric rules.
+Exact replay checks the binary64 observations on this host.
+Key I32[32], scale 256, halves away from zero, magnitude <= 8191.
+See docs/MEMORY.md for the complete feature identity and policy.
+See docs/VALIDATION.md for the independent checks and limits.

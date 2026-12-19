@@ -1,0 +1,7 @@
+def Bit : Type 0 := Bool
+def Bits : Type 0 := Prod Bit Bit
+def dup : Bit -> Bits := fun (x : Bit) => pair x x
+def point : Key 2 := pack (fun (i : Fin 2) => inl 3)
+def hold : Key 2 -> Key 2 := fun (k : Key 2) => k
+def yes : Path Bits (dup true) (pair true true) := refl
+def keep : Path (Key 2) (hold point) point := refl

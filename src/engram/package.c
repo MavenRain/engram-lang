@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include "index.h"
+#include "memory.h"
 #include <errno.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -17,23 +18,23 @@ static void cleanup(void)
     if (temporary) (void)unlink(temporary);
 }
 
-static void string(Buffer *b, const char *s)
+void wire_string(Buffer *b, const char *s)
 {
     size_t n = strlen(s);
     append64(b, n);
     append_bytes(b, s, n);
 }
 
-static void text_entry(Buffer *b, const char *name, const char *value)
+void wire_text(Buffer *b, const char *name, const char *value)
 {
-    string(b, name);
+    wire_string(b, name);
     append32(b, GG_STRING);
-    string(b, value);
+    wire_string(b, value);
 }
 
-static void array_entry(Buffer *b, const char *name, Slice data)
+void wire_array(Buffer *b, const char *name, Slice data)
 {
-    string(b, name);
+    wire_string(b, name);
     append32(b, GG_ARRAY);
     append32(b, GG_U8);
     append64(b, data.size);
@@ -45,41 +46,46 @@ static Slice digest_field(const Hash *h)
     return (Slice){h->bytes, HASH_BYTES};
 }
 
-static size_t layout(const GGUF *base, const Index *index, Buffer b)
+static size_t layout(const GGUF *base, const Index *index, const Memory *memory, Buffer b)
 {
     static const unsigned char zero[128] = {0};
     size_t i, end;
-    append_bytes(&b, base->file.data, 16);
-    append64(&b, base->nmeta + GG_INDEX_KEYS);
+    append_bytes(&b, base->file.data, 8);
+    append64(&b, base->ntensor + (memory && memory->present ? 1u : 0u));
+    append64(&b, base->nmeta + GG_INDEX_KEYS + (memory ? GG_MEMORY_KEYS : 0));
     for (i = 0; i < base->nmeta; ++i)
         append_bytes(&b, base->meta[i].raw.data, base->meta[i].raw.size);
-    string(&b, "engram.index.schema");
+    wire_string(&b, "engram.index.schema");
     append32(&b, GG_U32);
     append32(&b, 1);
-    text_entry(&b, "engram.index.profile", PROFILE);
-    array_entry(&b, "engram.index.base", digest_field(&index->base));
-    array_entry(&b, "engram.index.tokenizer", digest_field(&base->tokenizer));
-    text_entry(&b, "engram.index.compiler", COMPILER);
-    text_entry(&b, "engram.index.settings", SETTINGS);
-    array_entry(&b, "engram.index.program", digest_field(&index->program));
-    array_entry(&b, "engram.index.revision", digest_field(&index->revision));
-    array_entry(&b, "engram.index.objects", index->declarations);
-    array_entry(&b, "engram.index.symbols", index->symbols);
-    array_entry(&b, "engram.index.scopes", index->scopes);
+    wire_text(&b, "engram.index.profile", PROFILE);
+    wire_array(&b, "engram.index.base", digest_field(&index->base));
+    wire_array(&b, "engram.index.tokenizer", digest_field(&base->tokenizer));
+    wire_text(&b, "engram.index.compiler", COMPILER);
+    wire_text(&b, "engram.index.settings", SETTINGS);
+    wire_array(&b, "engram.index.program", digest_field(&index->program));
+    wire_array(&b, "engram.index.revision", digest_field(&index->revision));
+    wire_array(&b, "engram.index.objects", index->declarations);
+    wire_array(&b, "engram.index.symbols", index->symbols);
+    wire_array(&b, "engram.index.scopes", index->scopes);
+    if (memory) encode_memory(&b, memory);
     append_bytes(&b, base->descriptors.data, base->descriptors.size);
+    if (memory && memory->present) encode_keys(&b, memory, base->data.size);
     end = aligned_size(b.used, base->alignment);
     append_bytes(&b, zero, end - b.used);
     append_bytes(&b, base->data.data, base->data.size);
+    if (memory && memory->present)
+        append_bytes(&b, memory->vectors.data, memory->vectors.size);
     return b.used;
 }
 
-static Slice encode(const GGUF *base, const Index *index)
+static Slice encode(const GGUF *base, const Index *index, const Memory *memory)
 {
     /* Use the same layout for sizing and writing. Include both the new
        directory padding and every byte of the original tensor area. */
-    size_t n = layout(base, index, (Buffer){NULL, 0, GG_FILE_LIMIT});
+    size_t n = layout(base, index, memory, (Buffer){NULL, 0, GG_FILE_LIMIT});
     unsigned char *data = allocate(n, 1);
-    if (layout(base, index, (Buffer){data, 0, n}) != n)
+    if (layout(base, index, memory, (Buffer){data, 0, n}) != n)
         problem("GGUF_SIZE", "output layout changed during encoding");
     return (Slice){data, n};
 }
@@ -98,13 +104,14 @@ static void identity(const Metadata *m, const char *name, const Hash *h, const c
         problem(code, "identity differs at '%s'", name);
 }
 
-static void validate(const GGUF *base, Index *index, const char *path)
+Memory *verify_package(const GGUF *base, Index *index, const char *path,
+                       const char *project, Predictor *p)
 {
-    GGUF *pack = read_gguf(path, 1);
+    GGUF *pack = read_gguf(path, project ? WITH_MEMORY : WITH_INDEX);
     const Metadata *m;
     Slice objects, symbols, scopes;
     size_t i;
-    if (pack->nmeta != base->nmeta + GG_INDEX_KEYS)
+    if (pack->nmeta != base->nmeta + GG_INDEX_KEYS + (project ? GG_MEMORY_KEYS : 0))
         problem("INDEX_BASE", "base metadata count differs");
     m = pack->meta + base->nmeta;
     if (little32(extension(m, "engram.index.schema", GG_U32).data) != 1 ||
@@ -123,10 +130,15 @@ static void validate(const GGUF *base, Index *index, const char *path)
     for (i = 0; i < base->nmeta; ++i)
         if (!same_bytes(base->meta[i].raw, pack->meta[i].raw))
             problem("INDEX_BASE", "base metadata differs at '%s'", base->meta[i].name);
-    if (!same_bytes(base->descriptors, pack->descriptors))
+    /* Only a memory pack may extend the model directory and its data. */
+    if ((project ? pack->descriptors.size < base->descriptors.size
+                 : pack->descriptors.size != base->descriptors.size) ||
+        memcmp(base->descriptors.data, pack->descriptors.data, base->descriptors.size))
         problem("INDEX_TENSOR", "model descriptors differ");
     /* Both directories have checked their own aligned data start. */
-    if (!same_bytes(base->data, pack->data))
+    if ((project ? pack->data.size < base->data.size
+                 : pack->data.size != base->data.size) ||
+        memcmp(base->data.data, pack->data.data, base->data.size))
         problem("INDEX_TENSOR", "model tensor bytes differ");
     objects = extension(m + 8, "engram.index.objects", GG_ARRAY);
     symbols = extension(m + 9, "engram.index.symbols", GG_ARRAY);
@@ -135,9 +147,16 @@ static void validate(const GGUF *base, Index *index, const char *path)
         scopes.size > GG_TABLE_LIMIT - objects.size - symbols.size)
         problem("INDEX_SIZE", "index tables exceed %u bytes", GG_TABLE_LIMIT);
     restore_index(index, objects, symbols, scopes);
+    if (project) {
+        Memory *memory = build_memory(base, index, p, project);
+        verify_memory(base, pack, memory);
+        return memory;
+    }
+    return NULL;
 }
 
-static void publish(const GGUF *base, Index *index, const char *path)
+void publish_package(const GGUF *base, Index *index, const char *path,
+                     const Memory *memory, Predictor *p)
 {
     static const char suffix[] = ".index-XXXXXX";
     Slice output;
@@ -146,7 +165,7 @@ static void publish(const GGUF *base, Index *index, const char *path)
     char *name;
     file_name = path;
     if (!n || n > 4096) problem("GGUF_IO", "invalid output path");
-    output = encode(base, index);
+    output = encode(base, index, memory);
     if (atexit(cleanup)) problem("GGUF_IO", "cannot install output cleanup");
     name = allocate(n + sizeof suffix, 1);
     memcpy(name, path, n);
@@ -161,7 +180,7 @@ static void publish(const GGUF *base, Index *index, const char *path)
         done += (size_t)wrote;
     }
     if (fsync(fd) || close(fd)) problem("GGUF_IO", "cannot finish private output");
-    validate(base, index, name);
+    (void)verify_package(base, index, name, memory ? memory->project : NULL, p);
     file_name = path;
     if (link(name, path)) {
         int error = errno;
@@ -178,8 +197,16 @@ void gguf_command(const char *db, int argc, char **argv)
     const char *op = argc ? argv[0] : "";
     GGUF *base;
     Index *index;
+    if (is(op, "memory")) {
+        memory_command(db, argc - 1, argv + 1);
+        return;
+    }
+    if (!db && (is(op, "forward") || is(op, "tokens"))) {
+        prediction_command(op, argc, argv);
+        return;
+    }
     if (!db && is(op, "check") && argc == 2) {
-        (void)read_gguf(argv[1], 0);
+        (void)read_gguf(argv[1], BASE_ONLY);
         puts("ok");
         return;
     }
@@ -188,12 +215,12 @@ void gguf_command(const char *db, int argc, char **argv)
           (argc > args && is(op, "eval"))))
         problem("USAGE", "expected gguf check BASE or [--db DB] gguf "
                 "write|verify|list|facts|value|eval BASE [FILE] PACK [NAME [ARGS...]]");
-    base = read_gguf(argv[1], 0);
+    base = read_gguf(argv[1], BASE_ONLY);
     index = freeze_index(base, db, db ? NULL : argv[2]);
     if (is(op, "write"))
-        publish(base, index, argv[args - 1]);
+        publish_package(base, index, argv[args - 1], NULL, NULL);
     else
-        validate(base, index, argv[args - 1]);
+        (void)verify_package(base, index, argv[args - 1], NULL, NULL);
     if (is(op, "list"))
         show_index(index);
     else if (is(op, "facts"))

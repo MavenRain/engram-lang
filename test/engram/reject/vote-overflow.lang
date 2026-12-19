@@ -1,0 +1,16 @@
+def sentinel : Nat := 7
+def q : Key 2 := pack (fun (i : Fin 2) =>
+  boolIf (natEq (index i) 0) (inl 1) (inl 0))
+def a : Key 2 := pack (fun (i : Fin 2) => boolIf (natEq (index i) 0) (inl 1) (inl 8191))
+def b : Key 2 := pack (fun (i : Fin 2) => boolIf (natEq (index i) 0) (inl 1) (inl 8190))
+def c : Key 2 := pack (fun (i : Fin 2) => boolIf (natEq (index i) 0) (inl 1) (inl 8189))
+def d : Key 2 := pack (fun (i : Fin 2) => boolIf (natEq (index i) 0) (inl 1) (inl 8188))
+def goal : Descriptor := pair 2 true
+def each : Key 2 -> Example 2 1 :=
+  fun (x : Key 2) => pair (pair 1 (pair 0 0)) (pair goal (pair x end))
+def x : Example 2 1 := each a
+def y : Example 2 1 := pair (pair 1 (pair 0 1)) (pair goal (pair b end))
+def z : Example 2 1 := pair (pair 1 (pair 0 2)) (pair goal (pair c end))
+def w : Example 2 1 := pair (pair 1 (pair 0 3)) (pair goal (pair d end))
+def four : Memory 2 1 := pack x y z w
+def bad : Counts 1 := lookup 4 four goal (inr q)

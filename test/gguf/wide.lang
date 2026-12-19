@@ -1,0 +1,3 @@
+def xxxxxx : Bool := true
+def wide : Bool := xxxxxx
+def wideLaw : Path Bool wide true := refl

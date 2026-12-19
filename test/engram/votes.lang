@@ -1,0 +1,34 @@
+-- Verify that narrowing a reduced count preserves the exact sum.
+def q : Key 2 := pack (fun (i : Fin 2) =>
+  boolIf (natEq (index i) 0) (inl 2) (inl 1))
+def a : Key 2 := pack (fun (i : Fin 2) =>
+  boolIf (natEq (index i) 0) (inl 1) (inl 0))
+def b : Key 2 := pack (fun (i : Fin 2) => inl 1)
+def c : Key 2 := pack (fun (i : Fin 2) =>
+  boolIf (natEq (index i) 0) (inl 2) (inr 0))
+def d : Key 2 := pack (fun (i : Fin 2) =>
+  boolIf (natEq (index i) 0) (inl 3) (inl 4))
+def goal : Descriptor := pair 2 true
+def source : Fin 4 -> Origin := fun (i : Fin 4) =>
+  pair 1 (pair 5 (boolIf (natEq (index i) 0) 0
+     (boolIf (natEq (index i) 1) 1 (boolIf (natEq (index i) 2) 2 3))))
+def each : Fin 4 -> Key 2 -> Example 2 2 :=
+  fun (i : Fin 4) => fun (k : Key 2) => pair (source i) (pair goal (pair k end))
+def four : Memory 2 2 := pack (each 0 a) (each 1 b) (each 2 c) (each 3 d)
+def votes : Counts 2 := lookup 4 four goal (inr q)
+def sum : Q := votes end
+-- 4/5 + 9/10 + 9/25 + 4/5
+def sumLaw : Path Q sum (rat 143 50) := refl
+def tie : Counts 2 := lookup 2 four goal (inr q)
+def cutoff : Path Q (tie end) (rat 5 2) := refl
+
+-- A pair of close directions needs more than 64 comparison bits.
+def full : Key 32 := pack (fun (i : Fin 32) => inl 8191)
+def almost : Key 32 := pack (fun (i : Fin 32) =>
+  boolIf (natEq (index i) 0) (inl 8190) (inl 8191))
+def high : Example 32 1 := pair (pair 0 (pair 2 0)) (pair goal (pair full end))
+def low : Example 32 1 := pair (pair 0 (pair 2 1)) (pair goal (pair almost (inl 0)))
+def big : Memory 32 1 := pack low high
+def chosen : Counts 1 := lookup 1 big goal (inr full)
+def winner : Path (Prod Q Q) (pair (chosen end) (chosen (inl 0)))
+  (pair (rat 1 1) (rat 0 1)) := refl

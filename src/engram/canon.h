@@ -16,6 +16,13 @@ typedef struct {
 typedef struct { size_t bytes; int tokens; } ContentSize;
 void measure(ContentSize *size, const Canon *c);
 Canon canonical(Definition *d);
+typedef struct {
+    const char *const *links;
+    const char *const *locals;
+    int count;
+    size_t capacity;
+} Display;
+void render_binding(const Definition *d, const Display *display, char *sig, char *body);
 Hash identify(const Canon *c, const Hash *dependencies);
 typedef struct {
     Canon form;

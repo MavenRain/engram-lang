@@ -1,6 +1,6 @@
 # engram-lang plan
 
-Slice S5, 2026-12-18. USER marks a requirement or a user choice.
+Slice S6, 2026-12-19. USER marks a requirement or a user choice.
 Section 1 records the answers. The other design choices are proposals.
 
 ## 1. Requirements and fixed choices
@@ -194,17 +194,24 @@ The kit sample keeps its old behavior for comparison.
 | Stock runtime | Base tensors, a GBNF upper bound and prompt facts. Warn in the README and set `engram.decode.law` to `stock-upper-bound`. | Different. The memory is not used. |
 | Sidecar GGUF | The base file stays identical. A second GGUF holds the three sections and names the base by hash. | The law of the design, with the sampler or the proxy. |
 
-The exact reference decoder is always built. It is the test oracle for all
-targets on small fixture models. A closed `Target` type selects the targets
-of a build.
+From S7 every build must include the exact reference decoder.
+It is the test oracle for all targets on small fixture models.
+A closed `Target` type will select the targets of a build.
 
 S5 implements the [checked index](GGUF.md) for the generated F32 base.
 A file or one store snapshot fixes a closed program. Keep every binding
 in predictor order. Check each dependency and proof before writing.
 Recompute the index from the requested world. Check the file again
 and replay its declarations before publishing it under a new name.
-Only closed first-order data has instance bytes. This stage supplies
-no memory, forward scores or target law.
+Only closed first-order data has instance bytes.
+
+S6 adds [typed memory](MEMORY.md) on that snapshot. The guest runs
+its own frozen C predictor. Keep the declared body header and observed
+history in order. Check the signed Gram triple, boundary ties and
+rational votes. The memory has its own schema. Retain the S5 index
+and model bytes. Reopen and reproduce every row before publication.
+Only the whole program check decides membership. S7 still owes
+the complete decoding law, including the D9 example.
 
 These are target contracts. [The S1 probe](../probe/CAPABILITY.md)
 found that stock llama.cpp build 12774 accepted extra metadata but
@@ -244,7 +251,7 @@ the unused key tensor. Never silently downgrade an exact target.
 | S3 | [Store](STORE.md), checked transactions, queries and imports. |
 | S4 | [Checked finite observational quotients, cell presentations and duals](CELLS.md). |
 | S5 | [GGUF reader, writer, validation and semantic index](GGUF.md). |
-| S6 | Memory, frozen C forward evaluation, integer keys and the Gram law. |
+| S6 | [Memory, frozen C forward evaluation, integer keys and the Gram law](MEMORY.md). |
 | S7 | Decoding specification and the exact reference decoder. First test: the worked example of the design, result (1/4, 3/4, 0). |
 | S8 | llama.cpp native target and sidecar target. |
 | S9 | Ollama bundle and stock-runtime target. |

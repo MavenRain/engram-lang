@@ -29,6 +29,9 @@ typedef struct {
     Slice declarations, symbols, scopes;
 } Index;
 
+void wire_string(Buffer *b, const char *s);
+void wire_text(Buffer *b, const char *name, const char *value);
+void wire_array(Buffer *b, const char *name, Slice data);
 void append_bytes(Buffer *b, const void *p, size_t n);
 void append32(Buffer *b, uint32_t n);
 void append64(Buffer *b, uint64_t n);

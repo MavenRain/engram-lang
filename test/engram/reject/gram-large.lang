@@ -1,0 +1,3 @@
+def sentinel : Nat := 7
+def x : Key 2 := pack (fun (i : Fin 2) => inl 1)
+def bad : Gram := gram 128 x x

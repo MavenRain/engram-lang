@@ -1,7 +1,7 @@
 #include "index.h"
 #include <string.h>
 
-/* The compiler handles one immutable world per invocation. */
+/* One immutable snapshot per hash. Stores are closed before the next. */
 static Sha3 history_hash;
 
 static void revision(uint64_t seq, uint64_t tx, unsigned binding,
@@ -133,6 +133,16 @@ Index *freeze_index(const GGUF *base, const char *db, const char *file)
     Sha3 content = {{0}, 0}, rev = {{0}, 0};
     unsigned char source_kind = db ? 1 : 0;
     int i;
+    /* A combined lookup retains checked arena objects, never mutable
+       binding slots or the previous compiler input. Keep one budget. */
+    if (world.local.db || world.source.db) unknown("unfinished store snapshot");
+    memset(&world, 0, sizeof world);
+    memset(&history_hash, 0, sizeof history_hash);
+    memset(defs, 0, sizeof defs);
+    def_count = 0;
+    diagnostic_context = NULL;
+    location = NULL;
+    def_name = NULL;
     index->stored = source_kind;
     index->source = db ? stored_world(db) : file_world(file);
     index->base = digest_bytes(base->file);

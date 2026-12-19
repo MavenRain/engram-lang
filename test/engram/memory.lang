@@ -1,0 +1,38 @@
+-- D9. The names f, g and log have toy token IDs 0, 1 and 2.
+def queryKey : Key 2 := pack (fun (i : Fin 2) =>
+  boolIf (natEq (index i) 0) (inl 1) (inl 0))
+def plus : Key 2 := pack (fun (i : Fin 2) => inl 1)
+def minus : Key 2 := pack (fun (i : Fin 2) =>
+  boolIf (natEq (index i) 0) (inl 1) (inr 0))
+def goal : Descriptor := pair 0 true
+def other : Descriptor := pair 1 true
+def sourceF : Origin := pair 1 (pair 2 3)
+def fromF : Example 2 3 := pair sourceF (pair goal (pair queryKey (inl 0)))
+def fromG : Example 2 3 := pair (pair 2 (pair 7 0)) (pair goal (pair plus (inl 1)))
+def fromLog : Example 2 3 := pair (pair 1 (pair 2 4)) (pair goal (pair minus (inl 2)))
+def excluded : Example 2 3 := pair (pair 2 (pair 7 1)) (pair other (pair queryKey end))
+def examples : Memory 2 3 := pack fromF fromG fromLog excluded fromF
+def reordered : Path (Memory 2 3) examples (pack excluded fromLog fromG fromF) := refl
+def votes : Counts 3 := lookup 2 examples goal (inr queryKey)
+def expected : Counts 3 := fun (a : A (Fin 3)) =>
+  either (fun (i : Fin 3) => boolIf (natEq (index i) 0) (rat 1 1) (rat 1 2))
+         (fun (u : Unit) => rat 0 1) a
+def d9 : Path (Counts 3) votes expected := refl
+def totals : Prod Q (Prod Q (Prod Q Q)) :=
+  pair (votes (inl 0)) (pair (votes (inl 1)) (pair (votes (inl 2)) (votes end)))
+
+def emptyBag : Memory 2 3 := pack
+def zeroVotes : Counts 3 := fun (a : A (Fin 3)) => rat 0 1
+def zeroK : Path (Counts 3) (lookup 0 examples goal (inr queryKey)) zeroVotes := refl
+def missing : Path (Counts 3) (lookup 2 examples goal (inl unit)) zeroVotes := refl
+def emptyVotes : Path (Counts 3) (lookup 2 emptyBag goal (inr queryKey)) zeroVotes := refl
+def all : Path (Counts 3) (lookup 99 examples goal (inr queryKey)) expected := refl
+def closer : Counts 3 := lookup 1 examples other (inr queryKey)
+def closeLaw : Path Q (closer end) (rat 1 1) := refl
+def same : Example 2 3 := pair (pair 2 (pair 7 2)) (pair goal (pair queryKey (inl 0)))
+def larger : Key 2 := pack (fun (i : Fin 2) => boolIf (natEq (index i) 0) (inl 4) (inl 0))
+def scaled : Example 2 3 := pair (pair 3 (pair 3 1)) (pair goal (pair larger (inl 0)))
+def repeats : Memory 2 3 := pack fromG same scaled fromF fromF
+def combined : Counts 3 := lookup 1 repeats goal (inr queryKey)
+def multiplicity : Path (Prod Q Q) (pair (combined (inl 0)) (combined (inl 1)))
+  (pair (rat 3 1) (rat 0 1)) := refl

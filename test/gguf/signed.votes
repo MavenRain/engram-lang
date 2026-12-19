@@ -1,0 +1,7 @@
+present 5 eligible 5 selected 4
+selected aa 1 pick 0 2096704 2096704 2096704 1/1
+selected aa 1 pick 4 1482752 2096704 2097152 1/2
+selected aa 1 pick 3 0 2096704 2096704 0/1
+selected aa 1 pick 1 -1482752 2096704 2097152 0/1
+vote 119 1/1
+vote end 1/2

@@ -1,0 +1,7 @@
+project aa revision 4af59343d7e91f27a646619fa98bec2b566e0fa403400c3c1860cc3b20b25a1cd2ec4d44eaf410cf1cf51b2c8a07caf4638dbf342ffd79276a225818bec143a8
+rows 5 present 5 positions 24
+1 1 pick 0 known 0 0 token=119 slot=1 key norm=2096704 0=1448
+2 1 pick 1 known 0 1 token=117 slot=2 key norm=2097152 0=-1024 1=1024
+3 1 pick 2 known 0 2 token=120 slot=3 key norm=2096704 0=-1448
+4 1 pick 3 known 0 3 token=104 slot=4 key norm=2096704 1=1448
+5 1 pick 4 known 0 4 end slot=5 key norm=2097152 0=1024 1=1024

@@ -1,0 +1,19 @@
+def Observed : Type 0 := Sum Unit (Key 2)
+def targetKey : Key 2 := pack (fun (i : Fin 2) =>
+  boolIf (natEq (index i) 0) (inl 1) (inr 1))
+def half : Observed := Key.round 2 256 (fun (i : Fin 2) =>
+  boolIf (natEq (index i) 0) (inl (rat 1 512)) (inr (rat 3 512)))
+def signedHalves : Path Observed half (inr targetKey) := refl
+def nearZero : Observed := Key.round 2 256 (fun (i : Fin 2) =>
+  boolIf (natEq (index i) 0) (inl (rat 511 262144)) (inr (rat 0 1)))
+def absent : Path Observed nearZero (inl unit) := refl
+def boundaryKey : Key 2 := pack (fun (i : Fin 2) =>
+  boolIf (natEq (index i) 0) (inl 8191) (inr 8190))
+def large : Observed := Key.round 2 65536 (fun (i : Fin 2) =>
+  boolIf (natEq (index i) 0) (inl (rat 16381 131072)) (inr (rat 8191 65536)))
+def bothEnds : Path Observed large (inr boundaryKey) := refl
+def present : Bool :=
+  either (fun (u : Unit) => false) (fun (x : Key 2) => true) half
+def missing : Bool :=
+  either (fun (u : Unit) => false) (fun (x : Key 2) => true) nearZero
+def result : Prod Bool Bool := pair present missing

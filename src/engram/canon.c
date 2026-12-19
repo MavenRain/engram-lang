@@ -9,11 +9,14 @@ typedef struct {
     int level;
     size_t bytes;
     char *dst;
+    const Display *display;
 } Printer;
 
 static void put(Printer *p, const char *s)
 {
     size_t len = strlen(s);
+    if (p->display && len >= p->display->capacity - p->bytes)
+        problem("CONTEXT_LIMIT", "rendered field exceeds context");
     if (len > SOURCE_BYTES - p->bytes)
         unknown("canonical field exceeds byte limit");
     if (p->dst) {
@@ -52,10 +55,19 @@ static void push_name(Printer *p, Token *t)
     p->scope[p->level++] = t->text;
 }
 
+static void local_name(Printer *p, const Token *t, int level)
+{
+    if (!p->display) numeric_text(p, "v", (Nat)level);
+    else if (p->display->locals) {
+        if (level >= SYNTAX_DEPTH + MAX_ARGS) unknown("display binder depth");
+        put(p, p->display->locals[level]);
+    } else put(p, t->text);
+}
+
 static void bind(Printer *p, Token *t)
 {
     record(p, t);
-    numeric_text(p, "v", (Nat)p->level);
+    local_name(p, t, p->level);
     push_name(p, t);
 }
 
@@ -65,7 +77,7 @@ static void name(Printer *p, Expr *e)
     int i;
     for (i = p->level; i > 0; --i) {
         if (is(s, p->scope[i-1])) {
-            numeric_text(p, "v", (Nat)(i-1));
+            local_name(p, e->at, i-1);
             return;
         }
     }
@@ -74,7 +86,10 @@ static void name(Printer *p, Expr *e)
         return;
     }
     i = p->c.nref++;
-    numeric_text(p, "r", (Nat)i);
+    if (p->display) {
+        if (i >= p->display->count) unknown("missing live slot for display");
+        put(p, p->display->links[i]);
+    } else numeric_text(p, "r", (Nat)i);
     if (p->c.use) p->c.use[i] = e;
 }
 
@@ -108,7 +123,7 @@ static void render(Printer *p, Expr *e, int atom)
             if (e->form == LAMBDA) put(p, "fun ");
             if (e->form == SIGMA) put(p, "Sigma ");
             put(p, "(");
-            numeric_text(p, "v", (Nat)p->level);
+            local_name(p, e->binder, p->level);
             record(p, e->binder);
             put(p, " : ");
             render(p, e->head, 0);
@@ -163,6 +178,22 @@ Canon canonical(Definition *d)
     p.c.sig = sig;
     p.c.body = body;
     return p.c;
+}
+
+/* Reuse the canonical grammar without changing the identity printer.
+   The caller supplies checked live slots and any fresh local spellings. */
+void render_binding(const Definition *d, const Display *display, char *sig, char *body)
+{
+    Printer p = {0};
+    p.display = display;
+    p.dst = sig;
+    render(&p, d->type, 0);
+    sig[p.bytes] = 0;
+    p.bytes = 0;
+    p.dst = body;
+    render(&p, d->body, 0);
+    body[p.bytes] = 0;
+    if (p.c.nref != display->count) unknown("display slots differ from checked uses");
 }
 
 /* A uniform one-letter display name keeps the bound independent of

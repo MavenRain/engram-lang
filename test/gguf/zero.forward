@@ -1,0 +1,23 @@
+position 0 token 1
+embedding
+attention-rms
+query
+key-rotated
+value
+head0 0=1.00000000
+head1 0=1.00000000
+head2 0=1.00000000
+head3 0=1.00000000
+context
+attention-residual
+ffn-rms
+gate
+up
+activated
+residual
+hidden
+logits
+key absent
+total 4395630592
+end 16777216
+tokens 3..263 16777216

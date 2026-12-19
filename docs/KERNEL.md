@@ -1,9 +1,10 @@
 # The finite kernel
 
-S4, 2026-12-18. See [SPEC](../SPEC.md) sections 2-4 for the full
+S6, 2026-12-19. See [SPEC](../SPEC.md) sections 2-6 for the full
 contract. This guide describes the rules in [src/engram](../src/engram).
 The [guest cases](../test/engram) give complete input files.
 See [cells and bounded series](CELLS.md) for the S4 judgments.
+See [the memory guide](MEMORY.md#guest-laws-and-examples) for S6.
 
 ## Judgment and trust
 
@@ -46,7 +47,8 @@ a hole and is refused. Use `--` for line comments and parentheses for
 grouping. Application binds more tightly than the right-associative
 arrow. A binder scopes over its body. Repeated names in one local
 scope, duplicate definitions and reserved names are refused.
-Only the reserved cell forms accept a dot. They are single tokens.
+The reserved cell forms, `Gram.direct` and `Key.round` accept a dot.
+Each qualified name is a single token.
 
 `syntax.c` parses the whole file. `check.c` resolves only earlier
 definitions and local variables. The rules exclude self references,
@@ -68,6 +70,8 @@ bijections.
 | `Trunc A` | Local mere existence. Use `squash` and restricted `truncRec`. |
 | `FreeMon G O`, `Bag G O`, `W p` | Checked [presentations and classes](CELLS.md). |
 | `Series G B`, `State s`, `W s` | Bounded coefficients, right states and two-sided classes. |
+| `Z`, `Key d`, `Gram` | Signed coordinates, nonzero bounded integer vectors and the joint D4 observation. |
+| `Origin`, `Descriptor`, `Example d v`, `Memory d v`, `Counts v` | The finite D3 instance and its exact lookup result. |
 
 These forms act on finite observations. There is no guest operation
 on hidden representatives. Products compare both coordinates. Sums
@@ -136,6 +140,14 @@ For a class in place of n, `fold` must pass the descent check.
 The two-argument `unfold` tabulates a bounded series. See the
 [computation rules](CELLS.md#descent-and-computation).
 No other guest recursion is available.
+
+An open key carries d bounded symbolic coordinates. The domain
+contains only checked nonzero vectors. The conversion proof can use
+an identity valid even at zero. To instantiate under a second key
+binder, freshen its coordinate vector first. Substitute on discrete
+path endpoints. Keep the existing guard on varying class assumptions.
+No exhaustive enumeration of Key, Gram or Memory is assumed.
+See [the shared Gram path](MEMORY.md#g-one-gram-law).
 
 ## Dedekind paths
 

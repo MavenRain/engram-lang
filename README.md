@@ -1,22 +1,19 @@
 # engram-lang
 
-Which next token does the type checker allow, and how much do the frozen
-model and its memory support it? engram-lang is a planned language that puts
-the answer to both questions into one GGUF file.
-
-The compiler will take a base GGUF model and a program. It will write a
-frozen GGUF model with three additions: a semantic index, a type-indexed
-nonparametric memory and a decoding specification. A decoder then gives
-positive probability only to continuations that the compiler can accept.
+engram-lang checks programs and adds compiler facts and typed examples
+to a frozen GGUF model. Similar examples vote for the next token
+or for ending the filling. The planned decoder will use the checker
+and those votes to assign probabilities to complete, well-typed fillings.
 
 ## State
 
-S5 writes a [semantic index](docs/GGUF.md) to a small F32 GGUF.
-Use a source file or a checked [SQLite store](docs/STORE.md).
-The [finite kernel](docs/KERNEL.md) checks the whole program, including
-proofs, [quotients and bounded series](docs/CELLS.md). It rechecks the
-restored declarations before publishing a new file. The original tensor
-bytes are unchanged. Memory, inference and decoding are still planned.
+S6 builds a [semantic index](docs/GGUF.md) and [memory](docs/MEMORY.md)
+for a small F32 model. Use a file or a checked [SQLite store](docs/STORE.md).
+The [finite kernel](docs/KERNEL.md) checks the entire program, including
+proofs, [quotients and bounded series](docs/CELLS.md). A frozen C pass
+produces forecasts and integer keys. The writer reopens the result and
+replays both the index and the memory. It keeps the model tensors intact.
+The exact scan returns votes. Completion and sampling remain planned.
 See [status](docs/STATUS.md) and [the specification](SPEC.md).
 
 ## When to use engram-lang
@@ -24,7 +21,7 @@ See [status](docs/STATUS.md) and [the specification](SPEC.md).
 | Task | Use |
 |---|---|
 | Inspect checked declarations in the generated GGUF fixture | `build/engram gguf facts` |
-| Add compiler facts and example memory to a frozen model, with no training | engram-lang (planned) |
+| Add examples to a checked fixture without training | `build/engram gguf memory write` |
 | Decode only well-typed completions, with an exact probability law | engram-lang (planned) |
 | Change the weights of a model | A training tool. engram-lang keeps the base tensors. |
 | General application code | A general-purpose language |
@@ -46,7 +43,8 @@ the tested llama.cpp build refuses an extra memory tensor.
 
 ## Commands
 
-Build with TinyCC and the SQLite 3.37 or newer C library and headers.
+Build with TinyCC, the system math library and SQLite 3.37 or newer.
+Install the SQLite headers.
 Try the guest kernel.
 
 ```
@@ -97,6 +95,23 @@ The two slots of `use` link to distinct bindings with the same content.
 The last line prints `((true, 1/3), ((true, 0/1), (false, 0/1)))`.
 The [GGUF guide](docs/GGUF.md) gives the profile and limits.
 
+Build a small memory and query the start of the body of `pick`.
+Use the fixture writer built above.
+
+```
+build/fixture angled build/angled.gguf
+build/engram gguf memory write build/angled.gguf test/gguf/pick.lang aa build/pick.gguf
+build/engram gguf memory verify build/angled.gguf test/gguf/pick.lang aa build/pick.gguf
+build/engram gguf memory site build/angled.gguf test/gguf/pick.lang aa build/pick.gguf pick txt:
+build/engram gguf memory lookup build/angled.gguf test/gguf/pick.lang aa build/pick.gguf pick txt: 2
+build/engram eval test/engram/memory.lang totals
+```
+
+The scan gives token 119 a vote of 1 and end a vote of 1/2. A vote for
+end does not make an empty body legal. The final command checks the
+separate three-token D9 example. It prints `(1/1, (1/2, (1/2, 0/1)))`.
+See [the memory guide](docs/MEMORY.md) for the trace and wire format.
+
 ## Layout
 
 - `design/DESIGN.md`: the design, "Typed completion as a weighted language".
@@ -108,7 +123,7 @@ The [GGUF guide](docs/GGUF.md) gives the profile and limits.
 - `probe/CAPABILITY.md`: host and GGUF measurements and reproduction steps.
 - `src/engram/` holds the guest checker, store and GGUF code.
 - `test/engram/` and `test/store/` hold guest cases.
-- `test/gguf/` holds file mutations and expected index observations.
+- `test/gguf/` holds file mutations, source programs and expected observations.
 - The rest of `src/` and `test/`, plus `domain/` and `examples/`, hold the kit.
 
 ## Funding

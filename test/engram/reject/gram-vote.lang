@@ -1,0 +1,3 @@
+def sentinel : Nat := 7
+def x : Key 2 := pack (fun (i : Fin 2) => inl 1)
+def bad : Path Q (kernel (gram 2 x x)) (rat 1 2) := refl

@@ -1,5 +1,5 @@
 /* Tiny GGUF v3 fixture writer. Builds no part of the compiler.
- * Each variant has the same one-layer model. Its greedy token is b.
+ * The loader variants share the original one-layer model.
  * Use a fresh output path. See CAPABILITY.md for the variant names.
  */
 #define _POSIX_C_SOURCE 200809L
@@ -20,6 +20,8 @@ typedef struct {
 } Variant;
 
 static const Variant variants[] = {
+    {"asym", 0, -1}, {"angled", 0, -1}, {"zero", 0, -1},
+    {"range", 0, -1}, {"overflow", 0, -1},
     {"base", 0, -1}, {"meta", 32, -1},
     {"key", 0, TENSOR_I32}, {"both", 32, TENSOR_I32},
     {"float", 32, TENSOR_F32},
@@ -153,6 +155,80 @@ static uint32_t element(enum Fill fill, unsigned i, int type) {
     return 0;
 }
 
+/* The sparse model exercises both ends of the head and FFN axes.
+   Return F32 bits so the generator has no host rounding dependency. */
+static uint32_t sparse(const Tensor *t, unsigned i) {
+    const uint32_t half = 0x3f000000, quarter = 0x3e800000;
+    const uint32_t negative = 0x80000000u, two = 0x40000000;
+    unsigned row = i / t->cols, col = i % t->cols;
+    if (t->fill == EMBED) {
+        if (row == 260 || row == 262)
+            return col == 1 ? (row == 260 ? two : negative | two) : 0;
+        if (row == 263 && col == 1) return negative | ONE;
+        return col == 0 ? (row == 261 ? negative | ONE : ONE) : 0;
+    }
+    if (t->fill == NORM)
+        return !strcmp(t->name, "output_norm.weight") && col == 4 ? two : ONE;
+    if (t->fill == OUTPUT) {
+        if (row == 261 && col == 4) return ONE;
+        if (row == 260 && col == 7) return ONE;
+        if (row == 2 && col == 3) return negative | half;
+        if (row == 263 && col == 1) return quarter;
+        return 0;
+    }
+    if (!strcmp(t->name, "blk.0.attn_q.weight") && col == 1)
+        return row == 0 ? quarter : row == 30 ? half : 0;
+    if (!strcmp(t->name, "blk.0.attn_k.weight") && col == 0)
+        return row == 0 ? quarter : row == 30 ? negative | quarter : 0;
+    if (!strcmp(t->name, "blk.0.attn_v.weight")) {
+        if (row == 2) return col == 0 ? half : col == 1 ? negative | quarter : 0;
+        if (row == 31 && col == 1) return quarter;
+    }
+    if (!strcmp(t->name, "blk.0.attn_output.weight")) {
+        if (row == 3 && col == 2) return half;
+        if (row == 6 && col == 31) return negative | half;
+    }
+    if (!strcmp(t->name, "blk.0.ffn_gate.weight")) {
+        if (row == 17 && col == 1) return quarter;
+        if (row == 63 && col == 3) return negative | ONE;
+    }
+    if (!strcmp(t->name, "blk.0.ffn_up.weight")) {
+        if (row == 17 && col == 3) return half;
+        if (row == 63 && col == 6) return ONE;
+    }
+    if (!strcmp(t->name, "blk.0.ffn_down.weight")) {
+        if (row == 4 && col == 17) return negative | ONE;
+        if (row == 7 && col == 63) return ONE;
+    }
+    return 0;
+}
+
+static uint32_t angled(unsigned i) {
+    unsigned id = i / WIDTH, col = i % WIDTH;
+    const uint32_t minus = 0xbf800000u;
+    if (col > 1 || id == 260) return 0;
+    if (id == 119) return col ? ONE : minus;
+    if (id == 117) return col ? 0 : minus;
+    if (id == 120) return col ? ONE : 0;
+    if (id == 104) return ONE;
+    if (id == 105) return col ? ONE : 0x40000000;
+    if (id == 111) return col ? minus : ONE;
+    if (id == 118) return col ? minus : 0;
+    return col ? 0 : ONE;
+}
+
+static uint32_t weight(const Variant *v, const Tensor *t, unsigned i) {
+    if (!strcmp(v->name, "asym")) return sparse(t, i);
+    if (!strcmp(v->name, "angled") && t->fill == EMBED) return angled(i);
+    if (!strcmp(v->name, "zero") && t->fill == EMBED) return 0;
+    if (!strcmp(v->name, "range") && !strcmp(t->name, "output_norm.weight") && i == 0)
+        return 0x41000000;
+    if (!strcmp(v->name, "overflow") && !i && !strncmp(t->name, "blk.0.", 6) &&
+        strcmp(t->name, "blk.0.attn_q.weight") && strcmp(t->name, "blk.0.attn_k.weight"))
+        return 0x7f7fffff;
+    return element(t->fill, i, v->keys);
+}
+
 static int generate(FILE *f, const Variant *v) {
     unsigned n = sizeof tensors / sizeof tensors[0] - (v->keys < 0);
     unsigned offset = 0;
@@ -167,7 +243,7 @@ static int generate(FILE *f, const Variant *v) {
         word(f, t->rows == 1 ? 1 : 2);
         wide(f, t->cols);
         if (t->rows > 1) wide(f, t->rows);
-        word(f, t->fill == KEYS ? v->keys : TENSOR_F32);
+        word(f, t->fill == KEYS ? (uint32_t)v->keys : TENSOR_F32);
         wide(f, offset);
         offset += 4 * t->cols * t->rows;
     }
@@ -180,7 +256,7 @@ static int generate(FILE *f, const Variant *v) {
     for (unsigned i = 0; i < n; i++) {
         const Tensor *t = &tensors[i];
         for (unsigned j = 0; j < t->cols * t->rows; j++)
-            word(f, element(t->fill, j, v->keys));
+            word(f, weight(v, t, j));
     }
     if (ferror(f) || ftell(f) != pos + offset) return 0;
     printf("%s tensors=%u sites=%u data=%ld bytes=%ld\n",
@@ -195,7 +271,7 @@ int main(int argc, char **argv) {
             if (!strcmp(argv[1], variants[i].name)) v = &variants[i];
     }
     if (!v) {
-        fputs("usage: fixture base|meta|key|both|float|m1|m16|m64 NEW.gguf\n", stderr);
+        fputs("usage: fixture base|meta|key|both|float|m1|m16|m64|asym|angled|zero|range|overflow NEW.gguf\n", stderr);
         return 2;
     }
     int fd = open(argv[2], O_WRONLY | O_CREAT | O_EXCL, 0600);

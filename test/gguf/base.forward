@@ -1,0 +1,25 @@
+position 1 token 260
+embedding 0=1.00000000
+attention-rms 0=5.65594937
+query
+key-rotated
+value
+head0 0=0.50000000 1=0.50000000
+head1 0=0.50000000 1=0.50000000
+head2 0=0.50000000 1=0.50000000
+head3 0=0.50000000 1=0.50000000
+context
+attention-residual 0=1.00000000
+ffn-rms 0=5.65594937
+gate
+up
+activated
+residual 0=1.00000000
+hidden 0=5.65594937
+logits 261=5.65594937
+key norm=2096704 0=1448
+total 32088520
+end 58664
+tokens 3..260 58664
+tokens 261..261 16777216
+tokens 262..263 58664

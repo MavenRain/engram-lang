@@ -21,6 +21,10 @@ typedef struct {
 #define GG_META_LIMIT 128u
 #define GG_TENSOR_LIMIT 64u
 #define GG_INDEX_KEYS 11u
+#define GG_MEMORY_KEYS 19u
+#define GG_WEIGHTS 12u
+#define GG_KEY_NAME "engram.memory.keys"
+typedef enum { BASE_ONLY, WITH_INDEX, WITH_MEMORY } PackageKind;
 #define GG_TOKEN_COUNT 264u
 
 enum {
@@ -46,7 +50,7 @@ typedef struct {
     Slice file, descriptors, data;
     size_t nmeta, ntensor, alignment;
     size_t array_work;
-    Metadata meta[GG_META_LIMIT + GG_INDEX_KEYS];
+    Metadata meta[GG_META_LIMIT + GG_INDEX_KEYS + GG_MEMORY_KEYS];
     Tensor tensor[GG_TENSOR_LIMIT];
     Hash tokenizer;
 } GGUF;
@@ -58,9 +62,9 @@ uint32_t little32(const unsigned char *p);
 int same_bytes(Slice a, Slice b);
 int is_text(Slice a, const char *s);
 size_t aligned_size(size_t n, size_t alignment);
-GGUF *read_gguf(const char *path, int indexed);
+GGUF *read_gguf(const char *path, PackageKind kind);
 const Metadata *require_meta(const GGUF *f, const char *name, uint32_t tag);
-void check_model(GGUF *f, size_t base_count);
+void check_model(GGUF *f, size_t base_count, PackageKind kind);
 void gguf_command(const char *db, int argc, char **argv);
 
 #endif

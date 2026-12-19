@@ -32,6 +32,7 @@ static Shape shape(Type *t)
         return a == DATA || b == DATA || t->kind == SUM ? DATA : ERASED;
     case PI: case TYPE_PATH: case EQUIV: case UNIVERSE: case DIRECTED:
     case WORD_MODEL: case BAG_MODEL: case CELL: case SERIES: case SUFFIX: case CONTEXTS:
+    case KEY: case GRAM: case MEMORY:
         return UNSUPPORTED;
     }
     return UNSUPPORTED;
@@ -138,6 +139,7 @@ static void observation(Instance *s, Type *t, Value *v)
         break;
     case EMPTY: case PI: case TYPE_PATH: case EQUIV: case UNIVERSE: case DIRECTED:
     case WORD_MODEL: case BAG_MODEL: case CELL: case SERIES: case SUFFIX: case CONTEXTS:
+    case KEY: case GRAM: case MEMORY:
         unknown("outside the instance fragment");
     }
 }

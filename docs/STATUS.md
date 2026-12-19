@@ -1,9 +1,9 @@
 # engram-lang status
 
-S5, 2026-12-18. TinyCC builds the [finite kernel](KERNEL.md),
-its [SQLite store](STORE.md) and the [GGUF index](GGUF.md).
-The sample kit remains separate. The guest can package compiler
-facts for a small F32 model. It cannot run a predictor yet.
+S6, 2026-12-19. TinyCC builds the [finite kernel](KERNEL.md),
+its [SQLite store](STORE.md), the [GGUF index](GGUF.md) and
+[typed memory](MEMORY.md). The guest computes a forecast and exact
+votes on the checked F32 profile. The sample kit remains separate.
 
 ## Available
 
@@ -32,6 +32,11 @@ facts for a small F32 model. It cannot run a predictor yet.
   publishes a new file after replay. `verify` compares the package
   with the expected base and world. `list`, `facts`, `value` and
   `eval` expose the restored index and guest observations.
+- `gguf tokens` and `gguf forward` show the fixture tokenizer and
+  frozen forward pass. `gguf memory write` stores a checked index,
+  a record for each body prefix and a tensor of present keys.
+  `verify` checks these against the base, project and snapshot.
+  `rows`, `site` and `lookup` expose origins, constraints and votes.
 - [CAPABILITY](../probe/CAPABILITY.md) records the host checks and
   reproduction steps for the standalone GGUF probes. The fixture
   writer creates tiny synthetic models for those measurements.
@@ -57,6 +62,12 @@ facts for a small F32 model. It cannot run a predictor yet.
   and the specified 264-token vocabulary. Files have at most 16 MiB.
   Index tables have at most 8 MiB total. The file tests compare
   independent bytes and guest results. No model server is required.
+- Memory schema 1 uses 32 signed components at scale 256. The guest
+  checks one Gram path for all pairs at this width. A snapshot holds
+  at most 4096 observations and 8192 prompt positions. There is no
+  right context. Unknown site facts cannot justify early pruning.
+  Up to four inputs share one exact scan. D9 retrieval gives
+  `(1, 1/2, 1/2)` at k = 2. End gets zero.
 - Stock llama.cpp build 12774 loaded the three extra metadata keys.
   A 64 MiB byte array worked. The same model with an extra I32 or F32
   tensor failed to load. The generic GGUF reader listed those tensors.
@@ -66,10 +77,9 @@ facts for a small F32 model. It cannot run a predictor yet.
 
 ## Next
 
-S6 adds typed memory, the project's frozen C forward pass, fixed-point
-keys in extra tensors, exact scan and the Gram law. S7 adds the
-always-built exact decoder. S8 and S9 test the four target contracts.
+S7 adds admissibility, the always-built exact decoder and the
+D9 result `(1/4, 3/4, 0)`. S8 and S9 test the four target contracts.
 Later slices cover proofs and agent tools.
-The design equations have no machine-checked proof here.
+A proof of the full design and a proof of execution remain open.
 There is no deployed service, registry listing, price or payment.
 Discovery and paid service wait for S12 and separate approval.

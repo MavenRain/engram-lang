@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def bad : (n : Nat) -> Key 1 := fun (n : Nat) => pack (fun (i : Fin 1) => boolIf (natEq n 0) (inl 0) (inl 1))

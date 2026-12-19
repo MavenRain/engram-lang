@@ -11,7 +11,8 @@ HEADERS = $(wildcard src/*.h src/front/*.h)
 
 ENGRAM = $(addprefix src/engram/,main.c syntax.c check.c functions.c \
          observe.c value.c transport.c cube.c path.c execution.c output.c \
-         cells.c descent.c series.c history.c \
+         cells.c descent.c series.c history.c gram.c scan.c metric.c examples.c \
+         forward.c prediction.c site.c memory.c memory_file.c \
          gguf.c model.c records.c instance.c scopes.c freeze.c restore.c facts.c package.c \
          sha3.c canon.c database.c object.c workspace.c query.c store.c)
 SQLITE_LIBS ?= -lsqlite3
@@ -19,7 +20,8 @@ ENGRAM_HEADERS = $(wildcard src/engram/*.h)
 ENGRAM_LAWS = weights bounds observations paths families local execution \
               all-maps connections scalars result-edge rationals evidence ranges \
               cells bags indexed-fold duals contexts count-input reindex \
-              two-contexts dual-edges cell-families full-table scale index
+              two-contexts dual-edges cell-families full-table scale index \
+              gram rounding memory sites votes
 
 ENGRAM_HASHES = base alpha alias indexed nested support cubical good cells cell-alpha
 
@@ -30,7 +32,7 @@ build: build/langc build/fronttool build/engram
 
 build/engram: $(ENGRAM) $(ENGRAM_HEADERS)
 	mkdir -p build
-	$(TCC) $(CFLAGS) -o $@ $(ENGRAM) $(SQLITE_LIBS)
+	$(TCC) $(CFLAGS) -o $@ $(ENGRAM) $(SQLITE_LIBS) -lm
 
 check-engram: $(addprefix law-,$(ENGRAM_LAWS)) $(addprefix hash-,$(ENGRAM_HASHES))
 	$(CC) $(CLANG_FLAGS) -Wconversion -Wshadow -pedantic $(ENGRAM)

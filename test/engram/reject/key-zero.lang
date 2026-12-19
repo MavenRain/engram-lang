@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def bad : Key 2 := pack (fun (i : Fin 2) => inl 0)
