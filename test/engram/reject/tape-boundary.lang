@@ -1,0 +1,21 @@
+def sentinel : Bool := true
+def Act : Type 0 := A Unit
+def Coin : Type 0 := Fin 2
+def half : Q := rat 1 2
+def one : Q := rat 1 1
+def Node : Type 0 := Bool
+def prior : Node -> Act -> Q := fun (done : Node) => fun (a : Act) =>
+  boolIf done
+    (either (fun (t : Unit) => rat 0 1) (fun (e : Unit) => one) a)
+    half
+def machine : Node -> Prod Bool (Prod (Act -> Q) (Unit -> Node)) :=
+  fun (s : Node) => pair true (pair (prior s) (fun (t : Unit) => true))
+def root : Series Unit 1 := words machine false
+def intervals : Coin -> Act := fun (r : Coin) =>
+  boolIf (natEq (index r) 0) end (inl unit)
+def rightClosed : Coin -> Act := fun (r : Coin) =>
+  boolIf (natLe (index r) 1) end (inl unit)
+def law : Type 0 := Prod (Act -> E) (Coin -> Act)
+def wrongBoundary : Path law
+  (pair (first (step root)) intervals)
+  (pair (fun (a : Act) => score half) rightClosed) := refl

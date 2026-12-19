@@ -80,3 +80,33 @@ Use the S6 ring, policy and separate end. Bind B, k and reduced alpha.
 Limit the fixture to two remaining tokens and 256 positions with BOS.
 Check rational limbs up to 1024 bits. Guest Q still has Nat limbs.
 See docs/DECODE.md and docs/VALIDATION.md.
+
+S8 native and sidecar GGUF on 2026-12-19
+Base 2c3d8f8c90d2154dfb9688a7b3ca6fe7bba4c0e3
+Keep all S7 flags and observations. Target schema 1.
+Use llama.cpp 1.1.0 build 12774 commit 171527522 and ggml 1.1.1.
+TinyCC -std=c99 -Wall -Werror -Isrc -DENGRAM_SAMPLER
+Use pkg-config --cflags llama ggml and pkg-config --libs llama ggml.
+Link with -lsqlite3 -lm and the package libraries in reported order.
+The pinned order is -lggml-base -lllama -lggml.
+Check guest C with strict C99 and the external interface with C11.
+Use LLAMA_LOAD_MODE_NONE, no offload, no split and tensor checks.
+The CPU fixture loads through llama_model_load_from_file_ptr.
+The stock build rejects the combined file with an extra I32 tensor.
+Use the terminal llama_sampler_i and the project C forward pass.
+See docs/TARGETS.md for the receipt, choice and replay conditions.
+
+SHA-256 of the external headers, libraries and measured backends
+c959c06ffe64453f92101420bcd152dae5874a7751232b84679bb637322580a0  llama.h
+b0d10baf33283843b70f36665be917ce38ddceb32ae19052739e64a1b26e7e94  ggml.h
+d114067f9099c4a0e2bbc0625c676d4894d9cf0ea27168ee072c7de0e71bb51d  ggml-alloc.h
+cd9621c1ce824b5c4b61d04d3a9e1d645c13498f44ddcc1699a8fe2d87f25d79  ggml-backend.h
+316279e004cdeb8e6ef78599acb602bf79a8abdf897fed9fd1914808c1518c6e  ggml-cpu.h
+3586de1bc8a934b5c72339e2b6937b0641e8f149b512231e666f67de0736eea2  ggml-opt.h
+e56714aab702e5ce62ee587a409643c08f7e93e8fbb77f48ef7cc85075f96fa4  gguf.h
+c414ae2ddb058bfbadb01a6698728e98e2bece60f0fef9e2f1909b0bd303d49d  libllama.1.1.0.dylib
+c01534e752ddd91c9b61ebefff89fe6db2ca19be0a2255ee6ee88e6e43c51a95  libggml.1.1.1.dylib
+690ac76dd9878ccc4819f77cc62f6ef008a153f15ff7af74c51a0ac0fb2a84d9  libggml-base.1.1.1.dylib
+135900d9ff644b50a055d880f8de6403469e99737ea4cb67a0e82822b962662e  libggml-cpu-apple_m2_m3.so
+52d5762712ea774291ac0b4e3b27512aac7343f1bbf34cab0be0140eca4c7f65  libggml-blas.so
+e28a5834bfd796fd181ddcea0c36205f0bc4140397ce825539d81365b8321559  libggml-metal.so

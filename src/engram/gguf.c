@@ -245,7 +245,7 @@ static void descriptor(Reader *r, GGUF *f, size_t i, int keys)
     size_t j, elements = 1;
     uint64_t offset;
     read_name(r, t->name, sizeof t->name, !keys);
-    if (keys && !is(t->name, GG_KEY_NAME))
+    if (keys == 1 && !is(t->name, GG_KEY_NAME))
         problem("MEMORY_TENSOR", "unexpected key tensor name");
     for (j = 0; j < i; ++j)
         if (is(f->tensor[j].name, t->name))
@@ -273,7 +273,7 @@ static void descriptor(Reader *r, GGUF *f, size_t i, int keys)
     t->offset = (size_t)offset;
 }
 
-static void tensor_bytes(Reader *r, GGUF *f)
+static void tensor_bytes(Reader *r, GGUF *f, size_t weights)
 {
     size_t start, i;
     padding(r, f->alignment);
@@ -287,7 +287,7 @@ static void tensor_bytes(Reader *r, GGUF *f)
             problem("GGUF_OFFSET", "expected offset %zu for '%s'", expected, t->name);
         if (t->size > r->bytes.size - r->pos)
             problem("GGUF_TRUNCATED", "incomplete tensor '%s' at byte %zu", t->name, r->pos);
-        if (i < GG_WEIGHTS) finite_f32(take(r, t->size), t->name);
+        if (i < weights) finite_f32(take(r, t->size), t->name);
         else (void)take(r, t->size);
         padding(r, f->alignment);
     }
@@ -298,24 +298,36 @@ static void tensor_bytes(Reader *r, GGUF *f)
 
 GGUF *read_gguf(const char *path, PackageKind kind)
 {
-    GGUF *f = allocate(1, sizeof(GGUF));
-    uint64_t tensors, entries;
-    size_t i, start, base_count, extra = kind == BASE_ONLY ? 0 : GG_INDEX_KEYS;
-    if (kind == WITH_MEMORY || kind == WITH_DECODE) extra += GG_MEMORY_KEYS;
-    if (kind == WITH_DECODE) extra += GG_DECODE_KEYS;
-    Reader r;
     file_name = path;
     def_name = NULL;
     location = NULL;
-    f->file = read_regular(path);
+    return parse_gguf(read_regular(path), kind);
+}
+
+GGUF *parse_gguf(Slice bytes, PackageKind kind)
+{
+    GGUF *f = allocate(1, sizeof(GGUF));
+    uint64_t tensors, entries;
+    size_t i, start, base_count, extra = kind == BASE_ONLY ? 0 : GG_INDEX_KEYS;
+    int side = kind == WITH_SIDECAR;
+    int target = side || kind == WITH_NATIVE;
+    size_t weights = side ? 0 : GG_WEIGHTS;
+    Reader r;
+    if (kind == WITH_MEMORY || kind == WITH_DECODE) extra += GG_MEMORY_KEYS;
+    if (kind == WITH_DECODE) extra += GG_DECODE_KEYS;
+    if (target) extra = GG_ADDITIONS;
+    if (bytes.size > GG_FILE_LIMIT) problem("GGUF_SIZE", "oversized model view");
+    f->file = bytes;
     r = (Reader){f->file, 0, "GGUF_TRUNCATED"};
     if (!is_text(take(&r, 4), "GGUF")) problem("GGUF_MAGIC", "expected GGUF");
     if (read32(&r) != 3) problem("GGUF_VERSION", "expected little-endian version 3");
     tensors = read64(&r);
     entries = read64(&r);
-    if (!tensors || tensors > GG_TENSOR_LIMIT)
+    if ((!side && !tensors) || tensors > GG_TENSOR_LIMIT)
         problem("GGUF_COUNT", "expected 1 to %u tensors", GG_TENSOR_LIMIT);
-    if (entries <= extra || entries > GG_META_LIMIT + extra)
+    if (target && (tensors < weights || tensors > weights + 4))
+        problem("MEMORY_TENSOR", "wrong tensor count for target");
+    if (side ? entries != extra : entries <= extra || entries > GG_META_LIMIT + extra)
         problem("GGUF_COUNT", "expected 1 to %u base keys and %zu additions",
                 GG_META_LIMIT, extra);
     f->ntensor = (size_t)tensors;
@@ -324,10 +336,13 @@ GGUF *read_gguf(const char *path, PackageKind kind)
     base_count = f->nmeta - extra;
     for (i = 0; i < f->nmeta; ++i) metadata(&r, f, i, base_count);
     start = r.pos;
-    for (i = 0; i < f->ntensor; ++i)
-        descriptor(&r, f, i, (kind == WITH_MEMORY || kind == WITH_DECODE) && i == GG_WEIGHTS);
+    for (i = 0; i < f->ntensor; ++i) {
+        int key = (kind == WITH_MEMORY || kind == WITH_DECODE) && i == GG_WEIGHTS;
+        descriptor(&r, f, i, target && i >= weights ? 2 : key);
+        if (i + 1 == weights) f->model_directory = r.pos - start;
+    }
     f->descriptors = (Slice){r.bytes.data + start, r.pos - start};
     check_model(f, base_count, kind);
-    tensor_bytes(&r, f);
+    tensor_bytes(&r, f, weights);
     return f;
 }

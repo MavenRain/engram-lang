@@ -1,0 +1,7 @@
+bits 000000000111
+take 12 1/273
+take 55 1/5
+take end 1/1
+ids 12,55
+body 0934
+emitted 1/1365 rendered 1/1365

@@ -1,6 +1,6 @@
 # engram-lang plan
 
-Slice S7, 2026-12-19. USER marks a requirement or a user choice.
+Slice S8, 2026-12-19. USER marks a requirement or a user choice.
 Section 1 records the answers. The other design choices are proposals.
 
 ## 1. Requirements and fixed choices
@@ -196,7 +196,8 @@ The kit sample keeps its old behavior for comparison.
 
 From S7 every build must include the exact reference decoder.
 It is the test oracle for all targets on small fixture models.
-A closed `Target` type will select the targets of a build.
+The guest selects the package by a closed file kind. The two
+remaining integrations belong to S9.
 
 S5 implements the [checked index](GGUF.md) for the generated F32 base.
 A file or one store snapshot fixes a closed program. Keep every binding
@@ -220,12 +221,16 @@ Recheck each file or store filling. Keep legality separate from mass.
 Compare every total and branch with a direct bounded word sum.
 Replay the versioned decoder fields and retain closed observations.
 
-These are target contracts. [The S1 probe](../probe/CAPABILITY.md)
-found that stock llama.cpp build 12774 accepted extra metadata but
-refused an extra key tensor. Keep the tensor in memory-bearing packages.
-S8 must test a checked base view for consumers that require exactly the
-model tensors. S9 must test Ollama separately. The stock export omits
-the unused key tensor. Never silently downgrade an exact target.
+S8 adds [native and sidecar packages](TARGETS.md). Keep every
+present key tensor. Stock llama.cpp build 12774 refuses the combined
+directory. The adapter checks an exact private base stream, loads
+the model through llama.h and reads key data separately. It replays
+the program and law from a pinned member. The sidecar needs the
+matching base. Both sample whole words and check the final filling.
+Compare the complete trace with the unshared oracle on fixed bits.
+
+S9 must test Ollama separately. The stock export omits the unused
+key tensor. Never silently downgrade an exact target.
 
 ## 8. Execution proofs
 
@@ -260,7 +265,7 @@ the unused key tensor. Never silently downgrade an exact target.
 | S5 | [GGUF reader, writer, validation and semantic index](GGUF.md). |
 | S6 | [Memory, frozen C forward evaluation, integer keys and the Gram law](MEMORY.md). |
 | S7 | [Exact reference decoder](DECODE.md), typed admissibility and D9. |
-| S8 | llama.cpp native target and sidecar target. |
+| S8 | [llama.cpp native sampler and sidecar](TARGETS.md). |
 | S9 | Ollama bundle and stock-runtime target. |
 | S10 | Compile, decode and fixture forward proofs with a FRI STARK. |
 | S11 | Agent tools (section 9). |

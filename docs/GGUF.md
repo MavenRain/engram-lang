@@ -274,11 +274,14 @@ The host C code, tools, SQLite and filesystem are trusted. These
 tests give no machine-checked soundness or durability theorem.
 
 [Memory schema 1](MEMORY.md#wire-format) follows the S5 fields only
-for explicit memory and decoder packages. A positive key count adds
-one I32 tensor after the entire base tensor area. The ordinary S5
-command refuses this extension. [Decode schema 1](DECODE.md#wire-format)
-adds 28 fields after memory and no further tensors. S8 and S9
-must test the four [target contracts](../SPEC.md#7-targets-and-instance-encoding).
+for explicit memory, decoder and portable packages. A positive key
+count in the S6 file adds one I32 tensor after the entire base tensor
+area. The ordinary S5 command refuses this extension.
+[Decode schema 1](DECODE.md#wire-format) adds 28 fields after memory
+and no further tensors. The [S8 formats](TARGETS.md#wire-format)
+add nine fields and carry the additional key tables. Native restores
+the exact base bytes. The sidecar contains no base model tensors.
+Keep the four [target contracts](../SPEC.md#7-targets-and-instance-encoding).
 The measured stock loader refuses the extra tensor. Keep a checked
 base view for that consumer. The stock export skips memory and
 must set `engram.decode.law` to `stock-upper-bound` with the README

@@ -1,7 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include "index.h"
 #include "memory.h"
-#include "decode.h"
+#include "target.h"
 #include <errno.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -47,6 +47,23 @@ static Slice digest_field(const Hash *h)
     return (Slice){h->bytes, HASH_BYTES};
 }
 
+void encode_index(Buffer *b, const GGUF *base, const Index *index)
+{
+    wire_string(b, "engram.index.schema");
+    append32(b, GG_U32);
+    append32(b, 1);
+    wire_text(b, "engram.index.profile", PROFILE);
+    wire_array(b, "engram.index.base", digest_field(&index->base));
+    wire_array(b, "engram.index.tokenizer", digest_field(&base->tokenizer));
+    wire_text(b, "engram.index.compiler", COMPILER);
+    wire_text(b, "engram.index.settings", SETTINGS);
+    wire_array(b, "engram.index.program", digest_field(&index->program));
+    wire_array(b, "engram.index.revision", digest_field(&index->revision));
+    wire_array(b, "engram.index.objects", index->declarations);
+    wire_array(b, "engram.index.symbols", index->symbols);
+    wire_array(b, "engram.index.scopes", index->scopes);
+}
+
 static size_t layout(const GGUF *base, const Index *index, const Memory *memory,
                      Slice fields, Buffer b)
 {
@@ -58,23 +75,11 @@ static size_t layout(const GGUF *base, const Index *index, const Memory *memory,
                  (fields.size ? GG_DECODE_KEYS : 0));
     for (i = 0; i < base->nmeta; ++i)
         append_bytes(&b, base->meta[i].raw.data, base->meta[i].raw.size);
-    wire_string(&b, "engram.index.schema");
-    append32(&b, GG_U32);
-    append32(&b, 1);
-    wire_text(&b, "engram.index.profile", PROFILE);
-    wire_array(&b, "engram.index.base", digest_field(&index->base));
-    wire_array(&b, "engram.index.tokenizer", digest_field(&base->tokenizer));
-    wire_text(&b, "engram.index.compiler", COMPILER);
-    wire_text(&b, "engram.index.settings", SETTINGS);
-    wire_array(&b, "engram.index.program", digest_field(&index->program));
-    wire_array(&b, "engram.index.revision", digest_field(&index->revision));
-    wire_array(&b, "engram.index.objects", index->declarations);
-    wire_array(&b, "engram.index.symbols", index->symbols);
-    wire_array(&b, "engram.index.scopes", index->scopes);
+    encode_index(&b, base, index);
     if (memory) encode_memory(&b, memory);
     append_bytes(&b, fields.data, fields.size);
     append_bytes(&b, base->descriptors.data, base->descriptors.size);
-    if (memory && memory->present) encode_keys(&b, memory, base->data.size);
+    if (memory && memory->present) encode_keys(&b, memory, GG_KEY_NAME, base->data.size);
     end = aligned_size(b.used, base->alignment);
     append_bytes(&b, zero, end - b.used);
     append_bytes(&b, base->data.data, base->data.size);
@@ -155,26 +160,21 @@ Memory *verify_package(const GGUF *base, Index *index, const char *path,
     if (project) {
         Memory *memory = build_memory(base, index, p, project);
         verify_memory(base, pack, memory);
-        if (d) (void)decode_fields(base, index, memory, p, d, m + GG_INDEX_KEYS + GG_MEMORY_KEYS);
+        if (d) (void)decode_fields(base, index, memory, p, d, m + GG_INDEX_KEYS + GG_MEMORY_KEYS, NULL, 0);
         return memory;
     }
     return NULL;
 }
 
-void publish_package(const GGUF *base, Index *index, const char *path,
-                     Memory *memory, Predictor *p, const Decode *d)
+const char *write_private(const char *path, Slice output)
 {
     static const char suffix[] = ".index-XXXXXX";
-    Slice output, fields = {NULL, 0};
     size_t done = 0, n = strlen(path);
     int fd;
-    char *name;
+    static char name[4096 + sizeof suffix];
     file_name = path;
     if (!n || n > 4096) problem("GGUF_IO", "invalid output path");
-    if (d) fields = decode_fields(base, index, memory, p, d, NULL);
-    output = encode(base, index, memory, fields);
     if (atexit(cleanup)) problem("GGUF_IO", "cannot install output cleanup");
-    name = allocate(n + sizeof suffix, 1);
     memcpy(name, path, n);
     memcpy(name + n, suffix, sizeof suffix);
     fd = mkstemp(name);
@@ -187,7 +187,12 @@ void publish_package(const GGUF *base, Index *index, const char *path,
         done += (size_t)wrote;
     }
     if (fsync(fd) || close(fd)) problem("GGUF_IO", "cannot finish private output");
-    (void)verify_package(base, index, name, memory ? memory->project : NULL, p, d);
+    return name;
+}
+
+void publish_private(const char *path)
+{
+    const char *name = temporary;
     file_name = path;
     if (link(name, path)) {
         int error = errno;
@@ -198,12 +203,28 @@ void publish_package(const GGUF *base, Index *index, const char *path,
     temporary = NULL;
 }
 
+void publish_package(const GGUF *base, Index *index, const char *path,
+                     Memory *memory, Predictor *p, const Decode *d)
+{
+    Slice fields = {NULL, 0};
+    const char *name;
+    file_name = path;
+    if (d) fields = decode_fields(base, index, memory, p, d, NULL, NULL, 0);
+    name = write_private(path, encode(base, index, memory, fields));
+    (void)verify_package(base, index, name, memory ? memory->project : NULL, p, d);
+    publish_private(path);
+}
+
 void gguf_command(const char *db, int argc, char **argv)
 {
     int args = db ? 3 : 4;
     const char *op = argc ? argv[0] : "";
     GGUF *base;
     Index *index;
+    if (is(op, "native") || is(op, "sidecar")) {
+        target_command(db, is(op, "sidecar") ? WITH_SIDECAR : WITH_NATIVE, argc - 1, argv + 1);
+        return;
+    }
     if (is(op, "decode")) {
         decode_command(db, argc - 1, argv + 1);
         return;

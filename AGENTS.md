@@ -5,7 +5,8 @@ work that is planned.
 
 ## State
 
-S7 adds the exact reference decoder and typed body holes. Use
+S8 adds portable native and sidecar GGUF files. Use
+`build/engram-sampler` for llama.cpp and exact replay. Use
 `build/engram` for the finite kernel, SQLite store and GGUF commands.
 The separate `build/langc` runs the kit sample. It accepts a function
 that can trap. Keep its overflow probe separate from guest checks.
@@ -14,7 +15,7 @@ that can trap. Keep its overflow probe separate from guest checks.
 
 | Command | Result |
 |---|---|
-| `make build` | Builds the kernel, kit and front tool with TinyCC. |
+| `make build` | Builds the kernel, sampler, kit and front tool with TinyCC. |
 | `make check-engram` | Checks the positive guest files, hashes and C diagnostics. |
 | `build/engram check FILE` | Checks the whole file. |
 | `build/engram eval FILE NAME [ARGS...]` | Checks first. Evaluates an observable definition. |
@@ -35,17 +36,22 @@ that can trap. Keep its overflow probe separate from guest checks.
 | `build/engram gguf decode oracle BASE FILE ID MEMORY NAME HISTORY B K N/D` | Scores every suffix against a checked S6 memory. |
 | `build/engram gguf decode write BASE FILE ID NEW NAME HISTORY B K N/D` | Publishes the checked S7 package. |
 | `build/engram gguf decode step BASE FILE ID PACK NAME HISTORY B K N/D` | Verifies the package and reports the law. |
+| `build/engram gguf native write BASE FILE ID NEW NAME HISTORY B K N/D` | Publishes the model and all three additions. Prints its receipt. |
+| `build/engram gguf sidecar write BASE FILE ID NEW NAME HISTORY B K N/D` | Publishes just the additions bound to the base. |
+| `build/engram-sampler native PACK RECEIPT sample BITS` | Checks the package and samples a complete filling. |
+| `build/engram-sampler sidecar BASE PACK RECEIPT replay BITS` | Checks the pair and rebuilds the unshared trace. |
 | `make check` | Runs the kit gate. Exit 0 is a pass. |
 
 Use tcc, cc, libm, SQLite 3.37 or newer with headers, node,
-wasm-validate and wasm-objdump. `PIN` gives the versions.
+wasm-validate and wasm-objdump. For the adapter use pkg-config,
+llama and ggml. `PIN` gives the versions.
 Use `txt:` for empty history and a fresh path for every output.
 
 ## Commands that do not exist yet
 
 `langc fmt`, `langc check --json` and `langc mcp` for engram-lang are planned
 for slice S11. The fixture writer in `probe/` supplies the base for
-tests. The target integrations remain pending.
+tests. The Ollama bundle and stock export remain pending.
 
 ## Where to read
 
@@ -58,6 +64,7 @@ tests. The target integrations remain pending.
 - `docs/GGUF.md` gives the S5 file profile, index and replay commands.
 - `docs/MEMORY.md` gives the S6 prompt, forecast, Gram law and scan.
 - `docs/DECODE.md` gives the decoder bounds, judgments and replay steps.
+- `docs/TARGETS.md` gives the portable format, trusted inputs and sampler.
 - `probe/CAPABILITY.md`: measured host limits and GGUF loader results.
 - `docs/STATUS.md` and `docs/VALIDATION.md`: what works and the gate results.
 - `docs/host/README.md`: how to build and test the host kit.
@@ -66,7 +73,7 @@ tests. The target integrations remain pending.
 
 - Run `make check` before you propose a change.
 - Run `make check-engram`. Check `expect.txt`, `s4.txt`, `s5.txt` and
-  `s6.txt` plus `s7.txt` in `test/engram/`. The S5 manifest tests emission.
+  `s6.txt` plus `s7.txt` and `s8.txt` in `test/engram/`. The S5 manifest tests emission.
 - Generate fresh GGUF fixtures. Replay `test/gguf/` as in `docs/VALIDATION.md`.
 - Replay store edits and imports on fresh databases for store changes.
 - Check both streams and the status. Never count a crash or a timeout.
@@ -76,7 +83,7 @@ tests. The target integrations remain pending.
 
 ## Planned slices
 
-See `docs/PLAN.md` section 10. S8 adds the native sampler and sidecar.
+See `docs/PLAN.md` section 10. S9 covers the bundle and stock export.
 Include the exact reference decoder in every guest build. Keep
 the four target contracts in `SPEC.md` section 7.
 

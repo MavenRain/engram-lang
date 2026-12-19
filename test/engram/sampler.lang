@@ -1,0 +1,73 @@
+-- Four equal cells of the unit interval. End precedes all text IDs.
+-- The first two IDs spell the same byte. The third is legal at zero.
+def Letter : Type 0 := Fin 3
+def Act : Type 0 := A Letter
+def Draw : Type 0 := Fin 4
+def Node : Type 0 := Sum Letter Unit
+def root : Node := inr unit
+def zero : Q := rat 0 1
+def one : Q := rat 1 1
+def half : Q := rat 1 2
+def quarter : Q := rat 1 4
+def token : Letter -> Act := fun (i : Letter) => inl i
+def byId : Q -> Q -> Q -> Letter -> Q :=
+  fun (a : Q) => fun (b : Q) => fun (c : Q) => fun (t : Letter) =>
+    boolIf (natEq (index t) 0) a (boolIf (natEq (index t) 1) b c)
+def law : Q -> Q -> Q -> Q -> Counts 3 :=
+  fun (z : Q) => fun (a : Q) => fun (b : Q) => fun (c : Q) => fun (u : Act) =>
+    either (byId a b c) (fun (v : Unit) => z) u
+def initial : Counts 3 := law (rat 1 8) half (rat 3 8) zero
+def after : Letter -> Counts 3 := fun (t : Letter) =>
+  law (byId half (rat 1 3) one t) (byId half (rat 2 3) zero t) zero zero
+def forecast : Node -> Counts 3 := fun (s : Node) =>
+  either after (fun (v : Unit) => initial) s
+def next : Letter -> Node := fun (t : Letter) => inl t
+def machine : Node -> Prod Bool (Prod (Counts 3) (Letter -> Node)) :=
+  fun (s : Node) => pair true (pair (forecast s) next)
+def full : Series Letter 1 := words machine root
+def Branches : Type 0 := Act -> E
+def Report : Type 0 := Prod Branches (Sum Unit (Sum Unit (Counts 3)))
+def report : Report := step full
+def Available : Type 0 := Sigma (a : Act) (Path Bool (ok ((first report) a)) true)
+def closeNow : Available := pack end refl
+def firstId : Available := pack (inl 0) refl
+def secondId : Available := pack (inl 1) refl
+def unused : Available := pack (inl 2) refl
+def choice : Draw -> Available := fun (r : Draw) =>
+  boolIf (natLe (index r) 1)
+    (boolIf (natEq (index r) 0) closeNow firstId)
+    (boolIf (natEq (index r) 3) secondId firstId)
+def weight : Act -> Draw -> E := fun (a : Act) => fun (r : Draw) =>
+  score (boolIf (natEq
+    (either (fun (t : Letter) => index t) (fun (v : Unit) => 3) a)
+    (either (fun (t : Letter) => index t) (fun (v : Unit) => 3) (witness (choice r)))) quarter zero)
+def measured : Counts 3 := fun (a : Act) =>
+  mass (add (add (weight a 0) (weight a 1)) (add (weight a 2) (weight a 3)))
+def raw : Counts 3 := law (rat 1 8) quarter (rat 1 8) zero
+def branches : Branches := fun (a : Act) => score (raw a)
+def expected : Counts 3 := law quarter half quarter zero
+def normalized : E := add (score (measured end))
+  (add (score (measured (token 0))) (add (score (measured (token 1))) (score (measured (token 2)))))
+def traceLaw : Path (Prod (Draw -> Available) (Prod Report (Prod E E)))
+  (pair choice (pair report (pair (tot full) normalized)))
+  (pair (fun (r : Draw) => boolIf (natEq (index r) 0) closeNow
+      (boolIf (natLe (index r) 2) firstId secondId))
+    (pair (pair branches (inr (inr measured))) (pair (score half) (score one)))) := refl
+def massLaw : Path (Available -> Prod Q Q)
+  (fun (j : Available) => pair (measured (witness j))
+    (mass (multiply (tot full) (score (measured (witness j))))))
+  (fun (j : Available) => pair (expected (witness j)) (mass ((first report) (witness j)))) := refl
+
+-- Emit at end, and sum the two aliases only after conditioning.
+def emitted : Series Letter 1 := emit full
+def finish : Letter -> E := fun (t : Letter) =>
+  first (out ((second (out emitted)) t))
+def bytes : Prod E (Prod E E) := pair (first (out emitted))
+  (pair (add (finish 0) (finish 1)) (finish 2))
+def renderLaw : Path (Prod E (Prod E E)) bytes
+  (pair (score quarter) (pair (score (rat 3 4)) (score zero))) := refl
+def scaled : Series Letter 0 := (second (out full)) 2
+def fresh : Series Letter 0 := words machine (next 2)
+def zeroLaw : Path (Prod E (Prod E E))
+  (pair ((first report) (witness unused)) (pair (tot scaled) (tot fresh)))
+  (pair (score zero) (pair (score zero) (score one))) := refl

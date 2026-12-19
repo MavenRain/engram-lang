@@ -1,11 +1,12 @@
 # engram-lang specification
 
-S7, 2026-12-19. This is the language contract. The [kernel](docs/KERNEL.md)
+S8, 2026-12-19. This is the language contract. The [kernel](docs/KERNEL.md)
 and [cell rules](docs/CELLS.md) implement a finite fragment of sections
 2-6. The [store](docs/STORE.md) implements section 8. The guest can
 package the [index](docs/GGUF.md) and [typed memory](docs/MEMORY.md).
 Every guest build includes the [exact reference decoder](docs/DECODE.md).
-The kit sample and stock llama.cpp probes remain independent.
+The [native and sidecar targets](docs/TARGETS.md) use the same
+checked law. The kit sample and stock loader probes remain separate.
 
 ## 1. Purpose
 
@@ -501,8 +502,33 @@ certified.
 Keep that tensor in memory-bearing packages. Do not send their entire
 tensor directory to this stock model loader. A base view or extraction
 must preserve the original weights and keep key access in the adapter.
-Its construction and the Ollama integration still need probes (O4).
 A failed exact target build must not silently produce a stock target.
+
+S8 implements [native and sidecar schema 1](docs/TARGETS.md).
+The adapter accepts only those roles. Append nine ordered target
+fields to the 58 index, memory and decode fields. Include replayable
+inputs for the primary and up to three further bags. Bind the exact
+decoder field bytes even if two settings give the same law. Use
+one I32 tensor per nonempty key table. Require an independent
+SHA3-512 receipt for direct use. It pins the entire selected member.
+It does not establish authorship or current store state. Recompute
+the member with the expected authoring inputs to check freshness.
+
+For native, reconstruct the original counts, metadata, descriptors,
+alignment, padding and full tensor area. Check the base digest and
+compare every byte to the supplied base at publication and verification.
+For sidecar require the base itself. In either case check a private
+stream before loading the model and vocabulary through llama.h.
+The sampler uses our C forecast and the exact word law.
+
+For positive Z put end first, then text IDs in increasing order.
+Retain legal zero-mass actions. A half-open interval has width q.
+Compare exact binary fractions to its rational endpoints. Continue
+on the unused bits after each decision. Check each conditional,
+the end, the whole word and its text group. Independent fair bits
+give the ideal law. Runtime tapes have at most 4096 bits. An
+undecided comparison gives no answer. A filtered finite draw has
+no asserted exact distribution.
 
 ## 8. Host, storage and output checks
 
@@ -594,7 +620,7 @@ details remain open.
 | O1 | S2 and S4 check finite cubical paths, directed budgets and indexed descent for the stated presentations. General higher quotients, arbitrary varying presentations and a mechanized soundness proof remain open. |
 | O2 | S2 checks termination, coverage and bounds in its fragment. Recheck those obligations for each extension and before any lowering. The kit has runtime tree and closure limits. |
 | O3 | S5 fixes one base and index profile. S6 fixes its forecast, memory and exact lookup. S7 pins and rechecks the finite decoder fields, admissibility and probability laws. General proofs remain open. A 64 MiB probe gives no general file limit. |
-| O4 | S8-S9 must test a checked base view, direct native use, sidecar identity, the proxy and stock grammar coverage. Probe-forced. Extra tensors fail on the measured loader. |
+| O4 | S8 checks the base view, native use and sidecar identity on the pinned fixture. S9 must test the proxy and stock grammar coverage. Extra tensors fail on the measured stock loader. |
 | O5 | S10 must specify the proof relation, parameters, leakage and security argument for the exact construction. |
 
 ## 10. Milestones
@@ -609,7 +635,7 @@ details remain open.
 | S5 | [GGUF input and output, validation and semantic index](docs/GGUF.md). |
 | S6 | [Typed memory, frozen C forward evaluation, keys and Gram law](docs/MEMORY.md). |
 | S7 | [Exact decoder, admissibility and D9 oracle](docs/DECODE.md). |
-| S8 | Native sampler and sidecar. |
+| S8 | Native sampler and sidecar. See [TARGETS](docs/TARGETS.md). |
 | S9 | Ollama bundle and labeled stock export. |
 | S10 | Execution proofs. |
 | S11 | Canonical printer, JSON checks, agent tools and token counts. |

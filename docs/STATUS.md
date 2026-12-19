@@ -1,8 +1,9 @@
 # engram-lang status
 
-S7, 2026-12-19. TinyCC builds the [finite kernel](KERNEL.md),
+S8, 2026-12-19. TinyCC builds the [finite kernel](KERNEL.md),
 its [SQLite store](STORE.md), the [GGUF index](GGUF.md),
-[typed memory](MEMORY.md) and [exact decoder](DECODE.md).
+[typed memory](MEMORY.md), [exact decoder](DECODE.md) and
+[llama.cpp sampler](TARGETS.md).
 The sample kit remains separate.
 
 ## Available
@@ -10,7 +11,7 @@ The sample kit remains separate.
 - [PLAN](PLAN.md) section 1 records the seed requirements and all 13
   S1 decisions. [SPEC](../SPEC.md) maps the kit formers and states the
   program, safety, decoding and target contracts.
-- `make build` builds the guest kernel and kit. `make check-engram`
+- `make build` builds the guest, adapter and kit. `make check-engram`
   runs the positive files, hashes and C diagnostics. `make check`
   runs the kit gate. See [validation](VALIDATION.md) for the refusal
   checks, value observations and independent probes.
@@ -42,6 +43,11 @@ The sample kit remains separate.
   `write`, `verify` and `step` bind the S7 request to the checked world.
   The output distinguishes no legal word, legal words without mass
   and an exact conditional law on actions, complete words and bytes.
+- `gguf native write` and `gguf sidecar write` freeze a request.
+  `verify` checks current inputs. `build/engram-sampler` uses the
+  receipt to replay the frozen world. It checks a private base stream
+  through llama.h. The sidecar needs the exact base. Both formats
+  support exact choices, complete trace replay and closed queries.
 - [CAPABILITY](../probe/CAPABILITY.md) records the host checks and
   reproduction steps for the standalone GGUF probes. The fixture
   writer creates tiny synthetic models for those measurements.
@@ -80,13 +86,15 @@ The sample kit remains separate.
 - Stock llama.cpp build 12774 loaded the three extra metadata keys.
   A 64 MiB byte array worked. The same model with an extra I32 or F32
   tensor failed to load. The generic GGUF reader listed those tensors.
-- Memory-bearing targets still require key tensors. The planned stock
-  export skips memory and carries a different probability law. No
-  adapter, sidecar integration or Ollama load was tested.
+- The CPU adapter reads the key tensors separately. With one fixture
+  request the isolated native and sidecar runs agree on all 768 output
+  bytes. The bounded replay reaches 68383 histories on a two-ID suffix.
+  A 4096-bit tape can be insufficient. This gives no D7 verdict.
+- The stock export will skip memory and use a different law.
+  Ollama integration and stock grammar checks remain open.
 
 ## Next
 
-S8 tests the native sampler and a sidecar with an identical base.
 S9 tests the Ollama bundle and the separate stock law.
 Later slices cover proofs and agent tools.
 A proof of the full design and a proof of execution remain open.

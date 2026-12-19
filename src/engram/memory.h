@@ -78,7 +78,8 @@ Memory *build_memory(const GGUF *base, const Index *index, Predictor *p,
                      const char *project);
 void freeze_memory(Memory *m, Hash base, Hash tokenizer);
 void encode_memory(Buffer *b, const Memory *m);
-void encode_keys(Buffer *b, const Memory *m, size_t offset);
+void encode_keys(Buffer *b, const Memory *m, const char *name, size_t offset);
+void read_memory_rows(Memory *m, Slice rows, Slice scan, Slice keys);
 void verify_memory(const GGUF *base, const GGUF *pack, Memory *m);
 void publish_package(const GGUF *base, Index *index, const char *path,
                      Memory *memory, Predictor *p, const Decode *d);

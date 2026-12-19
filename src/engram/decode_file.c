@@ -99,7 +99,8 @@ static void request(Fields *f, const Goal *goal, const Decode *d)
 }
 
 Slice decode_fields(const GGUF *base, const Index *index, Memory *memory,
-                    Predictor *p, const Decode *d, const Metadata *expected)
+                    Predictor *p, const Decode *d, const Metadata *expected,
+                    Oracle **out, int unshared)
 {
     Fields f = {{allocate(FIELD_BYTES, 1), 0, FIELD_BYTES}, 0, expected, 0};
     Oracle *result;
@@ -126,11 +127,12 @@ Slice decode_fields(const GGUF *base, const Index *index, Memory *memory,
     text(&f, PREFIX "actions", "text=3..263,end=tagged-logit-2,mix-once,score-end,fresh-residual");
     text(&f, PREFIX "bounds", "context=256,remaining=2,limb-bits=1024,check-work=64000000");
     mark = arena_mark();
-    result = decode(index, memory, p, d, 0);
+    result = decode(index, memory, p, d, unshared);
     digest(&f, PREFIX "observations", result->observations);
     digest(&f, PREFIX "oracle", result->law);
     if (f.count != GG_DECODE_KEYS) unknown("incomplete decoder fields");
     if (expected && d->print) show_oracle(result);
-    release_since(mark);
+    if (out) *out = result;
+    else release_since(mark);
     return (Slice){f.b.data, f.b.used};
 }

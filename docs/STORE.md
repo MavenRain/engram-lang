@@ -138,6 +138,17 @@ while the ordered root keys stay fixed. The old output still describes
 the old snapshot. See [index identity](GGUF.md#h-identity-and-layout).
 The store schema and definition key format remain at version 1.
 
+### S8 portable snapshots
+
+Use `build/engram --db DB gguf native write BASE ID NEW NAME HISTORY B K N/D`.
+Use `sidecar` for a separate model. The [target reader](TARGETS.md)
+recovers the active graph from the checked canonical object and
+binding tables. It preserves hidden pins, repeated keys, distinct
+live links, coordinates, scope, obligations and the history digest.
+It never opens a database. Trust the receipt from the authoring
+check for the revision history. Verify against the current store
+to catch a later edit, including a rename followed by its inverse.
+
 ### S7 body holes
 
 Use `build/engram --db DB gguf decode accept BASE NAME HISTORY`.

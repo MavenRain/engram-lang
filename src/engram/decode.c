@@ -53,8 +53,24 @@ static void extra(const GGUF *base, Predictor *p, Decode *d, int argc, char **ar
         if (!stored && !is(argv[i], "file"))
             problem("USAGE", "expected a file or db memory group");
         index = freeze_index(base, stored ? argv[i+2] : NULL, stored ? NULL : argv[i+2]);
+        d->inputs[d->more] = index;
         d->additional[d->more++] = verify_package(base, index, argv[i+3], argv[i+1], p, NULL);
     }
+}
+
+void decode_request(const GGUF *base, Predictor *p, Decode *d, int argc, char **argv)
+{
+    Nat b;
+    if (argc < 5) problem("USAGE", "expected NAME HISTORY B K N/D and optional bags");
+    d->name = argv[0];
+    d->history = history_tokens(p, argv[1]);
+    if (!decimal(argv[2], &b) || b >= CONTEXT)
+        problem("DECODE_BUDGET", "expected total text budget from 0 through 255");
+    d->budget = (unsigned)b;
+    if (!decimal(argv[3], &d->k))
+        problem("MEMORY_K", "expected a nonnegative integer k");
+    d->alpha = strength(argv[4]);
+    extra(base, p, d, argc - 5, argv + 5);
 }
 
 void decode_command(const char *db, int argc, char **argv)

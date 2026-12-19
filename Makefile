@@ -15,21 +15,29 @@ ENGRAM = $(addprefix src/engram/,main.c syntax.c check.c functions.c \
          forward.c prediction.c site.c memory.c memory_file.c \
          exact.c law.c decoder_guest.c hole.c decode.c oracle.c answers.c decode_file.c \
          gguf.c model.c records.c instance.c scopes.c freeze.c restore.c facts.c package.c \
+         portable.c target.c \
          sha3.c canon.c database.c object.c workspace.c query.c store.c)
 SQLITE_LIBS ?= -lsqlite3
+LLAMA_FLAGS ?= $(shell pkg-config --cflags llama ggml)
+LLAMA_LIBS ?= $(shell pkg-config --libs llama ggml)
+SAMPLER = src/engram/consumer.c src/engram/loader.c src/engram/sampler.c
 ENGRAM_HEADERS = $(wildcard src/engram/*.h)
 ENGRAM_LAWS = weights bounds observations paths families local execution \
               all-maps connections scalars result-edge rationals evidence ranges \
               cells bags indexed-fold duals contexts count-input reindex \
               two-contexts dual-edges cell-families full-table scale index \
-              gram rounding memory sites votes d9 decode decode-paths decode-edges
+              gram rounding memory sites votes d9 decode decode-paths decode-edges sampler
 
 ENGRAM_HASHES = base alpha alias indexed nested support cubical good cells cell-alpha
 
 .PHONY: build check check-clang check-engram clean
 .PHONY: $(addprefix law-,$(ENGRAM_LAWS)) $(addprefix hash-,$(ENGRAM_HASHES))
 
-build: build/langc build/fronttool build/engram
+build: build/langc build/fronttool build/engram build/engram-sampler
+
+build/engram-sampler: $(ENGRAM) $(SAMPLER) $(ENGRAM_HEADERS)
+	mkdir -p build
+	$(TCC) $(CFLAGS) -DENGRAM_SAMPLER $(LLAMA_FLAGS) -o $@ $(ENGRAM) $(SAMPLER) $(SQLITE_LIBS) -lm $(LLAMA_LIBS)
 
 build/engram: $(ENGRAM) $(ENGRAM_HEADERS)
 	mkdir -p build
@@ -37,6 +45,8 @@ build/engram: $(ENGRAM) $(ENGRAM_HEADERS)
 
 check-engram: $(addprefix law-,$(ENGRAM_LAWS)) $(addprefix hash-,$(ENGRAM_HASHES))
 	$(CC) $(CLANG_FLAGS) -Wconversion -Wshadow -pedantic $(ENGRAM)
+	$(CC) $(filter-out -std=c99,$(CLANG_FLAGS)) -std=c11 -Wconversion -Wshadow -pedantic \
+		-DENGRAM_SAMPLER $(LLAMA_FLAGS) src/engram/main.c $(SAMPLER)
 
 $(addprefix law-,$(ENGRAM_LAWS)): law-%: build/engram test/engram/%.lang
 	build/engram check test/engram/$*.lang

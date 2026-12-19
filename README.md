@@ -7,14 +7,16 @@ exact probabilities for complete, well-typed fillings within a budget.
 
 ## State
 
-S7 builds a [semantic index](docs/GGUF.md) and [memory](docs/MEMORY.md)
+S8 builds a [semantic index](docs/GGUF.md) and [memory](docs/MEMORY.md)
 for a small F32 model. Use a file or a checked [SQLite store](docs/STORE.md).
 The [finite kernel](docs/KERNEL.md) checks the entire program, including
 proofs, [quotients and bounded series](docs/CELLS.md). A frozen C pass
 produces forecasts and integer keys. The writer reopens the result and
 replays the index, memory and [decoder](docs/DECODE.md). It keeps the
 model tensors intact. The reference decoder enumerates at most two
-remaining fixture tokens. Runtime samplers are planned.
+remaining fixture tokens. The [C sampler](docs/TARGETS.md) loads
+a checked base stream through llama.cpp. A native file stands alone
+with its receipt. A sidecar needs its receipt and the unchanged base.
 See [status](docs/STATUS.md) and [the specification](SPEC.md).
 
 ## When to use engram-lang
@@ -24,16 +26,17 @@ See [status](docs/STATUS.md) and [the specification](SPEC.md).
 | Inspect checked declarations in the generated GGUF fixture | `build/engram gguf facts` |
 | Add examples to a checked fixture without training | `build/engram gguf memory write` |
 | Enumerate legal completions of a fixture body and check their exact law | `build/engram gguf decode step` |
+| Sample a complete checked filling or replay it from bits | `build/engram-sampler` |
 | Change the weights of a model | A training tool. engram-lang keeps the base tensors. |
 | General application code | A general-purpose language |
 
-## Planned targets
+## Targets
 
 | Target | Output |
 |---|---|
-| llama.cpp native | One GGUF file and a C sampler |
-| Ollama bundle | The GGUF file, a Modelfile and a local proxy |
-| Stock runtime | A GBNF grammar and prompt facts. The probability law is different. |
+| llama.cpp native | One augmented GGUF and a C sampler. Available for the fixture. |
+| Ollama bundle | Planned for S9. The GGUF file, a Modelfile and a local proxy. |
+| Stock runtime | Planned for S9. A GBNF grammar and prompt facts. The probability law is different. |
 | Sidecar GGUF | The base file stays identical. A second GGUF holds the additions. |
 
 **Stock runtime warning.** This target skips memory and has a different
@@ -45,7 +48,9 @@ the tested llama.cpp build refuses an extra memory tensor.
 ## Commands
 
 Build with TinyCC, the system math library and SQLite 3.37 or newer.
-Install the SQLite headers.
+Install the SQLite headers. The adapter also needs pkg-config and
+the llama and ggml headers and libraries in [PIN](PIN). The guest
+alone builds with `make build/engram`.
 Try the guest kernel.
 
 ```
@@ -129,6 +134,20 @@ Its conditional probability is 1. The last line uses D9's own five
 tokens. It gives `((true, 2/5), (1/4, (3/4, 0/1)))`. See the
 [decoder guide](docs/DECODE.md) for the end factor, the two cases
 without a distribution and the distinction between words and text.
+
+For a portable request, choose an unused file name. Keep the
+128-digit receipt that the writer prints. Replace RECEIPT below.
+
+```
+build/engram gguf native write build/angled.gguf test/gguf/pick.lang aa build/native.gguf pick txt:tru 4 2 3/1
+build/engram-sampler native build/native.gguf RECEIPT sample -
+```
+
+The only positive choice needs no bits. Expect `take 104 1/1`,
+`take end 1/1` and `body 74727565`. See the [consumer guide](docs/TARGETS.md)
+for sidecar use, store snapshots, verification and replay. A stored
+receipt commits to one request. Verify against the current inputs
+to detect changes since the build.
 
 ## Layout
 

@@ -1,4 +1,5 @@
 #include "index.h"
+#include <stdio.h>
 #include <string.h>
 
 static Slice field(Reader *r)
@@ -24,22 +25,29 @@ static void expect(Reader *r, unsigned n, const char *what)
         problem(r->code, "wrong %s at record offset %zu", what, r->pos - 4);
 }
 
-static Hash checked_key(Reader *r, Hash wanted)
+static Hash key_field(Reader *r)
 {
     Hash h;
     memcpy(h.bytes, take(r, HASH_BYTES).data, HASH_BYTES);
+    return h;
+}
+
+static Hash checked_key(Reader *r, Hash wanted)
+{
+    Hash h = key_field(r);
     if (!hash_same(h, wanted))
         problem("INDEX_KEY", "wrong definition key at record offset %zu", r->pos - HASH_BYTES);
     return h;
 }
 
-/* Compare before parsing. A length or name in an artifact supplies no
-   authority to allocate beyond the fields of the expected declaration. */
+/* Compare against the authoring world when available. Portable store
+   replay checks syntax and its canonical encoding from first principles. */
 static char *text_field(Reader *r, const char *wanted, const char *what)
 {
     Slice s = field(r);
     char *p;
-    if (!is_text(s, wanted)) problem(r->code, "wrong %s", what);
+    if (s.size > SOURCE_BYTES || memchr(s.data, 0, s.size) || (wanted && !is_text(s, wanted)))
+        problem(r->code, "wrong %s", what);
     p = allocate(s.size + 1, 1);
     memcpy(p, s.data, s.size);
     return p;
@@ -49,36 +57,46 @@ static void read_declaration(Index *index, unsigned i, Reader *r, ContentSize *s
 {
     Object *original = index->objects[i];
     Object *o = allocate(1, sizeof(Object));
-    const Canon *want = &original->form;
+    const Canon *want = original ? &original->form : NULL;
+    unsigned ntype, nref;
     const char *sig, *body;
     Slice kind, bytes;
     int j;
-    o->key = checked_key(r, original->key);
+    o->key = original ? checked_key(r, original->key) : key_field(r);
     o->def.name = allocate(1, sizeof(Token));
     o->def.name->line = o->def.name->column = 1;
     o->def.name->text = def_name = show_hash(o->key);
     location = o->def.name;
     kind = field(r);
-    sig = text_field(r, want->sig, "signature");
-    body = text_field(r, want->body, "body");
-    expect(r, (unsigned)want->ntype, "type slot count");
-    expect(r, (unsigned)want->nref, "slot count");
+    sig = text_field(r, want ? want->sig : NULL, "signature");
+    body = text_field(r, want ? want->body : NULL, "body");
+    if (want) {
+        ntype = (unsigned)want->ntype;
+        nref = (unsigned)want->nref;
+        expect(r, ntype, "type slot count");
+        expect(r, nref, "slot count");
+    } else {
+        ntype = read32(r);
+        nref = read32(r);
+        if (ntype > nref || nref > TOKEN_LIMIT)
+            problem(r->code, "invalid portable slot count");
+    }
     o->def.type = parse_field(sig);
     o->def.body = parse_field(body);
     o->form = canonical(&o->def);
     measure(size, &o->form);
     if (!is(sig, o->form.sig) || !is(body, o->form.body) ||
-        o->form.ntype != want->ntype || o->form.nref != want->nref)
+        (unsigned)o->form.ntype != ntype || (unsigned)o->form.nref != nref)
         problem("INDEX_DECL", "noncanonical declaration");
-    o->dep = allocate((size_t)want->nref, sizeof(Hash));
-    o->children = allocate((size_t)want->nref, sizeof(Object *));
-    for (j = 0; j < want->nref; ++j) {
+    o->dep = allocate(nref, sizeof(Hash));
+    o->children = allocate(nref, sizeof(Object *));
+    for (j = 0; j < o->form.nref; ++j) {
         unsigned target = read32(r);
         Object *child;
-        if (!target || target > i || target != original->children[j]->ordinal)
+        if (!target || target > i || (original && target != original->children[j]->ordinal))
             problem("INDEX_SLOT", "invalid dependency at slot %d", j);
         child = index->restored[target - 1];
-        if (!hash_same(checked_key(r, original->dep[j]), child->key))
+        if (!hash_same(checked_key(r, original ? original->dep[j] : child->key), child->key))
             problem("INDEX_SLOT", "stale dependency at slot %d", j);
         o->children[j] = child;
         bind_ref(o, j, child);
@@ -89,13 +107,108 @@ static void read_declaration(Index *index, unsigned i, Reader *r, ContentSize *s
         problem("INDEX_KEY", "recomputed key differs");
     check_definition(&o->def, NULL);
     if (!is_text(kind, declaration_kind(&o->def)) ||
-        !is_text(kind, declaration_kind(&original->def)))
+        (original && !is_text(kind, declaration_kind(&original->def))))
         problem("INDEX_DECL", "declaration kind differs");
-    check_instance(bytes, &original->def);
+    if (original) check_instance(bytes, &original->def);
     check_instance(bytes, &o->def);
     index->instances[i] = bytes;
     o->ordinal = i + 1;
     index->restored[i] = o;
+}
+
+static unsigned display_position(Reader *r)
+{
+    unsigned n = read32(r);
+    if (!n || n > SOURCE_BYTES + 1) problem(r->code, "invalid display position");
+    return n;
+}
+
+/* Recreate the active graph, never a writable database. The digest of
+   the already checked revision history is part of the trusted receipt.
+   All syntax, edges, observations and obligations are checked here. */
+static void snapshot_binding(Index *index, Reader *r, unsigned objects, unsigned count)
+{
+    Symbol *s = &world.symbols[world.count];
+    unsigned id, unit, links, locations, i;
+    unsigned char *spans;
+    char *file = allocate(16, 1);
+    s->id = world.count + 1;
+    expect(r, (unsigned)s->id, "binding ID");
+    id = read32(r);
+    if (!id || id > objects) problem(r->code, "invalid object ID");
+    s->value = index->restored[id - 1];
+    (void)checked_key(r, s->value->key);
+    id = read32(r);
+    if (id > 1) problem(r->code, "invalid pin flag");
+    s->pinned = (int)id;
+    s->name.text = text_field(r, NULL, "binding name");
+    if (strlen(s->name.text) > NAME_BYTES || !identifier(s->name.text) ||
+        lookup_name(s->name.text))
+        problem(r->code, "invalid or duplicate binding name");
+    unit = read32(r);
+    if (unit > count || (s->pinned ? unit != 0 : unit == 0))
+        problem(r->code, "invalid logical file ID");
+    snprintf(file, 16, "unit%u", unit);
+    s->file = file;
+    s->name.line = display_position(r);
+    s->name.column = display_position(r);
+    expect(r, s->pinned ? 0 : count, "scope");
+    links = s->pinned ? 0 : (unsigned)s->value->form.nref;
+    expect(r, links, "live slot count");
+    s->link = allocate(links, sizeof(Symbol *));
+    for (i = 0; i < links; ++i) {
+        id = read32(r);
+        if (!id || id > count) problem("INDEX_SLOT", "binding ID out of range");
+        s->link[i] = &world.symbols[id - 1];
+    }
+    locations = s->pinned ? 0 : (unsigned)s->value->form.nloc;
+    expect(r, locations, "display coordinate count");
+    spans = allocate(locations, 8);
+    for (i = 0; i < locations * 2; ++i) {
+        unsigned n = display_position(r);
+        /* The store keeps big-endian coordinates. */
+        spans[4*i] = (unsigned char)(n >> 24);
+        spans[4*i+1] = (unsigned char)(n >> 16);
+        spans[4*i+2] = (unsigned char)(n >> 8);
+        spans[4*i+3] = (unsigned char)n;
+    }
+    s->spans = spans;
+    s->span_bytes = (int)(8 * locations);
+    end(r);
+    ++world.count;
+}
+
+void read_snapshot(Index *index, Slice objects, Slice symbols)
+{
+    Reader decl = {objects, 0, "INDEX_DECL"};
+    Reader bindings = {symbols, 0, "INDEX_SYMBOL"};
+    ContentSize size = {0, 0};
+    unsigned n = read32(&decl), count = read32(&bindings), i;
+    if (n > MAX_DEFS || count > MAX_DEFS || objects.size > GG_TABLE_LIMIT ||
+        symbols.size > GG_TABLE_LIMIT - objects.size)
+        problem("TARGET_STORE", "oversized snapshot");
+    for (i = 0; i < n; ++i) {
+        Reader row = record(&decl);
+        read_declaration(index, i, &row, &size);
+        /* Number anew by visiting the actual roots and their slots. */
+        index->restored[i]->ordinal = 0;
+    }
+    end(&decl);
+    def_name = NULL;
+    location = NULL;
+    for (i = 0; i < count; ++i) {
+        Reader row = record(&bindings);
+        snapshot_binding(index, &row, n, count);
+    }
+    end(&bindings);
+    for (i = 0; i < count; ++i) {
+        Symbol *s = &world.symbols[i];
+        int j;
+        if (s->pinned) continue;
+        for (j = 0; j < s->value->form.nref; ++j)
+            if (!hash_same(s->link[j]->value->key, s->value->dep[j]))
+                problem("INDEX_SLOT", "stale link at '%s' slot %d", s->name.text, j);
+    }
 }
 
 static void read_symbol(Index *index, int i, Reader *r)

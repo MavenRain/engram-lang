@@ -36,9 +36,10 @@ void fail(const char *code, const char *fmt, ...)
 {
     va_list ap;
     if (catch_refusal) {
-        if (!strncmp(code, "ARITH_", 6) || is(code, "DENOMINATOR") ||
-            is(code, "BOUND_DECODE") || is(code, "BOUND_VOTE"))
+        if (!strncmp(code, "ARITH_", 6) || is(code, "DENOMINATOR"))
             unknown("arithmetic refusal during a completion check");
+        if (!strncmp(code, "BOUND_", 6))
+            unknown("checker bound reached during a completion check");
         refused = code;
         longjmp(*catch_refusal, 1);
     }
@@ -145,7 +146,10 @@ char *read_source(void)
     return source;
 }
 
-int main(int argc, char **argv)
+#ifdef ENGRAM_SAMPLER
+#include "native.h"
+#else
+static void commands(int argc, char **argv)
 {
     int check = argc == 3 && is(argv[1], "check");
     int eval = argc >= 4 && is(argv[1], "eval");
@@ -156,9 +160,6 @@ int main(int argc, char **argv)
         problem("USAGE", "expected check FILE, hash FILE, eval FILE NAME [ARGS...], "
                 "gguf COMMAND or --db DB COMMAND");
     file_name = argv[2];
-    arena = calloc(1, ARENA_BYTES);
-    if (!arena)
-        unknown("cannot allocate checker arena");
     if (gguf) {
         gguf_command(NULL, argc - 2, argv + 2);
     } else if (db && is(argv[3], "gguf")) {
@@ -175,8 +176,21 @@ int main(int argc, char **argv)
         else
             puts("ok");
     }
-    free(arena);
+}
+#endif
+
+int main(int argc, char **argv)
+{
+    arena = calloc(1, ARENA_BYTES);
+    if (!arena)
+        unknown("cannot allocate checker arena");
+#ifdef ENGRAM_SAMPLER
+    consume_target(argc - 1, argv + 1);
+#else
+    commands(argc, argv);
+#endif
     if (fflush(stdout) || ferror(stdout))
         problem("IO", "cannot write result");
+    free(arena);
     return 0;
 }

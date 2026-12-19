@@ -23,9 +23,13 @@ typedef struct {
 #define GG_INDEX_KEYS 11u
 #define GG_MEMORY_KEYS 19u
 #define GG_DECODE_KEYS 28u
+#define GG_TARGET_KEYS 9u
+#define GG_ADDITIONS (GG_INDEX_KEYS + GG_MEMORY_KEYS + GG_DECODE_KEYS + GG_TARGET_KEYS)
 #define GG_WEIGHTS 12u
 #define GG_KEY_NAME "engram.memory.keys"
-typedef enum { BASE_ONLY, WITH_INDEX, WITH_MEMORY, WITH_DECODE } PackageKind;
+typedef enum {
+    BASE_ONLY, WITH_INDEX, WITH_MEMORY, WITH_DECODE, WITH_NATIVE, WITH_SIDECAR
+} PackageKind;
 #define GG_TOKEN_COUNT 264u
 
 enum {
@@ -49,9 +53,9 @@ typedef struct {
 
 typedef struct {
     Slice file, descriptors, data;
-    size_t nmeta, ntensor, alignment;
+    size_t nmeta, ntensor, alignment, model_directory;
     size_t array_work;
-    Metadata meta[GG_META_LIMIT + GG_INDEX_KEYS + GG_MEMORY_KEYS + GG_DECODE_KEYS];
+    Metadata meta[GG_META_LIMIT + GG_ADDITIONS];
     Tensor tensor[GG_TENSOR_LIMIT];
     Hash tokenizer;
 } GGUF;
@@ -63,6 +67,7 @@ uint32_t little32(const unsigned char *p);
 int same_bytes(Slice a, Slice b);
 int is_text(Slice a, const char *s);
 size_t aligned_size(size_t n, size_t alignment);
+GGUF *parse_gguf(Slice bytes, PackageKind kind);
 GGUF *read_gguf(const char *path, PackageKind kind);
 const Metadata *require_meta(const GGUF *f, const char *name, uint32_t tag);
 void check_model(GGUF *f, size_t base_count, PackageKind kind);

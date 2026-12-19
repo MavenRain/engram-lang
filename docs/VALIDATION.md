@@ -1,5 +1,256 @@
 # Validation
 
+## S8, 2026-12-19
+
+Use [PIN](../PIN) and [the consumer guide](TARGETS.md). These are
+local CPU measurements on generated fixtures. The kit overflow
+probe has its own gate. No model server, registry or paid endpoint
+is needed.
+
+### Laws and refusals
+
+[The sampler example](../test/engram/sampler.lang) puts end first
+and uses four equal intervals. An initial implementation that closed
+on every interval failed `traceLaw` with PATH_END. On S7 the new
+author commands returned USAGE. The consumer commands also failed
+before the adapter was in place.
+
+```
+build/engram check test/engram/sampler.lang
+build/engram eval test/engram/sampler.lang bytes
+```
+
+Expect `ok`, then `((true, 1/4), ((true, 3/4), (true, 0/1)))`.
+Check Live, exact action weights, normalization and Z*q = m on every
+legal action. The two nonzero text IDs render the same byte. The
+last ID is legal at zero. Its weighted derivative has mass zero.
+Its fresh residual has mass one. All four negative programs in
+[s8.txt](../test/engram/s8.txt) fail with PATH_END, including when
+asked to evaluate the earlier sentinel. They put a tie on the wrong
+side, drop a legal zero, discard an alias or reuse a weighted prefix.
+
+With the [hole fixture](../test/gguf/hole.lang), use the body
+`fold (fun (x : Bool) => x) true 4097` at `chosen`. Set B = 36.
+The first run reported BOUND_FOLD as an ordinary refusal and the
+oracle returned no legal completion. Require exit 3 and empty stdout
+in `accept`, `oracle` and both writers. The bound gives no D7 case.
+
+### Model and consumer
+
+Build the fixture writer as in the [README](../README.md#commands).
+Its base is 116192 bytes. Check the digest against S6. Both
+`build/engram-sampler check BASE` and the check with the correct
+SHA3-512 succeed. Use a native package digest as the expected base
+digest. Require VIEW_DIGEST before loader use. Check the base again.
+The private stream is closed on both paths.
+
+Repeat the stock check on the base and the native fixture. Supply
+each file as MODEL. Use only generated local inputs.
+
+```
+llama-completion --device none --no-op-offload --no-kv-offload --fit off -lv 4 --offline --no-warmup --no-conversation --no-display-prompt -ngl 0 -t 1 -c 256 --temp 0 -p a -n 1 -m MODEL
+```
+
+The base loaded. The combined file failed with a tensor count of
+13 against 12. Listing a directory did not test this. The adapter
+keeps the I32 data. It passes only the exact base stream to the
+loader and checks the API's vocabulary and model dimensions.
+
+For [chosen.step](../test/gguf/chosen.step) use the two writer
+commands in [TARGETS](TARGETS.md#commands). This fixture has
+83 present rows. Use a fresh copy of the guest source. Set that
+copy aside after writing. Copy the consumer into two fresh
+directories. Give the first only the native package. Give the
+second the sidecar and the base.
+Use `sample 1` on the first and `replay 1` on the second. Require
+exit 0, empty stderr and the same 768 bytes. The complete S7 report
+is followed by these lines.
+
+```
+bits 1
+take 260 4018398/4025731
+take end 1/1
+ids 260
+body 61
+emitted 4018398/4025731 rendered 1/1
+```
+
+| File | Metadata | Tensors | Data start | Total bytes |
+|---|---:|---:|---:|---:|
+| Base | 18 | 12 | 7264 | 116192 |
+| S7 | 76 | 13 | 24576 | 144128 |
+| Native | 85 | 13 | 25504 | 145056 |
+| Sidecar | 67 | 1 | 18272 | 28896 |
+
+For an independent byte check use half-open ranges. Start with
+native [0,8). Append U64 counts 12 and 18. Append [24,6573) and
+[24742,25431), two zero bytes and [25504,134432). Compare all
+116192 bytes to the original. Compare the S7 additions [6573,23828)
+to the same native span and sidecar [24,17279). Compare the final
+10624 bytes of all three packages. Compare the S7 decoder span
+[21269,23828) by SHA3-512 with native [24678,24742). Repeat model
+loading and replay with alignment 128. Reject nonzero final padding.
+
+### Words and tapes
+
+Use [oracle.txt](../test/gguf/oracle.txt) for the 16 file requests.
+Write and verify each role with the same project, history, budget,
+k and prior. Its last column gives the S7 report. Compare the whole
+report, including the observation and law digests. Check the zero
+predictor's empty table. It gives 12 native tensors and zero
+sidecar tensors. Preserve the closed row, list, fact, instance and
+evaluation bytes for both roles.
+
+[draws.txt](../test/gguf/draws.txt) gives the report, base, bits,
+action and, for a draw, final IDs, full hex body, word probability
+and text probability. An end action has no further action. Otherwise
+append end with probability one in these one-step examples. A row
+marked `none` must give only the original nonpositive report.
+Use each of the 30 rows with both roles and with both sampling and
+unshared replay. Compare all 120 results. Cover each positive action
+in all 16 reports, including end and both spellings of a space.
+Keep forced zero history, legal zero branches and the three cases
+without a draw.
+
+For digits repeat 0011 exactly 1024 times. The first endpoint is
+1/5. Require INCONCLUSIVE on this entire tape. Change only the last
+bit to 0. Require ID 51 after all 4096 bits. A 4097th bit is invalid.
+For equal halves require 1 to choose the second ID. A random draw
+must match one of the two exact traces. Replay its bit in both roles.
+No statistical claim follows from that check.
+
+At `chosen` give `txt:log`, B = 5, k = 0, prior 3/1 and `none`.
+Compare [login.step](../test/gguf/login.step) to the exact oracle
+and independent audit. Require 68383 nodes and one word. In both
+roles sample and replay with `-`. The choices are 108, 113 and end,
+each with probability one. Require IDs 111,114,106,108,113, body
+6c6f67696e and identical 723-byte reports with traces.
+
+For two choices with positive entropy use the zero fixture and
+[digits.lang](../test/gguf/digits.lang). Use project aa and the
+request `digit txt: 2 0 3/1 none`. Rebuild the full unshared report.
+There are five single-digit words and 55 two-ID words. For 50 of the
+latter, a space, tab, LF or CR sits next to a digit.
+Two IDs spell a space. Five more words have a leading zero.
+This gives 50 texts. Each action has raw weight 1/262. Hence Z = 1365/17984728.
+The tab branch has mass 5/17984728 and conditional weight 1/273.
+Nine zero bits select it. A fresh 111 selects digit 4 with weight
+1/5. Require the report and [this trace](../test/gguf/digit-pair.trace)
+in both roles for sample and replay. With only the first nine bits
+require INCONCLUSIVE and no partial report.
+
+### Snapshots, limits and failures
+
+Check the file and store forms of the two-project vote against
+[combined.step](../test/gguf/combined.step). Check a four-slot
+request with a repeated project. Each extra input is a checked S6
+package. Check duplicates before union and reject stale revisions
+even at k = 0. Recheck imports after moving the source database.
+A rename and its inverse still change the revision. Relink an alias
+with the same key and reject the old receipt. Refuse a broken slot.
+Check the database bytes before and after a rejected edit. Replay
+the frozen imported binding and its caller even with the store offline.
+
+For the `store` rows start with two fresh databases. Import the
+key returned by the second command. Rename back before writing.
+Use MODE once for native and once for sidecar with separate outputs.
+
+```
+build/engram --db SRC add test/gguf/hole.lang
+build/engram --db SRC query name twin
+build/engram --db DB import SRC KEY copy
+build/engram --db DB add test/gguf/client.lang
+build/engram --db DB rename copy newPin
+build/engram --db DB rename newPin copy
+build/engram --db DB gguf MODE write BASE aa NEW reader txt:cop 4 1 3/1
+```
+
+For `four` use the angled fixture and a new DB. The two identical
+arguments at the end are intentional.
+
+```
+build/engram --db DB add test/gguf/changed.lang
+build/engram --db DB gguf memory write ANGLED bb MEMB
+build/engram gguf memory write ANGLED test/gguf/pick.lang cc MEMC
+build/engram gguf MODE write ANGLED test/gguf/pick.lang aa NEW pick txt:tru 4 2 3/1 db bb DB MEMB file cc test/gguf/pick.lang MEMC file cc test/gguf/pick.lang MEMC
+```
+
+The damage manifests are relative to the files above. Offsets are
+decimal and zero-based. The columns give a label, native offset,
+sidecar offset, replacement hex or `cut`, and diagnostic. A missing
+offset is `-`. Use `cut` to keep only the preceding bytes. At EOF
+append the replacement. Recompute the supplied member digest after
+each mutation so a stale receipt alone cannot explain refusal.
+
+- [targets.txt](../test/gguf/targets.txt) covers all 67 fields,
+  descriptors, model bytes, key bytes, padding, types and lengths.
+  Also swap the first two fields of each namespace. Require exit 2,
+  empty stdout and the specified error. The first sweep exposed a
+  change from k = 2 to 88 that left all observations unchanged.
+  Bind the complete decoder span to reject this inconsistency.
+- [snapshots.txt](../test/gguf/snapshots.txt) prefixes the row
+  with `store` or `four`. Check the imported binding, caller,
+  coordinates, history, secondary projects and each extra tensor.
+  These cases are in addition to receipt, role and base mismatches.
+
+Repeat the 28 `decode.*` edits in each role. This time also
+recompute `target.request` after the edit. For native hash
+[21269,23828) and replace 64 bytes at 24678. For sidecar use
+[14720,17279) and 18130. Recompute the receipt last. Require all
+27 inconsistent requests per role to fail, including changes to the
+observation digest and the oracle digest. The k edit has a different
+outcome. With k = 88 the new member is valid. Both the original
+receipt and verification against k = 2 must fail. Verify against
+k = 88 and compare the unshared report to `chosen.step` exactly.
+
+A native member exactly 16777216 bytes long must reopen. On a base
+32 bytes larger, require GGUF_SIZE, no new output and no replacement.
+An explicit sidecar still fits. Test failed creation, existing
+destinations and failed checks. Verify the unchanged base, prior
+outputs, store and cleanup of private names. A timeout, signal,
+arithmetic cutoff or incomplete output cannot pass a law.
+
+
+### Reproduction counts
+
+Use fresh paths for each build. Keep the counts for S2 through S7
+below. The full unshared S7 replay adds four checks. The S8 checks
+are as follows.
+
+| Cases | Checks |
+|---|---:|
+| Guest check, negative controls and alias sum | 10 |
+| Initial write, reopen, load and sample | 19 |
+| Checker cutoff | 7 |
+| File requests and reports | 130 |
+| Tapes with expected traces or no draw | 120 |
+| Tape bounds | 12 |
+| Imported pins and relinking | 94 |
+| Multiple worlds | 116 |
+| Damaged members, including setup and base check | 203 |
+| Member sizes | 22 |
+| Private view | 10 |
+| Closed observations | 28 |
+| Receipts, publication and stale inputs | 51 |
+| Subtotal | 822 |
+| Base, decoder and key byte comparisons | 12 |
+| Alternate alignment and padding | 15 |
+| Damaged primary and extra snapshots | 60 |
+| Decoder edits with both digests recomputed | 62 |
+| Random choices replayed with each reader | 4 |
+| Full sample and replay at log | 7 |
+| Two successive choices with fresh bits | 13 |
+| S8 total | 995 |
+
+Run the guest and adapter with TinyCC and independently with the
+sanitizers in [PIN](../PIN). Repeat on a clean index export.
+Compare status, both streams, product bytes and all store tables.
+Use the S7 comparison rules for source paths. Compare each random
+result to its own deterministic replays. Check `make build`,
+`make check-engram` and `make check`. Check the separate kit probe.
+Require 37 positive guest checks, ten hashes, 813 differential
+cases with zero mismatches and both host regression suites.
+
 ## S7, 2026-12-19
 
 Use [PIN](../PIN), the [decoder guide](DECODE.md) and fresh paths.

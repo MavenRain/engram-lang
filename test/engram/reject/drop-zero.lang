@@ -1,0 +1,8 @@
+def sentinel : Bool := true
+def Act : Type 0 := A Unit
+def split : Act -> Q := fun (a : Act) =>
+  either (fun (v : Unit) => rat 0 1) (fun (u : Unit) => rat 1 1) a
+def always : Unit -> Prod Bool (Prod (Act -> Q) (Unit -> Unit)) :=
+  fun (u : Unit) => pair true (pair split (fun (t : Unit) => unit))
+def all : Series Unit 1 := words always unit
+def lost : Path E ((first (step all)) (inl unit)) (gate false) := refl

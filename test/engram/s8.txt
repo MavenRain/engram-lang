@@ -1,0 +1,5 @@
+sampler.lang OK
+reject/tape-boundary.lang PATH_END
+reject/drop-zero.lang PATH_END
+reject/alias-first.lang PATH_END
+reject/fresh-weight.lang PATH_END

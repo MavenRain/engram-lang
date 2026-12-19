@@ -108,9 +108,9 @@ void encode_memory(Buffer *b, const Memory *m)
     wire_array(b, PREFIX "scan", m->scan_bytes);
 }
 
-void encode_keys(Buffer *b, const Memory *m, size_t offset)
+void encode_keys(Buffer *b, const Memory *m, const char *name, size_t offset)
 {
-    wire_string(b, GG_KEY_NAME);
+    wire_string(b, name);
     append32(b, 2);
     append64(b, KEY_WIDTH);
     append64(b, m->present);
@@ -140,7 +140,7 @@ static void check_text(const Metadata *entry, const char *name,
         problem(code, "unexpected value for '%s'", name);
 }
 
-static void read_rows(Memory *m, Slice rows, Slice scan, Slice keys)
+void read_memory_rows(Memory *m, Slice rows, Slice scan, Slice keys)
 {
     Reader r = {rows, 0, "MEMORY_ROW"}, s = {scan, 0, "MEMORY_SCAN"};
     Reader k = {keys, 0, "MEMORY_KEY"};
@@ -228,5 +228,5 @@ void verify_memory(const GGUF *base, const GGUF *pack, Memory *m)
             problem("MEMORY_TENSOR", "expected (32, present) I32 after the model");
         keys = (Slice){pack->data.data + t->offset, t->size};
     }
-    read_rows(m, field(h+17, PREFIX "rows", GG_ARRAY), field(h+18, PREFIX "scan", GG_ARRAY), keys);
+    read_memory_rows(m, field(h+17, PREFIX "rows", GG_ARRAY), field(h+18, PREFIX "scan", GG_ARRAY), keys);
 }

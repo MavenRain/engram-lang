@@ -1,0 +1,9 @@
+def sentinel : Bool := true
+def Act : Type 0 := A Unit
+def forecast : Act -> Q := fun (a : Act) =>
+  either (fun (v : Unit) => rat 0 1) (fun (u : Unit) => rat 1 1) a
+def machine : Unit -> Prod Bool (Prod (Act -> Q) (Unit -> Unit)) :=
+  fun (u : Unit) => pair true (pair forecast (fun (t : Unit) => unit))
+def root : Series Unit 1 := words machine unit
+def forced : Series Unit 0 := words machine unit
+def reuse : Path (Series Unit 0) ((second (out root)) unit) forced := refl

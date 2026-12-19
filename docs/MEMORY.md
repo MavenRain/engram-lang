@@ -433,6 +433,11 @@ A stale revision, malformed file or nonfinite number is an input error.
 A false guest law is a guest refusal. A resource cutoff is inconclusive.
 See [validation](VALIDATION.md). The [S7 decoder](DECODE.md) verifies
 this schema before using a bag. Its own package has a further 28 fields.
+[Native and sidecar](TARGETS.md) append nine fields to that layout.
+They also carry each additional project's nonempty key tensor.
+The consumer reconstructs every world and reads the exact coordinates
+before selecting over the union. Keep all selected ties even when the
+same label occurs several times. The sidecar binds the full base.
 The stock loader rejected extra tensors. Keep the four
 [target contracts](../SPEC.md#7-targets-and-instance-encoding), the
 mandatory stock warning and law marker, and a byte-identical sidecar

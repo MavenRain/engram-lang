@@ -366,7 +366,13 @@ authentication or remote attestation.
   refusal, cutoff, missing output, crash or timeout gives no D7 case.
   Never substitute a local mask.
 
-S8 will test the native adapter and the sidecar. S9 covers the
+An arithmetic or checker bound during a candidate check aborts the
+whole walk with exit 3. For example, a 4097-step fold exceeds the
+kernel limit. Counting it as an illegal branch could change Z.
+
+The [native adapter and sidecar](TARGETS.md) retain this oracle.
+They check the request digest even when changing k would select the
+same rows. The sampler consumes exact binary choices. S9 covers the
 bundle and the distinct stock law. Keep the
 [target contracts](../SPEC.md#7-targets-and-instance-encoding).
 The stock loader probe refused an extra key tensor. S10 still owes

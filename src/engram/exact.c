@@ -157,6 +157,31 @@ static void subtract(Big *x, const Big *y)
     trim(x);
 }
 
+/* Compare a binary draw in [0,1) with a cumulative rational. Stop
+   as soon as its prefix decides the comparison. A terminating boundary
+   is on the right. Form 2*r-d as r-(d-r) to avoid a 1025th bit. */
+int below_q(Exact boundary, const char *bits, unsigned available, unsigned *used)
+{
+    Large x = limbs(boundary);
+    unsigned i = 0;
+    int order = compare(&x.n, &x.d);
+    if (order > 0) unknown("cumulative probability exceeds one");
+    if (order == 0) return 1;
+    while (x.n.size) {
+        Big gap = x.d;
+        int digit;
+        if (i == available) return -1;
+        charge();
+        subtract(&gap, &x.n);
+        digit = compare(&x.n, &gap) >= 0;
+        if (++i > *used) *used = i;
+        if (bits[i-1] - '0' != digit) return digit;
+        if (digit) subtract(&x.n, &gap);
+        else x.n = add(x.n, &x.n);
+    }
+    return 0;
+}
+
 static uint32_t div_digit(Big *x, uint32_t d)
 {
     unsigned i = x->size;

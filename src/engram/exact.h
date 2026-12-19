@@ -19,6 +19,7 @@ Exact plus_q(Exact x, Exact y);
 Exact times_q(Exact x, Exact y);
 Exact over_q(Exact x, Exact positive_divisor);
 void keep_probabilities(size_t mark, Exact *p, unsigned count);
+int below_q(Exact boundary, const char *bits, unsigned available, unsigned *used);
 void print_q(Exact x);
 void commit_q(Sha3 *trace, Exact x);
 

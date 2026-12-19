@@ -1,0 +1,18 @@
+def sentinel : Bool := true
+def Id : Type 0 := Fin 2
+def Act : Type 0 := A Id
+def Node : Type 0 := Sum Id Unit
+def root : Node := inr unit
+def zero : Q := rat 0 1
+def half : Q := rat 1 2
+def atExit : Id -> Act -> Q := fun (i : Id) => fun (a : Act) =>
+  either (fun (j : Id) => zero) (fun (e : Unit) => rat 1 1) a
+def atEntry : Unit -> Act -> Q := fun (u : Unit) => fun (a : Act) =>
+  either (fun (j : Id) => half) (fun (e : Unit) => zero) a
+def machine : Node -> Prod Bool (Prod (Act -> Q) (Id -> Node)) :=
+  fun (s : Node) => pair true (pair (either atExit atEntry s) (fun (i : Id) => inl i))
+def base : Series Id 1 := words machine root
+def law : Series Id 1 := emit base
+def weight : Id -> E := fun (i : Id) => first (out ((second (out law)) i))
+def rendered : E := add (weight 0) (weight 1)
+def discardAlias : Path E rendered (weight 0) := refl

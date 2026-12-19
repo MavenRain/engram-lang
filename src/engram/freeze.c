@@ -30,13 +30,10 @@ static Hash stored_world(const char *path)
     return sha3_finish(&history_hash);
 }
 
-static Hash file_world(const char *file, Index *index)
+static Hash file_world(const char *file, Index *index, const char *text)
 {
-    char *text;
     Resolved *rows;
     int i, j;
-    file_name = file;
-    text = read_source();
     index->text = text;
     parse(text);
     check_program();
@@ -128,12 +125,9 @@ static void tables(Index *index)
     index->scopes = (Slice){b.data + start, b.used - start};
 }
 
-Index *freeze_index(const GGUF *base, const char *db, const char *file)
+static Index *new_index(int stored)
 {
     Index *index = allocate(1, sizeof(Index));
-    Sha3 content = {{0}, 0}, rev = {{0}, 0};
-    unsigned char source_kind = db ? 1 : 0;
-    int i;
     /* A combined lookup retains checked arena objects, never mutable
        binding slots or the previous compiler input. Keep one budget. */
     if (world.local.db || world.source.db) unknown("unfinished store snapshot");
@@ -144,8 +138,15 @@ Index *freeze_index(const GGUF *base, const char *db, const char *file)
     diagnostic_context = NULL;
     location = NULL;
     def_name = NULL;
-    index->stored = source_kind;
-    index->source = db ? stored_world(db) : file_world(file, index);
+    index->stored = stored;
+    return index;
+}
+
+static Index *finish_index(const GGUF *base, Index *index)
+{
+    Sha3 content = {{0}, 0}, rev = {{0}, 0};
+    unsigned char source_kind = index->stored ? 1 : 0;
+    int i;
     index->base = digest_bytes(base->file);
     hash_word(&content, (unsigned)world.count);
     for (i = 0; i < world.count; ++i) {
@@ -162,5 +163,39 @@ Index *freeze_index(const GGUF *base, const char *db, const char *file)
     index->revision = sha3_finish(&rev);
     location = NULL;
     def_name = NULL;
+    return index;
+}
+
+Index *freeze_index(const GGUF *base, const char *db, const char *file)
+{
+    Index *index = new_index(db != NULL);
+    if (db) index->source = stored_world(db);
+    else {
+        file_name = file;
+        index->source = file_world(file, index, read_source());
+    }
+    return finish_index(base, index);
+}
+
+Index *replay_file(const GGUF *base, Slice source)
+{
+    Index *index = new_index(0);
+    char *text;
+    if (source.size > SOURCE_BYTES || memchr(source.data, 0, source.size))
+        problem("TARGET_SOURCE", "invalid embedded file");
+    text = allocate(source.size + 1, 1);
+    memcpy(text, source.data, source.size);
+    index->source = file_world("embedded", index, text);
+    return finish_index(base, index);
+}
+
+Index *replay_store(const GGUF *base, Hash history, Slice objects, Slice symbols)
+{
+    Index *index = new_index(1);
+    index->source = history;
+    read_snapshot(index, objects, symbols);
+    finish_index(base, index);
+    if (!same_bytes(objects, index->declarations) || !same_bytes(symbols, index->symbols))
+        problem("TARGET_STORE", "snapshot does not round trip in dependency order");
     return index;
 }

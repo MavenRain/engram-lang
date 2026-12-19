@@ -17,6 +17,7 @@ struct Decode {
     unsigned empty, more;
     int print;
     Memory *additional[PROJECT_LIMIT - 1];
+    Index *inputs[PROJECT_LIMIT - 1];
 };
 
 typedef struct {
@@ -39,7 +40,9 @@ MemorySet chosen_memory(Memory *memory, const Decode *d);
 void show_mix(Memory *memory, Predictor *p, const Decode *d);
 void show_oracle(const Oracle *result);
 Slice decode_fields(const GGUF *base, const Index *index, Memory *memory,
-                    Predictor *p, const Decode *d, const Metadata *expected);
+                    Predictor *p, const Decode *d, const Metadata *expected,
+                    Oracle **out, int unshared);
+void decode_request(const GGUF *base, Predictor *p, Decode *d, int argc, char **argv);
 void decode_command(const char *db, int argc, char **argv);
 
 #endif
