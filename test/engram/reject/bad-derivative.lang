@@ -1,0 +1,17 @@
+def sentinel : Nat := 7
+def Node : Type 0 := Fin 4
+def start : Node := 0
+def dead : Node := 3
+def next : Node -> Bool -> Node :=
+  fun (s : Node) => fun (t : Bool) =>
+    boolIf (natEq (index s) 0) (boolIf t dead 1)
+      (boolIf (natEq (index s) 1) (boolIf t 2 dead) dead)
+def zero : E := gate false
+def yes : E := score (rat 1 3)
+def output : Node -> E :=
+  fun (s : Node) => boolIf (natEq (index s) 2) yes zero
+def machine : Node -> Prod E (Bool -> Node) :=
+  fun (s : Node) => pair (output s) (next s)
+def lang : Series Bool 2 := unfold machine start
+def bad : Path (Series Bool 1)
+  ((second (out lang)) false) ((second (out lang)) true) := refl

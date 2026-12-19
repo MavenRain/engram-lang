@@ -1,6 +1,6 @@
 # Checked definitions in SQLite
 
-S3, 2026-12-18. [SPEC](../SPEC.md) sections 2 and 8 give the contract.
+S4, 2026-12-18. [SPEC](../SPEC.md) sections 2 and 8 give the contract.
 Use [the finite kernel](KERNEL.md) for every type and term below.
 The kit has a separate driver. See [validation](VALIDATION.md) for
 the measured outcomes.
@@ -124,6 +124,51 @@ b187e2e8c86d99b94f4d5ab8c9c72371610a99bae0d11da3ec91614c3d701f71daa757e3d7cd9053
 The hash code also checks the empty message and 200 bytes of 0xa3
 against fixed vectors. The file format depends on the encoding
 version. A change to these judgments needs a version decision.
+
+### S4 compatibility
+
+Keep the schema and definition encoding at version 1. The new forms
+use ordinary application, binding and existing type syntax. The bare
+heads were reserved. Qualified names such as `W.obs` had no old parse.
+Only the qualified spellings in [the cell guide](CELLS.md) are valid.
+The count form of `fold` keeps its Nat argument, including nested
+`either` expressions. A previously valid field has the same meaning.
+An older checker refuses a new head it cannot check.
+
+Encode every argument in order. This includes the unit, generator
+function, multiplication, decision procedure, seed, family, section,
+step and budget wherever they occur. Retain all proof dependencies.
+Never serialize an enumeration, row number, derived table or cache.
+Restore the terms and run the judgments in the checked snapshot.
+
+For [cells.lang](../test/store/cells.lang), `mapped` has type field
+`r0` and body field `map r1 r2`. Its slots point to `Bits`, `policy`
+and `ballot`. The first slot is in the type. There are three in all.
+Its key and the key of `selected`, in that order, are
+
+```
+44af1100020c95ea2274b9c9ef33727bd46cb36b285f460b3574de505454d760b152b29c3448fff336d1db1bdb02c1cfeabf249ce24f2407f0d731adab0a9752
+ac4abb364b5290f9c5163863467a72417596d46c29611dbee35ff11de2ebd7269449d056d50283888e8e8322b3f446c1da7cd575f3fe0e5b0359c318f6d8783b
+```
+
+The renamed [cell-alpha.lang](../test/store/cell-alpha.lang) has the
+same sequence of 21 keys. A changed policy can make the map invalid
+even when the frame and all three slot hashes are correct. Recheck
+descent before publishing an edit or an imported closure.
+
+Use a fresh file for this example.
+
+```
+build/engram --db build/cells.db add test/store/cells.lang
+build/engram --db build/cells.db query name selected
+build/engram --db build/cells.db query type "State weighted"
+build/engram --db build/cells.db add test/store/cell-map.lang
+build/engram --db build/cells.db check
+build/engram --db build/cells.db eval selected
+```
+
+The edit must give `REFUSE_DESCENT` on `mapped`. The earlier version
+still checks. The result is `(true, (true, 1/3))`.
 
 ## What commits
 

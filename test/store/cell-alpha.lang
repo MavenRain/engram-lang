@@ -1,0 +1,26 @@
+-- Binder spelling and global names have no effect on the keys.
+def reverseBit : Bool -> Bool := fun (v : Bool) => boolIf v false true
+def paritySum : Bool -> Bool -> Bool :=
+  fun (a : Bool) => fun (b : Bool) => boolIf a (reverseBit b) b
+def compare : Bool -> Bool -> Bool :=
+  fun (a : Bool) => fun (b : Bool) => reverseBit (paritySum a b)
+def include : Bool -> Bool := fun (u : Bool) => u
+def byParity : Bag Bool Bool := pack false include paritySum compare
+def Result : Type 0 := W byParity
+def select : Bool -> Bool := fun (u : Bool) => u
+def entry : Result := pure true
+def relabel : Result := map select entry
+def precise : Sigma (v : Bool) (Path Bool v true) := pack (W.obs relabel) refl
+def allowed : Bool -> Bool := fun (u : Bool) => u
+def retained : Result := Bag.eligible allowed relabel
+def observe : Bool -> Prod E (Bool -> Bool) :=
+  fun (y : Bool) => pair (multiply (gate y) (score (rat 1 3)))
+    (fun (x : Bool) => paritySum y x)
+def remaining : Nat := 2
+def series : Series Bool remaining := unfold observe false
+def letter : W series := pure (witness precise)
+def initial : State series := State.start series
+def reached : State series := State.act initial letter
+def answer : Prod Bool E := pair (W.obs retained) (first (out reached))
+def test : Path (Prod Bool E) answer (pair true (score (rat 1 3))) := refl
+def size : Nat := 2

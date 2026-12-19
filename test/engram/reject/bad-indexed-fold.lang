@@ -1,0 +1,15 @@
+def sentinel : Nat := 7
+def differentBit : Bool -> Bool := fun (x : Bool) => boolIf x false true
+def xor : Bool -> Bool -> Bool :=
+  fun (x : Bool) => fun (y : Bool) => boolIf x (differentBit y) y
+def sameBit : Bool -> Bool -> Bool :=
+  fun (x : Bool) => fun (y : Bool) => differentBit (xor x y)
+def tag : Bool -> Bool := fun (x : Bool) => x
+def parity : Bag Bool Bool := pack false tag xor sameBit
+def Bits : Type 0 := W parity
+def zero : Bits := W.empty
+def field : Bits -> Prod Bool (Trunc Bits) :=
+  fun (w : Bits) => pair (W.obs w) (squash w)
+def unchanged : Bool -> Bits -> Prod Bool (Trunc Bits) -> Prod Bool (Trunc Bits) :=
+  fun (t : Bool) => fun (w : Bits) => fun (r : Prod Bool (Trunc Bits)) => r
+def bad : Prod Bool (Trunc Bits) := fold unchanged (field zero) field zero

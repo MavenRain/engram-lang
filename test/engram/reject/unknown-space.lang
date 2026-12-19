@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def bad : FreeMon (Fin 64) Bool -> Empty := absurd

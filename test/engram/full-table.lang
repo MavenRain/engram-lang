@@ -1,0 +1,20 @@
+-- Exactly 63 words and the dead row. Every state is distinct.
+def Token : Type 0 := Fin 62
+def Node : Type 0 := Sum Unit Token
+def start : Node := inl unit
+def emitToken : Token -> E :=
+  fun (t : Token) => score (rat (index t) 64)
+def view : Node -> E :=
+  fun (n : Node) => either (fun (u : Unit) => gate true) emitToken n
+def advance : Node -> Prod E (Token -> Node) :=
+  fun (n : Node) => pair (view n) (fun (t : Token) => inr t)
+def s : Series Token 1 := unfold advance start
+def M : Type 0 := W s
+def R : Type 0 := State s
+def initial : R := State.start s
+def singleton : Token -> M := fun (t : Token) => pure t
+def see : R -> E := fun (r : R) => first (out r)
+def visit : Token -> E := fun (t : Token) => see (State.right (singleton t))
+def all : Path (Token -> E) visit emitToken := refl
+def count : Path (Prod E E) (pair (see initial) (visit 61))
+  (pair (gate true) (score (rat 61 64))) := refl

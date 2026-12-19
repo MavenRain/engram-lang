@@ -1,0 +1,2 @@
+def shouldRollback : Bool := first transferred
+def wrong : Path Q (mass (second transferred)) (rat 1 2) := refl

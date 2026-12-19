@@ -11,7 +11,10 @@ positive probability only to continuations that the compiler can accept.
 
 ## State
 
-S3 stores checked definitions in [one SQLite file](docs/STORE.md).
+S4 checks [word and bag quotients](docs/CELLS.md), indexed folds and
+bounded series. It compares histories by future outputs or by all
+left and right contexts. It stores checked definitions in
+[one SQLite file](docs/STORE.md).
 The [finite kernel](docs/KERNEL.md) computes transport along paths
 and refuses arithmetic that could overflow. The checker runs affected
 proofs before an edit can commit. The kit and GGUF probes remain
@@ -58,6 +61,16 @@ build/engram check test/engram/reject/increment.lang
 The value is `(true, 1/2)`. The last command should refuse the file
 with `ARITH_ADD` and exit 1. Run `make check` for the separate kit gate.
 `docs/host/README.md` describes its sample language and `build/langc`.
+
+Try a series supported only on the word `ab`.
+
+```
+build/engram check test/engram/contexts.lang
+build/engram eval test/engram/contexts.lang contrast
+```
+
+Every suffix gives the same result after `b` and `bb`. Prefixing `a`
+separates them. The result is `((true, 1/3), (false, 0/1))`.
 
 Try a fresh database. The value of `quote` is 6.
 

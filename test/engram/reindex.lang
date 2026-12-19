@@ -1,0 +1,57 @@
+def differentBit : Bool -> Bool := fun (x : Bool) => boolIf x false true
+def xor : Bool -> Bool -> Bool :=
+  fun (x : Bool) => fun (y : Bool) => boolIf x (differentBit y) y
+def sameBit : Bool -> Bool -> Bool :=
+  fun (x : Bool) => fun (y : Bool) => differentBit (xor x y)
+def tag : Bool -> Bool := fun (x : Bool) => x
+def parity : Bag Bool Bool := pack false tag xor sameBit
+def Bits : Type 0 := W parity
+def eps : Bits := W.empty
+def one : Bits := pure true
+def put : Bool -> Bits -> Bits :=
+  fun (g : Bool) => fun (w : Bits) => W.mul (pure g) w
+def evidence : (w : Bits) -> Sigma (b : Bool) (Path Bool b (W.obs w)) :=
+  fun (w : Bits) => pack (W.obs w) refl
+def stepProof : (g : Bool) -> (w : Bits) ->
+  (Sigma (b : Bool) (Path Bool b (W.obs w))) ->
+  Sigma (b : Bool) (Path Bool b (W.obs (put g w))) :=
+  fun (g : Bool) => fun (w : Bits) =>
+    fun (e : Sigma (b : Bool) (Path Bool b (W.obs w))) =>
+      pack (xor g (witness e)) refl
+
+def rep : Equiv Bits Bool :=
+  equiv (fun (w : Bits) => W.obs w) (fun (b : Bool) => pure b)
+def change : Path (Type 0) Bits Bool := ua rep
+def views : PathP (line i => Bits -> at change i)
+  (fun (w : Bits) => w) (fun (w : Bits) => W.obs w) :=
+  line i => fun (w : Bits) => coe (line j => at change j) i0 i w
+
+def tagged : (w : Bits) -> Sigma (b : Bits) (Path Bits b w) :=
+  fun (w : Bits) => pack w refl
+def familyLine : PathP
+  (line i => (w : Bits) -> Sigma (b : at change i)
+    (Path (at change i) b ((at views i) w)))
+  tagged evidence :=
+  line i => fun (w : Bits) => pack ((at views i) w) refl
+
+def firstStep : (g : Bool) -> (w : Bits) ->
+  (Sigma (b : Bits) (Path Bits b w)) ->
+    Sigma (b : Bits) (Path Bits b (put g w)) :=
+  fun (g : Bool) => fun (w : Bits) =>
+    fun (e : Sigma (b : Bits) (Path Bits b w)) => tagged (put g (witness e))
+def stepLine : PathP
+  (line i => (g : Bool) -> (w : Bits) ->
+    (Sigma (b : at change i) (Path (at change i) b ((at views i) w))) ->
+    Sigma (b : at change i) (Path (at change i) b ((at views i) (put g w))))
+  firstStep stepProof :=
+  line i => fun (g : Bool) => fun (w : Bits) =>
+    fun (e : Sigma (b : at change i) (Path (at change i) b ((at views i) w))) =>
+      (at familyLine i) (put g w)
+
+-- Check descent inside the line. The two sides use different code.
+def reindex : (w : Bits) -> PathP
+  (line i => Sigma (b : at change i) (Path (at change i) b ((at views i) w)))
+  (tagged w) (evidence w) :=
+  fun (w : Bits) => line i =>
+    fold (at stepLine i) ((at familyLine i) eps) (at familyLine i) w
+def result : Bool := witness (at (reindex one) i1)

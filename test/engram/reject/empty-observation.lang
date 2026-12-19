@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def bad : Type 0 := FreeMon Unit Empty

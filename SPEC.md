@@ -1,10 +1,10 @@
 # engram-lang specification
 
-S3, 2026-12-18. This is the language contract. The [kernel](docs/KERNEL.md)
-implements a finite fragment of sections 2-4. The [store](docs/STORE.md)
-implements the database rules in section 8. Later slices add the other
-presentations and the model targets. The kit sample and
-stock llama.cpp probes remain independent.
+S4, 2026-12-18. This is the language contract. The [kernel](docs/KERNEL.md)
+and [cell rules](docs/CELLS.md) implement a finite fragment of sections
+2-6. The [store](docs/STORE.md) implements the database rules in section 8.
+Model compilation and decoding are planned. The kit sample and stock
+llama.cpp probes remain independent.
 
 ## 1. Purpose
 
@@ -66,7 +66,7 @@ Check evidence before erasure. Erasure cannot hide a computation that
 can trap. The guarantee concerns accepted guest programs. The host,
 sampler and proxy still need independent testing.
 
-For S2, `build/engram check` validates a closed file. It checks all
+`build/engram check` validates a closed file. It checks all
 definitions, branches, bounds and proofs before success. `eval` repeats
 that judgment and checks the external arguments before evaluation.
 Success is exit 0 with a result. Exit 1 refuses the source. Exit 2
@@ -151,19 +151,44 @@ agree at zero. This equivalence respects concatenation on both sides.
 On that finite monoid a twisted pair acts by `x -> l x r`. The outer
 pair (l,r) after (a,b) gives (la,br). The second factor multiplies in
 reverse order. Forgetting the left context recovers the right
-observation. This construction is a proposed realization of PLAN
-section 4. No extra core operation follows from it.
+observation. S4 realizes this case of PLAN section 4. No extra core
+operation follows from it.
 
 The mathematical carriers W, Q and Series need not be finite. A finite
 budget proves the state bound above. It does not bound arbitrary
 arithmetic or make an arbitrary function table finite. Each executable
 instance needs its own checked observation and resource bounds.
 
-S2 exposes only canonical finite observations. It checks functions
-on bounded domains or by conservative symbolic rules. It supports
-bounded iteration and finite derivative observation. There is no
-user access to raw representatives. The general cell presentations,
-their descent checks and two-sided observation remain S4 work.
+### 4.1. Checked instances
+
+The [cell guide](docs/CELLS.md) gives the executable rules and bounds.
+The following forms use kernel notation for the observations above.
+
+- `FreeMon G O` and `Bag G O` classify presentations. Check the unit,
+  generator images, product and equality procedure in `pack z gen mul dec`.
+  Enumerate G and O. Require all of O to be generated. Check the
+  equations on every input. The product must commute for a bag.
+- `W p` contains the classes of a checked presentation. Only checked
+  operations produce classes. `W.obs` gives the observation. `W.eq`
+  decides equality. The unit and multiplication are `W.empty` and
+  `W.mul`. A class index or a chosen representative is never available.
+- Check a fold by solving its unit and prefix equations on all classes.
+  Check every edge, including all returns to a known class. An indexed
+  fold also supplies a section. Check the full step type, initial
+  value, transported evidence and computation in every target fiber.
+  Use the same descent test for `map`, `bind` and `Bag.eligible`.
+- `Series G B` observes all words through B and vanishes beyond B.
+  `out` gives the empty coefficient and derivatives. `in` checks the
+  inverse boundary. `Series.at` observes one checked word. `A G` and
+  `end` denote the action sum and its closing injection.
+- For closed s, `State s` is the right quotient. `W s` is the two-sided
+  quotient. `State.start`, `out`, `State.right` and `State.act` expose
+  the empty history, observation, projection and right action. A right
+  state alone gives no operation of prepending.
+
+The kernel checks complete finite tables or uses conservative symbolic
+rules. The S2 entry and work limits still apply. A limit cannot prove
+an equation, a difference or emptiness.
 
 ## 5. Core types
 
@@ -471,7 +496,7 @@ details remain open.
 
 | Item | Required evidence |
 |---|---|
-| O1 | S2 checks finite cubical and execution rules. S4 must check general indexed quotients, descent and their stability under transport. |
+| O1 | S2 and S4 check finite cubical paths, directed budgets and indexed descent for the stated presentations. General higher quotients, arbitrary varying presentations and a mechanized soundness proof remain open. |
 | O2 | S2 checks termination, coverage and bounds in its fragment. Recheck those obligations for each extension and before any lowering. The kit has runtime tree and closure limits. |
 | O3 | S5-S7 must pin layouts, supported model families, resource caps, feature extraction, scale, rounding ties and exact arithmetic. Probe-forced. A 64 MiB success gives no general size limit. |
 | O4 | S8-S9 must test a checked base view, direct native use, sidecar identity, the proxy and stock grammar coverage. Probe-forced. Extra tensors fail on the measured loader. |
@@ -485,7 +510,7 @@ details remain open.
 | S1 | User decisions, specification, host and loader probes. |
 | S2 | Cubical kernel and refusal of unsafe programs. |
 | S3 | Hashed definitions, transactions, queries and imports. |
-| S4 | Checked finite observational quotients and their duals. |
+| S4 | [Checked finite observational quotients and their duals](docs/CELLS.md). |
 | S5 | GGUF input and output, validation and semantic index. |
 | S6 | Memory, frozen C forward evaluation, keys and Gram law. |
 | S7 | Exact decoder, admissibility and D9 oracle. |

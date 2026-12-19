@@ -24,5 +24,8 @@ Box *eliminate(Context c, Expr *e, Box *want);
 Box *relabel(Box *b, Box *t);
 Box *function_body(Context c, Expr *e, Box *want);
 Box *numeric(Context c, Expr *e, Box *want);
+Box *cell_type(Context c, Expr *e);
+Box *cell_term(Context c, Expr *e, Box *want);
+Box *cell_fold(Context c, Expr *e, Box *want, Box *word);
 
 #endif

@@ -1,0 +1,14 @@
+def sentinel : Nat := 7
+def Tag : Type 0 := Fin 3
+def mark : Bool -> Tag := fun (b : Bool) => boolIf b 2 1
+def joinTag : Tag -> Tag -> Tag :=
+  fun (x : Tag) => fun (y : Tag) => boolIf (natEq (index x) 0) y x
+def decide : Tag -> Tag -> Bool :=
+  fun (x : Tag) => fun (y : Tag) => natEq (index x) (index y)
+def heads : FreeMon Bool Tag := pack 0 mark joinTag decide
+def Head : Type 0 := W heads
+def eps : Head := W.empty
+def a : Head := pure false
+def b : Head := pure true
+def bad : Nat := fold
+  (fun (t : Bool) => fun (x : Nat) => boolIf t (natAdd x 1) 0) 0 eps

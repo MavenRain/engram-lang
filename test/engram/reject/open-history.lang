@@ -1,0 +1,2 @@
+def sentinel : Nat := 7
+def bad : (s : Series Bool 1) -> State s := fun (s : Series Bool 1) => State.start s

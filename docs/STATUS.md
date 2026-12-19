@@ -1,6 +1,6 @@
 # engram-lang status
 
-S3, 2026-12-18. TinyCC builds the [finite kernel](KERNEL.md)
+S4, 2026-12-18. TinyCC builds the [finite kernel](KERNEL.md)
 and its [SQLite store](STORE.md). The sample kit remains separate.
 There is no knowledge-augmented model yet.
 
@@ -17,6 +17,11 @@ There is no knowledge-augmented model yet.
   transport, Glue and univalence, local truncation and directed
   budget checks. It checks bounds even in proof bodies. It evaluates
   closed observations and entries with supported scalar inputs.
+- The [cell rules](CELLS.md) check finite observations of words and
+  bags. They verify each map, substitution and fold on all generator
+  edges. Indexed folds check the whole result in its fiber.
+  Bounded series give derivatives, right states and a two-sided
+  monoid of histories. The guest laws reconstruct the right action.
 - `hash` computes SHA3-512 after a whole-file check. `--db` adds
   checked edits, rename, queries and import by hash. It copies the
   verified closure. A closed file works without its source database.
@@ -34,6 +39,10 @@ There is no knowledge-augmented model yet.
   A finite index bound admits the neighboring safe call. The checker
   can reject safe inputs outside its fragment. Work or arena exhaustion
   gives an inconclusive result. The trusted C implementation is tested.
+- Observation tables have at most 64 rows. The series bound includes
+  room for one dead row. Finite observations do not enumerate all
+  words or series. General higher quotients and a mechanized proof of
+  the kernel remain open.
 - Reopen checks live content. An edit reuses evidence inside that
   process. A rename reads only the selected binding and its forward
   closure. Equality of hashes assumes collision resistance. History
@@ -47,9 +56,8 @@ There is no knowledge-augmented model yet.
 
 ## Next
 
-S4 must check finite observational quotients of cell presentations,
-their duals, indexed descent and bidirectional observation.
-Later slices cover GGUF compilation, forward evaluation, decoding,
+S5 covers GGUF reading, writing, validation and the semantic index.
+Later slices cover memory, forward evaluation, decoding,
 packages, proofs and agent tools.
 The design equations have no machine-checked proof here.
 There is no deployed service, registry listing, price or payment.

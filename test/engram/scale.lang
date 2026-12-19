@@ -1,0 +1,34 @@
+-- A fresh residual has mass 1/2. A derivative retains the prefix scale.
+def L : Type 0 := Series Bool 1
+def Child : Type 0 := Series Bool 0
+def empty : E := gate false
+def next : Unit -> Prod E (Bool -> Unit) :=
+  fun (u : Unit) => pair empty (fun (t : Bool) => u)
+def gone : Child := unfold next unit
+def tails : Bool -> Child := fun (t : Bool) => gone
+def fresh : Child := in (score (rat 1 2)) tails
+def prefix : Bool -> E :=
+  fun (t : Bool) => score (boolIf t (rat 1 4) (rat 0 1))
+def derivative : Bool -> Child :=
+  fun (t : Bool) => in (multiply (prefix t) (first (out fresh))) tails
+def s : L := in (score (rat 3 4)) derivative
+def r : State s := State.start s
+def blank : L := unfold next unit
+def u : State blank := State.start blank
+def h : W s := pure true
+def v : State s := State.right h
+def repeated : State blank := (second (out u)) true
+def result : Prod E (Prod E E) :=
+  pair (first (out v))
+    (pair (first (out ((second (out r)) false))) (first (out repeated)))
+def scale : Path (Prod E (Prod E E)) result
+  (pair (score (rat 1 8)) (pair (score (rat 0 1)) empty)) := refl
+def inverse : Path (Prod E (Bool -> Child)) (out s)
+  (pair (score (rat 3 4)) derivative) := refl
+def again : Path (Prod (State s) (State blank))
+  (pair v u) (pair ((second (out r)) true) repeated) := refl
+def separated : Path L s blank -> Empty := absurd
+def dead : State s := (second (out v)) true
+def forced : State s := (second (out r)) false
+def supported : Path (State s) dead forced -> Empty := absurd
+def differentMass : Path (State s) forced v -> Empty := absurd

@@ -26,6 +26,9 @@ typedef struct Value Value;
 typedef struct Map Map;
 typedef struct Box Box;
 typedef struct Env Env;
+typedef struct Algebra Algebra;
+typedef struct Models Models;
+typedef struct History History;
 
 struct Token {
     const char *text;
@@ -82,6 +85,7 @@ int decimal(const char *s, Nat *out);
 typedef enum {
     NAT, FIN, BOOL, UNIT, EMPTY, RATIONAL, COEFF,
     PROD, SUM, PI, DEP_PAIR, TRUNC, PATH, TYPE_PATH, EQUIV,
+    WORD_MODEL, BAG_MODEL, CELL, SERIES, SUFFIX, CONTEXTS,
     UNIVERSE, DIRECTED
 } Kind;
 
@@ -96,10 +100,13 @@ struct Type {
     /* A path remembers the line's transport and both typed ends. */
     Value *left, *right;
     Map *across;
+    Models *models;
+    History *history;
 };
 
 typedef enum {
-    NUMBER_VALUE, FRACTION, PAIR, LEFT, RIGHT, TABLE, ABSTRACT, VARIABLE, OP, ISO, PROOF
+    NUMBER_VALUE, FRACTION, PAIR, LEFT, RIGHT, TABLE, ABSTRACT, VARIABLE, OP, ISO, PROOF,
+    PRESENTATION
 } Form;
 
 typedef enum {
@@ -116,6 +123,7 @@ struct Value {
     Value **row;
     Map *map;
     Type *domain;
+    Algebra *algebra;
 };
 
 /* A null map is the identity. All other maps have a checked inverse. */

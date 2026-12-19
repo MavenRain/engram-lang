@@ -1,0 +1,2 @@
+def sameBit : Bool -> Bool -> Bool :=
+  fun (l : Bool) => fun (r : Bool) => true

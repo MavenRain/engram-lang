@@ -1,5 +1,125 @@
 # Validation
 
+## S4, 2026-12-18
+
+Use [PIN](../PIN), [the cell guide](CELLS.md) and the
+[store replay](STORE.md#s4-compatibility). Use a new database for each
+positive file. Never reuse an earlier run's edit or import target.
+
+### Before and after
+
+The landed S3 checker missed all 75 outcomes in the first cell run.
+A lexical error or an unknown form cannot establish descent. Subsequent
+tests exposed a lost Nat annotation under `fold` and repeated work on
+the 64-class fixture. The count test still accepts the old nested
+`either`. The full table now fits the unchanged budget. Reuse requires
+the same checked series value in the same type and arena.
+
+The first indexed rule accepted two wrong steps. One changed its
+result type away from the proposed section. The other had no letter
+at which to observe a wrong arrow. Both now give `TYPE_MISMATCH`.
+The positive fold under transport still checks. The direct function
+space for the four-state action has 256 elements. Its use as a table
+domain gives `BOUND_DOMAIN`. Keeping three images and fixing the sink
+lets the guest prove equality of the full action on every input.
+
+### Gates
+
+`make build check-engram` checked 26 positive files, ten hash files
+and strict C diagnostics. Run both manifests separately. Each build
+passed the 284 S2 and 677 S3 checks described below. This includes
+the original 42 unchanged-state checks. The deliberate interruption
+gave no guest result. Reopen and retry supplied the state checks.
+
+TinyCC and Clang with address and undefined behavior sanitizers each
+passed the following 441 S4 checks. No sanitizer diagnostic appeared.
+The count includes setup, storage and explicit request errors.
+
+| Group | Checks | Required result |
+|---|---:|---|
+| [Manifest](../test/engram/s4.txt) | 128 | Check 12 positive files and 58 controls. Try eval of the early sentinel on every control. |
+| File observations | 15 | Exact results with empty stderr. |
+| Store | 140 | Add and reopen the 12 positive files. Try hash and add on every control. |
+| Stored observations | 15 | Replay the same values after reopen. |
+| Edits | 45 | Check lookups, evidence, propagation, rollback and rename. |
+| Imports | 47 | Verify closure checks, damaged inputs, failed updates and removal of the source path. |
+| Independent checks | 51 | Reopen S3 data. Test alpha conversion, range errors, complete key bytes, integrity and foreign keys. |
+
+For each of check, eval, hash and add, require exit 1 and the stated
+code on 57 controls. Require exit 3 and `INCONCLUSIVE` on
+`cell-cutoff.lang`. All have empty stdout. The cutoff says nothing
+about the false path later in that file. Compare both streams and
+status. A missing result or a signal cannot pass.
+
+### Observations to replay
+
+```
+build/engram eval test/engram/cells.lang substitution
+build/engram eval test/engram/bags.lang visible
+build/engram eval test/engram/reindex.lang result
+build/engram eval test/engram/contexts.lang contrast
+build/engram eval test/engram/two-contexts.lang two
+build/engram eval test/engram/scale.lang result
+build/engram eval test/engram/full-table.lang visit 61
+```
+
+Expect these lines, in order.
+
+```
+(2, 1)
+((2, 1), (2, 0))
+true
+((true, 1/3), (false, 0/1))
+((true, 1/1), (false, 0/1))
+((true, 1/8), ((true, 0/1), (false, 0/1)))
+(true, 61/64)
+```
+
+Input 62 must give `ARG_RANGE` and exit 2. A bare class, series or
+state gives `ENTRY`. The S4 builds agreed on every observation.
+Their 16 closed S4 databases matched byte for byte. The files cover
+12 positive cases, the renamed fixture, the edited database and
+both sides of the transfer. Thirteen unchanged-state checks include
+the old S3 replay file. It still returns 7 for `paid`.
+
+### Evidence and identity
+
+Start with [cells.lang](../test/store/cells.lang). Try each of the
+following files as its own edit. Check the dependency chain and
+require the previous bytes after each refusal.
+
+| File in test/store | Code | Chain |
+|---|---|---|
+| cell-map.lang | REFUSE_DESCENT | mapped, policy |
+| cell-decision.lang | CELL_DECISION | parity, sameBit |
+| cell-proof.lang | PATH_END | validVote, mapped, Bits, parity, tag |
+| cell-budget.lang | PATH_END | law, selected, arrived, weighted, budget |
+| cell-resource.lang | BOUND_SERIES | weighted, budget |
+
+The valid edit in `cell-valid.lang` checked 14 definitions and reused
+seven. Twelve were affected. The store grew from 18 to 32 objects.
+Renaming `parity` to `seenParity` retained the new key of `selected`.
+The history has 36 rows after the rename.
+
+Rebuild the [version 1 frames](STORE.md) in SQLite from canonical
+fields and all ordered slots. Check the entire 64-byte key per object.
+Six separate OpenSSL checks agree on the four S3 vectors and two map
+frames. One map frame uses the wrong generator policy. Its digest
+matches but its descent fails. Lookup and import must refuse it.
+Also change a body, add noncanonical spacing, remove a proof reference
+or replace a slot without updating the key. Each import must fail
+without changing the destination. A valid import still gives
+`(true, (true, 1/3))` and `copiedMass` still gives `1/3` after the
+source path disappears.
+
+### Host checks
+
+`make check` passed the host gate, 813 differential cases with zero
+mismatches, review regressions and domain regressions. The separate
+kit arithmetic probe still gives `trap` with exit 0 in both modes.
+Only the evaluator reports `EVAL_OVERFLOW` on stderr. Each safe
+neighbor gives 18446744073709551615. No live model was used.
+
 ## S3, 2026-12-18
 
 Use [PIN](../PIN) and the [store replay](STORE.md#replay). The

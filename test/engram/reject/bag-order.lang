@@ -1,0 +1,23 @@
+def sentinel : Nat := 7
+def Count : Type 0 := Fin 3
+def Tally : Type 0 := Prod Count Count
+def plus : Count -> Count -> Count :=
+  fun (x : Count) => fun (y : Count) =>
+    boolIf (natEq (index x) 0) y (boolIf (natEq (index y) 0) x 2)
+def union : Tally -> Tally -> Tally :=
+  fun (x : Tally) => fun (y : Tally) =>
+    pair (plus (first x) (first y)) (plus (second x) (second y))
+def unitVote : Bool -> Tally :=
+  fun (t : Bool) => boolIf t (pair 0 1) (pair 1 0)
+def same : Tally -> Tally -> Bool :=
+  fun (x : Tally) => fun (y : Tally) =>
+    boolIf (natEq (index (first x)) (index (first y)))
+      (natEq (index (second x)) (index (second y))) false
+def votes : Bag Bool Tally := pack (pair 0 0) unitVote union same
+def Votes : Type 0 := W votes
+def absent : Votes := W.empty
+def x : Votes := pure false
+def y : Votes := pure true
+def takeFirst : Bool -> Bool -> Bool :=
+  fun (t : Bool) => fun (r : Bool) => t
+def bad : Bool := fold takeFirst false absent

@@ -1,0 +1,2 @@
+def copied : Path (Prod Bool E) transferred (pair true (score (rat 1 3))) := refl
+def copiedMass : Q := mass (second transferred)

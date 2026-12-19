@@ -1,6 +1,6 @@
 # engram-lang plan
 
-Slice S3, 2026-12-18. USER marks a requirement or a user choice.
+Slice S4, 2026-12-18. USER marks a requirement or a user choice.
 Section 1 records the answers. The other design choices are proposals.
 
 ## 1. Requirements and fixed choices
@@ -136,8 +136,9 @@ the interpolation `p = (alpha * b + v) / (alpha + V)`; the residual series;
   equations. First instances: words and bags.
 - Dual: the comonad or coalgebra that observes the monad. First instance:
   the `out` map on series.
-- Finite observational quotient: a finite carrier, an observation and the
-  quotient by equal observations, with a decision procedure.
+- A finite observational quotient has a finite range of observations.
+  Identify representatives with equal observations. Check the decision
+  procedure. The underlying words can have arbitrary length.
 - Twisted finite monoid: the monoid of observations in both directions
   (prefix and suffix).
 - Kernel features that stay: Glue, computational paths, local truncation.
@@ -147,7 +148,11 @@ the interpolation `p = (alpha * b + v) / (alpha + V)`; the residual series;
 
 S2 gives the [finite kernel rules](KERNEL.md). Small set paths
 compute by transport. Execution axes carry a directed budget.
-S4 must supply the remaining presentations and descent checks.
+S4 gives the [cell and series rules](CELLS.md). Check the full table of
+equations for each word or bag presentation. Check descent for each
+substitution and indexed fold. Right states compare all suffixes.
+Two-sided classes compare all pairs of contexts. The twisted action
+and its projection follow from the checked multiplication.
 
 ## 5. Safety
 
@@ -229,7 +234,7 @@ the unused key tensor. Never silently downgrade an exact target.
 | S1 | Decisions in section 1, SPEC.md, host, loader and size probes. Done. |
 | S2 | Kernel and refusal of unsafe programs. Finite fragment in [KERNEL](KERNEL.md). |
 | S3 | [Store](STORE.md), checked transactions, queries and imports. |
-| S4 | Checked finite observational quotients, cell presentations and duals. |
+| S4 | [Checked finite observational quotients, cell presentations and duals](CELLS.md). |
 | S5 | GGUF reader and writer. Semantic index. |
 | S6 | Memory, keys and the Gram law. |
 | S7 | Decoding specification and the exact reference decoder. First test: the worked example of the design, result (1/4, 3/4, 0). |

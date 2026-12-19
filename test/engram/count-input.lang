@@ -1,0 +1,9 @@
+-- This S2 count checks against Nat, including the nested choice.
+def trigger : Sum Unit Unit := inl unit
+def count : Unit -> Nat := fun (u : Unit) => 3
+def id : Nat -> Nat := fun (n : Nat) => n
+def flip : Bool -> Bool := fun (b : Bool) => boolIf b false true
+def direct : Bool := fold flip false (either count count trigger)
+def nested : Bool :=
+  fold flip false (boolIf true (fold id (either count count trigger) 1) 0)
+def both : Path (Prod Bool Bool) (pair direct nested) (pair true true) := refl

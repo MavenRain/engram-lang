@@ -31,6 +31,8 @@ static const char *const keywords[] = {
     "Instantiation", "Checks", "T", "Dec", "Z",
     "plug", "accept", "fits", "ask", "feed", "lookup", "gram", "kernel",
     "mix", "words", "out", "in", "tot", "step", "emit", "end",
+    "W.empty", "W.mul", "W.obs", "W.eq", "Bag.eligible", "Series.at",
+    "State.start", "State.right", "State.act",
     "cast", "unsafe", "writeFile", "foreign", "target", "wasm", "extern",
     "postulate", "admitProof", "sorry", "neg", "hole", "_", NULL
 };
@@ -129,6 +131,11 @@ static void lex(const char *s)
         if (initial(*s)) {
             while (initial(*s) || digit(*s))
                 ++s;
+            if (*s == '.' && initial(s[1])) {
+                ++s;
+                while (initial(*s) || digit(*s))
+                    ++s;
+            }
         } else if (digit(*s)) {
             while (digit(*s))
                 ++s;
@@ -150,6 +157,8 @@ static void lex(const char *s)
         copy = allocate(len + 1, 1);
         memcpy(copy, start, len);
         location->text = copy;
+        if (strchr(copy, '.') && !reserved(copy))
+            fail("LEX_BYTE", "unknown qualified form '%s'", copy);
         if (digit(*start) && !decimal(copy, &location->number))
             fail("LEX_NAT_RANGE", "natural number exceeds 18446744073709551615");
         column += (unsigned)len;

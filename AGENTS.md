@@ -5,8 +5,9 @@ work that is planned.
 
 ## State
 
-S3 adds a store to the finite kernel in `src/engram/`. Use `build/engram`
-for guest programs. The separate `build/langc` runs the kit sample.
+S4 checks cell presentations, descent and bounded series in the finite
+kernel. Use `build/engram` for guest programs and the SQLite store.
+The separate `build/langc` runs the kit sample.
 It accepts a function that can trap. Neither tool emits GGUF yet.
 
 ## Commands that work now
@@ -14,7 +15,7 @@ It accepts a function that can trap. Neither tool emits GGUF yet.
 | Command | Result |
 |---|---|
 | `make build` | Builds the kernel, kit and front tool with TinyCC. |
-| `make check-engram` | Checks the positive guest files and C diagnostics. |
+| `make check-engram` | Checks the positive guest files, hashes and C diagnostics. |
 | `build/engram check FILE` | Checks the whole file. |
 | `build/engram eval FILE NAME [ARGS...]` | Checks first. Evaluates an observable definition. |
 | `build/engram hash FILE` | Checks the whole file and lists content hashes. |
@@ -39,6 +40,7 @@ loader measurements only.
 - `SPEC.md`: language contract. Section 3 governs the kit formers.
 - `docs/KERNEL.md` gives the S2 rules, limits and command outcomes.
 - `docs/STORE.md` gives the S3 commands, checks and replay steps.
+- `docs/CELLS.md` gives the S4 rules, limits and proofs of descent.
 - `probe/CAPABILITY.md`: measured host limits and GGUF loader results.
 - `docs/STATUS.md` and `docs/VALIDATION.md`: what works and the gate results.
 - `docs/host/README.md`: how to build and test the host kit.
@@ -46,7 +48,7 @@ loader measurements only.
 ## Rules for a change
 
 - Run `make check` before you propose a change.
-- Run `make check-engram` and check the refusal manifest for guest changes.
+- Run `make check-engram` and check both guest manifests in `test/engram/`.
 - Replay store edits and imports on fresh databases for store changes.
 - Check both streams and the status. Never count a crash or a timeout.
 - Write tests in the guest language.
@@ -55,8 +57,8 @@ loader measurements only.
 
 ## Planned slices
 
-`docs/PLAN.md` section 10 has the list. S4 checks finite observational
-quotients, cell presentations and duals. Keep the kit overflow case in
+`docs/PLAN.md` section 10 has the list. S5 covers GGUF reading, writing,
+validation and the semantic index. Keep the kit overflow case in
 `probe/CAPABILITY.md` section 4 separate from the guest checks.
 
 ## Funding

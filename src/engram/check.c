@@ -185,6 +185,8 @@ static Box *ordinary_type(Context c, Expr *e)
         fail("DIRECTED_USE", "Exec is a top-level judgment only");
     if (is(s, "Glue") || is(s, "at"))
         return formation(c, e);
+    a = cell_type(c, e);
+    if (a) return a;
     if (e->form == NAME)
         return resolve(c, e, 1);
     if (reserved(s))
@@ -215,6 +217,8 @@ static Box *infer(Context c, Expr *e, Box *want)
     a = numeric(c, e, want);
     if (a) return a;
     a = cubical(c, e, want);
+    if (a) return a;
+    a = cell_term(c, e, want);
     if (a) return a;
     a = eliminate(c, e, want);
     if (a) return a;

@@ -1,0 +1,28 @@
+def sentinel : Nat := 7
+def differentBit : Bool -> Bool := fun (x : Bool) => boolIf x false true
+def xor : Bool -> Bool -> Bool :=
+  fun (x : Bool) => fun (y : Bool) => boolIf x (differentBit y) y
+def sameBit : Bool -> Bool -> Bool :=
+  fun (x : Bool) => fun (y : Bool) => differentBit (xor x y)
+def tag : Bool -> Bool := fun (x : Bool) => x
+def parity : Bag Bool Bool := pack false tag xor sameBit
+def Bits : Type 0 := W parity
+def eps : Bits := W.empty
+def one : Bits := pure true
+def put : Bool -> Bits -> Bits :=
+  fun (g : Bool) => fun (w : Bits) => W.mul (pure g) w
+def evidence : (w : Bits) -> Sigma (b : Bool) (Path Bool b (W.obs w)) :=
+  fun (w : Bits) => pack (W.obs w) refl
+def stepProof : (g : Bool) -> (w : Bits) ->
+  (Sigma (b : Bool) (Path Bool b (W.obs w))) ->
+  Sigma (b : Bool) (Path Bool b (W.obs (put g w))) :=
+  fun (g : Bool) => fun (w : Bits) =>
+    fun (e : Sigma (b : Bool) (Path Bool b (W.obs w))) =>
+      pack (xor g (witness e)) refl
+def wrong : (g : Bool) -> (w : Bits) ->
+  (Sigma (b : Bool) (Path Bool b (W.obs w))) ->
+  Sigma (b : Bool) (Path Bool b (W.obs w)) :=
+  fun (g : Bool) => fun (w : Bits) =>
+    fun (e : Sigma (b : Bool) (Path Bool b (W.obs w))) => e
+def bad : Sigma (b : Bool) (Path Bool b (W.obs eps)) :=
+  fold wrong (evidence eps) evidence eps

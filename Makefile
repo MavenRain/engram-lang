@@ -11,13 +11,16 @@ HEADERS = $(wildcard src/*.h src/front/*.h)
 
 ENGRAM = $(addprefix src/engram/,main.c syntax.c check.c functions.c \
          observe.c value.c transport.c cube.c path.c execution.c output.c \
+         cells.c descent.c series.c history.c \
          sha3.c canon.c database.c object.c workspace.c query.c store.c)
 SQLITE_LIBS ?= -lsqlite3
 ENGRAM_HEADERS = $(wildcard src/engram/*.h)
 ENGRAM_LAWS = weights bounds observations paths families local execution \
-              all-maps connections scalars result-edge rationals evidence ranges
+              all-maps connections scalars result-edge rationals evidence ranges \
+              cells bags indexed-fold duals contexts count-input reindex \
+              two-contexts dual-edges cell-families full-table scale
 
-ENGRAM_HASHES = base alpha alias indexed nested support cubical good
+ENGRAM_HASHES = base alpha alias indexed nested support cubical good cells cell-alpha
 
 .PHONY: build check check-clang check-engram clean
 .PHONY: $(addprefix law-,$(ENGRAM_LAWS)) $(addprefix hash-,$(ENGRAM_HASHES))

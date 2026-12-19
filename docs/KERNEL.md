@@ -1,8 +1,9 @@
 # The finite kernel
 
-S2, 2026-12-18. See [SPEC](../SPEC.md) sections 2-4 for the full
+S4, 2026-12-18. See [SPEC](../SPEC.md) sections 2-4 for the full
 contract. This guide describes the rules in [src/engram](../src/engram).
 The [guest cases](../test/engram) give complete input files.
+See [cells and bounded series](CELLS.md) for the S4 judgments.
 
 ## Judgment and trust
 
@@ -45,6 +46,7 @@ a hole and is refused. Use `--` for line comments and parentheses for
 grouping. Application binds more tightly than the right-associative
 arrow. A binder scopes over its body. Repeated names in one local
 scope, duplicate definitions and reserved names are refused.
+Only the reserved cell forms accept a dot. They are single tokens.
 
 `syntax.c` parses the whole file. `check.c` resolves only earlier
 definitions and local variables. The rules exclude self references,
@@ -64,6 +66,8 @@ bijections.
 | `Sigma (x : A) B` | Dependent observation. Use `pack`, `witness`, `payload`. |
 | `A -> B`, `(x : A) -> B` | Maps. Use `fun (x : A) => body` and application. |
 | `Trunc A` | Local mere existence. Use `squash` and restricted `truncRec`. |
+| `FreeMon G O`, `Bag G O`, `W p` | Checked [presentations and classes](CELLS.md). |
+| `Series G B`, `State s`, `W s` | Bounded coefficients, right states and two-sided classes. |
 
 These forms act on finite observations. There is no guest operation
 on hidden representatives. Products compare both coordinates. Sums
@@ -128,6 +132,9 @@ fixed alphabet. Start at z. Follow each derivative in order. Return
 the final coefficient. The empty word observes z immediately.
 Both rules require n at most 4096 and consume one remaining cell per
 iteration. [Observations](../test/engram/observations.lang) tests both.
+For a class in place of n, `fold` must pass the descent check.
+The two-argument `unfold` tabulates a bounded series. See the
+[computation rules](CELLS.md#descent-and-computation).
 No other guest recursion is available.
 
 ## Dedekind paths
@@ -260,6 +267,12 @@ work.
 | Expanded nodes per observable result | 4095 |
 | Checker arena, charged work | 128 MiB, 4000000 charges |
 
+Cell ranges, alphabets and state tables use the same row limit.
+A bounded series reserves one row for a longer word. Exact cardinality
+is required for the generator and observation types. A large space of
+presentations can have unknown cardinality. This gives no proof of
+emptiness. The checks include all step inputs and proof arguments.
+
 Every definition uses earlier checked values. Syntax descent, finite
 enumeration and bounded iteration account for the guest work.
 The checker uses a monotone arena and charges allocation and recursive
@@ -271,7 +284,8 @@ wall-clock assumption in a negative judgment.
 are Nat or Fin decimals, `true` or `false`, or `unit`. Results can be
 Nat, Fin, Bool, Unit, Q, E, or products and sums of observable types.
 Types, proofs, functions as results and execution evidence stay in
-the kernel. A request to print one gives `ENTRY`.
+the kernel. Presentations, classes, states and series also stay there.
+Observe them in the guest first. A request to print one gives `ENTRY`.
 
 The checker follows every input table row. It checks free variables,
 bounds, denominator positivity and the expanded result size. It checks
@@ -288,8 +302,9 @@ computing paths. It does not implement arbitrary higher types, a
 general composition syntax for open boxes or arbitrary partial
 Glue data. The kit's `Eq`, `Option`, `List`, filter and domain
 families are unavailable. Unchecked `pure`, `map` and `bind` give
-`REFUSE_DESCENT`. S4 must validate the family of presentations,
-monad laws, indexed descent and both context actions from D10.
+`REFUSE_DESCENT`. The [cell rules](CELLS.md) check admissible instances.
+They require fixed coordinates for a presentation. To use a changing
+representation, transport it or eliminate Glue first.
 The finite examples do not prove D8 for a decoder. Each extension
 must preserve the storage and import checks. Model validation,
 emission and execution proofs still need their own checks.

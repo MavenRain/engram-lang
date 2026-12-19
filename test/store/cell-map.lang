@@ -1,0 +1,3 @@
+-- Total relabeling on representatives. It ceases to descend.
+def transient : Nat := 88
+def policy : Bool -> Bool := fun (t : Bool) => differentBit t

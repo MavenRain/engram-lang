@@ -1,0 +1,33 @@
+-- Epsilon is the only word over the empty alphabet.
+def quiet : Unit -> Prod E (Empty -> Unit) :=
+  fun (u : Unit) => pair (score (rat 2 7)) absurd
+def blank : Series Empty 4096 := unfold quiet unit
+def only : State blank := State.start blank
+def singleton : (x : State blank) -> Path (State blank) x only :=
+  fun (x : State blank) => refl
+def x : E := first (out only)
+
+-- A closed zero series has just one state, even with text tokens.
+def empty : E := gate false
+def never : Unit -> Prod E (Bool -> Unit) :=
+  fun (u : Unit) => pair empty (fun (t : Bool) => u)
+def s : Series Bool 5 := unfold never unit
+def e : W s := W.empty
+def sink : State s := State.start s
+def oneState : (h : State s) -> Path (State s) h sink :=
+  fun (h : State s) => refl
+def oneClass : (h : W s) -> Path (W s) h e := fun (h : W s) => refl
+def stuck : Path (State s) (State.right e) sink := refl
+def value : Prod E E := pair x (first (out sink))
+def exact : Path (Prod E E) value (pair (score (rat 2 7)) empty) := refl
+
+-- The series itself need not have an enumerable element type.
+def rebuild : Series Bool 2 -> Series Bool 2 :=
+  fun (m : Series Bool 2) => in (first (out m)) (second (out m))
+def law : Path (Series Bool 2 -> Series Bool 2) rebuild
+  (fun (m : Series Bool 2) => m) := refl
+def emptyWord : Fin 0 -> Bool := absurd
+def headScore : Series Bool 2 -> E :=
+  fun (m : Series Bool 2) => Series.at (rebuild m) emptyWord
+def unitLaw : (m : Series Bool 2) -> Path E (headScore m) (first (out m)) :=
+  fun (m : Series Bool 2) => refl

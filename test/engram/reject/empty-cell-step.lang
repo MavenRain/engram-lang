@@ -1,0 +1,9 @@
+def sentinel : Nat := 7
+def eqUnit : Unit -> Unit -> Bool := fun (l : Unit) => fun (r : Unit) => true
+def catUnit : Unit -> Unit -> Unit := fun (l : Unit) => fun (r : Unit) => unit
+def noneHere : FreeMon Empty Unit := pack unit absurd catUnit eqUnit
+def identity : W noneHere := W.empty
+def certificate : W noneHere -> Bool := fun (u : W noneHere) => true
+-- No edge can test this annotation by evaluation.
+def wrongStep : Empty -> Bool := absurd
+def bad : Bool := fold wrongStep true certificate identity

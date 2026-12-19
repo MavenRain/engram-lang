@@ -1,0 +1,55 @@
+-- Each coordinate distinguishes 0, 1 and at least 2 occurrences.
+def Count : Type 0 := Fin 3
+def Tally : Type 0 := Prod Count Count
+def plus : Count -> Count -> Count :=
+  fun (x : Count) => fun (y : Count) =>
+    boolIf (natEq (index x) 0) y (boolIf (natEq (index y) 0) x 2)
+def union : Tally -> Tally -> Tally :=
+  fun (x : Tally) => fun (y : Tally) =>
+    pair (plus (first x) (first y)) (plus (second x) (second y))
+def unitVote : Bool -> Tally :=
+  fun (t : Bool) => boolIf t (pair 0 1) (pair 1 0)
+def same : Tally -> Tally -> Bool :=
+  fun (x : Tally) => fun (y : Tally) =>
+    boolIf (natEq (index (first x)) (index (first y)))
+      (natEq (index (second x)) (index (second y))) false
+def votes : Bag Bool Tally := pack (pair 0 0) unitVote union same
+def Votes : Type 0 := W votes
+def absent : Votes := W.empty
+def x : Votes := pure false
+def y : Votes := pure true
+def yx : Votes := W.mul y x
+def xy : Votes := W.mul x y
+def xxy : Votes := W.mul x xy
+def keepX : Bool -> Bool := fun (t : Bool) => boolIf t false true
+def selected : Votes := Bag.eligible keepX xxy
+def visible : Prod Tally Tally := pair (W.obs xxy) (W.obs selected)
+def counts : Path (Prod Tally Tally) visible (pair (pair 2 1) (pair 2 0)) := refl
+def bagLaws : Path (Prod Votes (Prod Votes Bool))
+  (pair xy (pair selected (W.eq xy xxy)))
+  (pair yx (pair (W.mul x x) false)) := refl
+def countX : Bool -> Count -> Count :=
+  fun (t : Bool) => fun (n : Count) => boolIf t n (plus n 1)
+def seen : Votes -> Count := fun (v : Votes) => fold countX 0 v
+def counted : Votes -> Count := fun (v : Votes) => first (W.obs v)
+def countLaw : Path (Votes -> Count) seen counted := refl
+
+def one : Bool -> Votes := fun (t : Bool) => pure t
+def keep : Bool -> Votes := fun (t : Bool) => boolIf t absent x
+def dropY : Votes -> Votes := fun (v : Votes) => bind keep v
+def double : Bool -> Votes := fun (t : Bool) => W.mul (one t) (one t)
+def combo : Bool -> Votes := fun (t : Bool) => bind double (keep t)
+def singleSwap : Bool -> Votes := fun (t : Bool) => pure (keepX t)
+def swapped : Votes -> Votes := fun (v : Votes) => map keepX v
+def id : Bool -> Bool := fun (t : Bool) => t
+def swapBack : Bool -> Bool := fun (t : Bool) => keepX (keepX t)
+def leftUnit : (t : Bool) -> Path Votes (bind double (one t)) (double t) :=
+  fun (t : Bool) => refl
+def BagChecks : Type 0 := Prod (Prod Votes Votes) (Prod (Prod Votes Votes) (Prod Votes Votes))
+def substitution : (v : Votes) -> Path BagChecks
+  (pair (pair (bind one v) (bind double (dropY v)))
+    (pair (pair (map id v) (map keepX (swapped v)))
+       (pair (swapped v) (Bag.eligible keepX v))))
+  (pair (pair v (bind combo v))
+    (pair (pair v (map swapBack v)) (pair (bind singleSwap v) (dropY v)))) :=
+  fun (v : Votes) => refl

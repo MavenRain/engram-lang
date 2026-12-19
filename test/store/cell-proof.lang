@@ -1,0 +1,2 @@
+-- The new presentation checks. The old indexed assertion is false.
+def tag : Bool -> Bool := fun (t : Bool) => differentBit t

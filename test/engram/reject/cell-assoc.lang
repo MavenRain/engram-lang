@@ -1,0 +1,12 @@
+def sentinel : Nat := 7
+def Tag : Type 0 := Fin 3
+def mark : Bool -> Tag := fun (b : Bool) => boolIf b 2 1
+def joinTag : Tag -> Tag -> Tag :=
+  fun (x : Tag) => fun (y : Tag) => boolIf (natEq (index x) 0) y x
+def decide : Tag -> Tag -> Bool :=
+  fun (x : Tag) => fun (y : Tag) => natEq (index x) (index y)
+def broken : Tag -> Tag -> Tag :=
+  fun (x : Tag) => fun (y : Tag) =>
+    boolIf (natEq (index x) 0) y
+      (boolIf (natEq (index y) 0) x (boolIf (natEq (index x) 1) 0 1))
+def bad : FreeMon Bool Tag := pack 0 mark broken decide

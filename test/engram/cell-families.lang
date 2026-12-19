@@ -1,0 +1,49 @@
+-- A finite space of all two-point bag presentations.
+def differentBit : Bool -> Bool := fun (x : Bool) => boolIf x false true
+def xor : Bool -> Bool -> Bool :=
+  fun (x : Bool) => fun (y : Bool) => boolIf x (differentBit y) y
+def sameBit : Bool -> Bool -> Bool :=
+  fun (x : Bool) => fun (y : Bool) => differentBit (xor x y)
+def tag : Bool -> Bool := fun (x : Bool) => x
+def parity : Bag Bool Bool := pack false tag xor sameBit
+def Bits : Type 0 := W parity
+
+def allProducts : (p : Bag Bool Bool) -> (x : W p) -> (y : W p) ->
+  Path (W p) (W.mul x y) (W.mul y x) :=
+  fun (p : Bag Bool Bool) => fun (x : W p) => fun (y : W p) => refl
+def generate : (p : Bag Bool Bool) -> Bool -> W p :=
+  fun (p : Bag Bool Bool) => fun (g : Bool) => pure g
+def id : Bool -> Bool := fun (t : Bool) => t
+def everyUnit : (p : Bag Bool Bool) -> (x : W p) -> Path (Prod (W p) (W p))
+  (pair (map id x) (bind (generate p) x)) (pair x x) :=
+  fun (p : Bag Bool Bool) => fun (x : W p) => refl
+
+-- All substitutions descend for the unary word quotient by parity.
+def single : Unit -> Bool := fun (u : Unit) => true
+def model : FreeMon Unit Bool := pack false single xor sameBit
+def U : Type 0 := W model
+def point : Unit -> U := fun (u : Unit) => pure u
+def lift : (Unit -> U) -> U -> U :=
+  fun (f : Unit -> U) => fun (w : U) => bind f w
+def unitLeft : (f : Unit -> U) -> (t : Unit) ->
+  Path U (bind f (point t)) (f t) :=
+  fun (f : Unit -> U) => fun (t : Unit) => refl
+def unitRight : (x : U) -> Path U (bind point x) x := fun (x : U) => refl
+def assoc : (f : Unit -> U) -> (g : Unit -> U) -> (x : U) ->
+  Path U (bind g (lift f x)) (bind (fun (a : Unit) => bind g (f a)) x) :=
+  fun (f : Unit -> U) => fun (g : Unit -> U) => fun (x : U) => refl
+def mapped : U -> Bits := fun (u : U) => map single u
+def lowered : U -> Bits := fun (u : U) => bind (fun (t : Unit) => pure true) u
+def between : Path (U -> Bits) mapped lowered := refl
+def image : Bool := W.obs (mapped (point unit))
+
+-- There is a unique empty word and no need to inspect an impossible letter.
+def eqUnit : Unit -> Unit -> Bool := fun (l : Unit) => fun (r : Unit) => true
+def catUnit : Unit -> Unit -> Unit := fun (l : Unit) => fun (r : Unit) => unit
+def noneHere : FreeMon Empty Unit := pack unit absurd catUnit eqUnit
+def identity : W noneHere := W.empty
+def alone : Path Bool (fold absurd true identity) true := refl
+def noModel : FreeMon Empty Bool -> Empty := absurd
+def certificate : W noneHere -> Bool := fun (u : W noneHere) => true
+def endStep : Empty -> W noneHere -> Bool -> Bool := absurd
+def vacuous : Path Bool (fold endStep true certificate identity) true := refl

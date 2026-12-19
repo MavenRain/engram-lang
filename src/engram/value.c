@@ -1,4 +1,4 @@
-#include "kernel.h"
+#include "cells.h"
 #include <inttypes.h>
 #include <stdio.h>
 
@@ -41,6 +41,7 @@ const char *label(Type *t)
     static const char *const names[] = {
         "Nat", "Fin", "Bool", "Unit", "Empty", "Q", "E", "Prod", "Sum",
         "Pi", "Sigma", "Trunc", "PathP", "Path (Type 0)", "Equiv",
+        "FreeMon", "Bag", "W", "Series", "State", "W (Series)",
         "Type 0", "Exec"
     };
     return names[t->kind];
@@ -125,6 +126,13 @@ Value *symbol(Type *t)
         return value(FRACTION, variable(0, UINT64_MAX), variable(1, UINT64_MAX), NULL);
     if (t->kind == COEFF)
         return pair(symbol(scalar(BOOL)), symbol(scalar(RATIONAL)));
+    if (t->kind == SERIES) {
+        int i;
+        Value *v = table(series_size(t));
+        for (i = 0; i < v->count; ++i)
+            set_row(v, i, symbol(scalar(COEFF)));
+        return v;
+    }
     if (t->kind == PROD)
         return pair(symbol(t->a), symbol(t->b));
     if (t->kind == UNIT)
@@ -297,6 +305,13 @@ static Value *substitute(Value *v, Value *var, Value *x)
     charge();
     if (!v || v->form == NUMBER_VALUE)
         return v;
+    if (var->form == TABLE) {
+        if (x->form != TABLE || x->count != var->count)
+            unknown("inconsistent series substitution");
+        for (i = 0; i < var->count; ++i)
+            v = substitute(v, var->row[i], x->row[i]);
+        return v;
+    }
     if (var->form == PAIR || var->form == FRACTION) {
         if (x->form != var->form)
             unknown("invalid scalar substitution");
@@ -304,7 +319,7 @@ static Value *substitute(Value *v, Value *var, Value *x)
     }
     if (v == var)
         return x;
-    if (v->form == VARIABLE || v->form == ISO)
+    if (v->form == VARIABLE || v->form == ISO || v->form == PRESENTATION)
         return v;
     if (v->form == TABLE) {
         tab = table(v->count);
@@ -355,8 +370,15 @@ static int apart(Type *t, Value *x, Value *y)
     int i, n;
     charge();
     if (x == y) return 0;
-    if (t->kind == BOOL || t->kind == NAT || t->kind == FIN)
+    if (t->kind == BOOL || t->kind == NAT || t->kind == FIN || is_class(t->kind))
         return x->hi < y->lo || y->hi < x->lo;
+    if (is_model(t->kind))
+        return !same_model(x->algebra, y->algebra);
+    if (t->kind == SERIES) {
+        for (i = 0; i < x->count; ++i)
+            if (apart(scalar(COEFF), x->row[i], y->row[i])) return 1;
+        return 0;
+    }
     if (t->kind == RATIONAL)
         return constant(x) && constant(y) && !same_value(t, x, y);
     if (t->kind == COEFF)
@@ -395,6 +417,13 @@ int cardinal(Type *t)
     case UNIT: return 1;
     case EMPTY: return 0;
     case FIN: return t->limit <= ROWS ? (int)t->limit : -1;
+    case WORD_MODEL:
+    case BAG_MODEL:
+        return model_count(t);
+    case CELL:
+    case CONTEXTS:
+    case SUFFIX:
+        return (int)t->limit;
     case SUM:
     case PROD:
         a = cardinal(t->a);
@@ -446,6 +475,7 @@ int cardinal(Type *t)
     case NAT:
     case RATIONAL:
     case COEFF:
+    case SERIES:
     case UNIVERSE:
     case DIRECTED:
         return -1;
@@ -476,6 +506,8 @@ Value *member(Type *t, int i)
     charge();
     if (i < 0 || i >= cardinal(t))
         unknown("outside enumerated observation range");
+    if (is_model(t->kind))
+        return model_member(t, i);
     if (t->kind == SUM) {
         a = cardinal(t->a);
         return i < a ? value(LEFT, member(t->a, i), NULL, NULL)
@@ -523,7 +555,7 @@ int position(Type *t, Value *v)
 {
     int i, n = cardinal(t);
     if (n < 0) unknown("missing finite enumeration");
-    if (t->kind == BOOL || t->kind == UNIT || t->kind == FIN) {
+    if (t->kind == BOOL || t->kind == UNIT || t->kind == FIN || is_class(t->kind)) {
         if (number_known(v) && v->lo < (Nat)n)
             return (int)v->lo;
     } else {
@@ -536,7 +568,10 @@ int position(Type *t, Value *v)
 }
 
 /* Symbolic dependence is kept on endpoints of discrete path families.
-   Higher dependent observations use the checked table representation. */
+   Higher dependent observations use the checked table representation.
+   A class type holds a closed value. cell_type and history_type get a
+   closed value or refuse. A class value that is not closed would need
+   the substitution, so it is refused here. */
 static Type *replace_var(Type *t, Value *var, Value *x)
 {
     Type *a, *b, *r;
@@ -545,10 +580,14 @@ static Type *replace_var(Type *t, Value *var, Value *x)
         return t;
     if (t->var || t->rows || t->across)
         fail("BOUND_DOMAIN", "dependent substitution needs a finite table");
+    if (is_class(t->kind) && !constant(t->left))
+        fail("BOUND_DOMAIN", "varying cell assumptions need an enumerated domain");
     a = replace_var(t->a, var, x);
     b = t->b ? replace_var(t->b, var, x) : NULL;
     if (t->kind != PATH && t->a == a && t->b == b)
         return t;
+    if (is_model(t->kind) || is_class(t->kind) || t->kind == SERIES)
+        fail("BOUND_DOMAIN", "varying cell assumptions need an enumerated domain");
     r = type(t->kind, a, b);
     if (t->kind == PATH) {
         r->left = substitute(t->left, var, x);
@@ -601,6 +640,8 @@ int same_type(Type *a, Type *b)
         return 1;
     }
     if (!same_type(a->b, b->b)) return 0;
+    if (is_class(a->kind))
+        return same_value(a->a, a->left, b->left);
     if (a->kind == PATH)
         return same_map(a->a, a->across, b->across) &&
                same_value(a->a, a->left, b->left) &&
@@ -619,6 +660,14 @@ int same_value(Type *t, Value *x, Value *y)
     if (!x || !y) return 0;
     if (t->kind == TRUNC || t->kind == PATH || t->kind == UNIT)
         return 1;
+    if (is_model(t->kind))
+        return same_model(x->algebra, y->algebra);
+    if (t->kind == SERIES) {
+        if (x->count != y->count) return 0;
+        for (i = 0; i < x->count; ++i)
+            if (!same_value(scalar(COEFF), x->row[i], y->row[i])) return 0;
+        return 1;
+    }
     if (t->kind == PI) {
         n = cardinal(t->a);
         for (i = 0; i < (n < 0 ? 1 : n); ++i) {

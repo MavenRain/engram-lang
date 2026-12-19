@@ -1,0 +1,45 @@
+-- Only the context (a,a) separates b from bb on this language.
+-- Looking on just one side always gives zero for both of them.
+def N : Type 0 := Fin 5
+def start : N := 0
+def dead : N := 4
+def feedA : N -> N :=
+  fun (n : N) => boolIf (natEq (index n) 0) 1 (boolIf (natEq (index n) 2) 3 dead)
+def feedB : N -> N :=
+  fun (n : N) => boolIf (natEq (index n) 1) 2 dead
+def machine : N -> Prod E (Bool -> N) :=
+  fun (n : N) => pair (gate (natEq (index n) 3))
+    (fun (t : Bool) => boolIf t (feedB n) (feedA n))
+def s : Series Bool 3 := unfold machine start
+def H : Type 0 := W s
+def R : Type 0 := State s
+def e : H := W.empty
+def a : H := pure false
+def b : H := pure true
+def bb : H := W.mul b b
+def obs : H -> E := fun (h : H) => first (out (State.right h))
+def zero : E := gate false
+def oneSide : (x : H) -> Path (Prod (Prod E E) (Prod E E))
+  (pair (pair (obs (W.mul x b)) (obs (W.mul x bb)))
+        (pair (obs (W.mul b x)) (obs (W.mul bb x))))
+  (pair (pair zero zero) (pair zero zero)) :=
+  fun (x : H) => refl
+def two : Prod E E :=
+  pair (obs (W.mul (W.mul a b) a)) (obs (W.mul (W.mul a bb) a))
+def difference : Path (Prod E E) two (pair (gate true) zero) := refl
+def separated : Path H b bb -> Empty := absurd
+def sameSuffixes : Path R (State.right b) (State.right bb) := refl
+def act : R -> H -> R :=
+  fun (x : R) => fun (y : H) => State.act x y
+def rightAction : (x : R) -> (l : H) -> (r : H) -> Path R
+  (act (act x l) r) (act x (W.mul l r)) :=
+  fun (x : R) => fun (l : H) => fun (r : H) => refl
+def full : (l : H) -> (x : H) -> (r : H) -> Path E
+  (obs (W.mul (W.mul l x) r)) (first (out (act (act (State.right l) x) r))) :=
+  fun (l : H) => fun (x : H) => fun (r : H) => refl
+def readOut : R -> Prod E (Bool -> R) := fun (h : R) => out h
+def root : R := State.start s
+def direct : (w : Fin 3 -> Bool) -> Path (Prod E E)
+  (pair (unfold readOut root w) (Series.at s w))
+  (pair (unfold machine start w) (unfold machine start w)) :=
+  fun (w : Fin 3 -> Bool) => refl

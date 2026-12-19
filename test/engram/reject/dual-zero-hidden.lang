@@ -1,0 +1,5 @@
+def sentinel : Nat := 7
+def bad : Series Bool 0 := unfold
+  (fun (s : Bool) => pair (gate s)
+    (fun (t : Bool) => boolIf false (natEq (natAdd 18446744073709551615 1) 0) s))
+  false

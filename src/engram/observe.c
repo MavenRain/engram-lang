@@ -145,13 +145,28 @@ static Box *either_term(Context c, Expr *e, Box *want)
     return application(side ? r : l, arg);
 }
 
+/* Nat was the sole count type in version 1. An unannotated either
+   still needs that expected type. Choices and nested folds pass
+   their expected result to the first arm or seed, respectively. */
+static Box *count_hint(Expr *e)
+{
+    while (e->argc == 3 && (is(head(e), "boolIf") || is(head(e), "fold"))) {
+        charge();
+        e = ARG(1);
+    }
+    return is(head(e), "either") ? flat(scalar(NAT), NULL) : NULL;
+}
+
 static Box *iterate(Context c, Expr *e, Box *want)
 {
     Box *n, *acc, *step;
     Value *count;
     Nat i;
     arity(e, 3);
-    n = term(c, ARG(2), flat(scalar(NAT), NULL));
+    n = term(c, ARG(2), count_hint(ARG(2)));
+    if (KIND(n) == CELL || KIND(n) == CONTEXTS)
+        return cell_fold(c, e, want, n);
+    require_type(flat(scalar(NAT), NULL), n);
     count = n->p[0].value;
     if (!number_known(count) || count->lo > STEPS)
         fail("BOUND_FOLD", "fold needs a checked count from 0 to %d", STEPS);

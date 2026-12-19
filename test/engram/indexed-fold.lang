@@ -1,0 +1,53 @@
+-- The folded value includes evidence indexed by the actual class.
+def differentBit : Bool -> Bool := fun (x : Bool) => boolIf x false true
+def xor : Bool -> Bool -> Bool :=
+  fun (x : Bool) => fun (y : Bool) => boolIf x (differentBit y) y
+def sameBit : Bool -> Bool -> Bool :=
+  fun (x : Bool) => fun (y : Bool) => differentBit (xor x y)
+def tag : Bool -> Bool := fun (x : Bool) => x
+def parity : Bag Bool Bool := pack false tag xor sameBit
+def Bits : Type 0 := W parity
+def eps : Bits := W.empty
+def one : Bits := pure true
+def put : Bool -> Bits -> Bits :=
+  fun (g : Bool) => fun (w : Bits) => W.mul (pure g) w
+def evidence : (w : Bits) -> Sigma (b : Bool) (Path Bool b (W.obs w)) :=
+  fun (w : Bits) => pack (W.obs w) refl
+def stepProof : (g : Bool) -> (w : Bits) ->
+  (Sigma (b : Bool) (Path Bool b (W.obs w))) ->
+  Sigma (b : Bool) (Path Bool b (W.obs (put g w))) :=
+  fun (g : Bool) => fun (w : Bits) =>
+    fun (e : Sigma (b : Bool) (Path Bool b (W.obs w))) =>
+      pack (xor g (witness e)) refl
+def certified : (w : Bits) -> Sigma (b : Bool) (Path Bool b (W.obs w)) :=
+  fun (w : Bits) => fold stepProof (evidence eps) evidence w
+def result : Bool := witness (certified one)
+def allRows : Path ((w : Bits) -> Sigma (b : Bool) (Path Bool b (W.obs w)))
+  certified evidence := refl
+def see : Bits -> Bool := fun (w : Bits) => W.obs w
+def build : Bool -> Bits := fun (x : Bool) => pure x
+def rep : Equiv Bits Bool := equiv see build
+def change : Path (Type 0) Bits Bool := ua rep
+def explicit : Path (Type 0) Bits Bool := line i => Glue Bool (face0 i) rep
+def glueLaw : Path (Path (Type 0) Bits Bool) explicit change := refl
+def moved : PathP (line i => at change i) one result :=
+  line i => coe (line j => at change j) i0 i one
+def old : Sigma (w : Bits) (Trunc (Path Bits w one)) := pack one (squash refl)
+def new : Sigma (w : Bool) (Trunc (Path Bool w result)) :=
+  pack result (squash (payload (certified one)))
+def together : PathP
+  (line i => Sigma (w : at change i) (Trunc (Path (at change i) w (at moved i))))
+  old new :=
+  line i => coe
+    (line j => Sigma (w : at change j) (Trunc (Path (at change j) w (at moved j))))
+    i0 i old
+def flipBits : Bits -> Bits := fun (w : Bits) => W.mul one w
+def invertible : Equiv Bits Bits := equiv flipBits flipBits
+def loop : Path (Type 0) Bits Bits := ua invertible
+def turn : Path Bits (transport loop one) eps := refl
+
+-- Enumerate checked presentations as data, then depend on the choice.
+def stored : Sigma (p : Bag Bool Bool) (W p) := pack parity one
+def observeAny : (p : Bag Bool Bool) -> W p -> Bool :=
+  fun (p : Bag Bool Bool) => fun (w : W p) => W.obs w
+def unpacked : Path Bool (observeAny (witness stored) (payload stored)) result := refl

@@ -1,0 +1,29 @@
+def sentinel : Nat := 7
+def Node : Type 0 := Fin 4
+def start : Node := 0
+def dead : Node := 3
+def next : Node -> Bool -> Node :=
+  fun (s : Node) => fun (t : Bool) =>
+    boolIf (natEq (index s) 0) (boolIf t dead 1)
+      (boolIf (natEq (index s) 1) (boolIf t 2 dead) dead)
+def zero : E := gate false
+def yes : E := score (rat 1 3)
+def output : Node -> E :=
+  fun (s : Node) => boolIf (natEq (index s) 2) yes zero
+def machine : Node -> Prod E (Bool -> Node) :=
+  fun (s : Node) => pair (output s) (next s)
+def lang : Series Bool 2 := unfold machine start
+def Right : Type 0 := State lang
+def Both : Type 0 := W lang
+def e : Both := W.empty
+def a : Both := pure false
+def b : Both := pure true
+def ab : Both := W.mul a b
+def bb : Both := W.mul b b
+def root : Right := State.start lang
+def project : Both -> Right := fun (x : Both) => State.right x
+def read : Right -> E := fun (h : Right) => first (out h)
+def action : Right -> Both -> Right :=
+  fun (h : Right) => fun (w : Both) => State.act h w
+def nilSeries : Series Bool 2 := unfold machine dead
+def bad : State nilSeries := root

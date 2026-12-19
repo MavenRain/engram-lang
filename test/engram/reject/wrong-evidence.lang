@@ -1,0 +1,18 @@
+def sentinel : Nat := 7
+def differentBit : Bool -> Bool := fun (x : Bool) => boolIf x false true
+def xor : Bool -> Bool -> Bool :=
+  fun (x : Bool) => fun (y : Bool) => boolIf x (differentBit y) y
+def sameBit : Bool -> Bool -> Bool :=
+  fun (x : Bool) => fun (y : Bool) => differentBit (xor x y)
+def tag : Bool -> Bool := fun (x : Bool) => x
+def parity : Bag Bool Bool := pack false tag xor sameBit
+def Bits : Type 0 := W parity
+def Proof : Type 0 := Sigma (w : Bits) (Path (Type 0) Bool Bool)
+def turn : Equiv Bool Bool := equiv differentBit differentBit
+def seed : Bits := W.empty
+def candidate : Bits -> Proof := fun (w : Bits) => pack w refl
+-- The index is right. The universe loop in the other field is wrong.
+def edge : Bool -> Bits -> Proof -> Proof :=
+  fun (g : Bool) => fun (w : Bits) => fun (z : Proof) =>
+    pack (W.mul (pure g) w) (ua turn)
+def bad : Proof := fold edge (candidate seed) candidate seed

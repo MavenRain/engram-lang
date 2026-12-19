@@ -1,0 +1,3 @@
+-- Change the resolved assumptions. Both laws still hold.
+def tag : Bool -> Bool := fun (t : Bool) => differentBit (differentBit t)
+def budget : Nat := 1

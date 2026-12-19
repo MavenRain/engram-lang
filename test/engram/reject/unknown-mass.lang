@@ -1,0 +1,6 @@
+def sentinel : Nat := 7
+def constant : E -> Series Bool 0 :=
+  fun (x : E) => unfold
+    (fun (s : Unit) => pair x (fun (b : Bool) => unit)) unit
+def bad : (x : E) -> State (constant x) :=
+  fun (x : E) => State.start (constant x)

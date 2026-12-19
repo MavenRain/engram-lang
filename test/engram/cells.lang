@@ -1,0 +1,52 @@
+-- Observe the first letter, with a separate empty class.
+def Tag : Type 0 := Fin 3
+def mark : Bool -> Tag := fun (b : Bool) => boolIf b 2 1
+def joinTag : Tag -> Tag -> Tag :=
+  fun (x : Tag) => fun (y : Tag) => boolIf (natEq (index x) 0) y x
+def decide : Tag -> Tag -> Bool :=
+  fun (x : Tag) => fun (y : Tag) => natEq (index x) (index y)
+def heads : FreeMon Bool Tag := pack 0 mark joinTag decide
+def Head : Type 0 := W heads
+def eps : Head := W.empty
+def a : Head := pure false
+def b : Head := pure true
+def ab : Head := W.mul a b
+def ba : Head := W.mul b a
+def ordered : Prod Tag Tag := pair (W.obs ab) (W.obs ba)
+def orderLaw : Path (Prod Tag Tag) ordered (pair 1 2) := refl
+def collapse : Path (Prod Head Bool) (pair ab (W.eq ab ba)) (pair a false) := refl
+def different : Path Head ab ba -> Empty := absurd
+
+def single : Bool -> Head := fun (t : Bool) => pure t
+def flip : Bool -> Bool := fun (t : Bool) => boolIf t false true
+def swap : Bool -> Head := fun (t : Bool) => boolIf t ab ba
+def twice : Bool -> Head := fun (t : Bool) => W.mul (single t) (single t)
+def folded : Bool -> Tag -> Tag := fun (t : Bool) => fun (r : Tag) => mark t
+def byStep : Head -> Tag := fun (w : Head) => fold folded 0 w
+def observeAll : Head -> Tag := fun (w : Head) => W.obs w
+def agrees : Path (Head -> Tag) byStep observeAll := refl
+def leftUnit : (t : Bool) -> Path Head (bind swap (single t)) (swap t) :=
+  fun (t : Bool) => refl
+def swapTwice : Bool -> Head := fun (t : Bool) => bind twice (swap t)
+def subst : Head -> Head := fun (w : Head) => bind swap w
+def flipped : Bool -> Head := fun (t : Bool) => pure (flip t)
+def rename : Head -> Head := fun (w : Head) => map flip w
+def identity : Bool -> Bool := fun (t : Bool) => t
+def composed : Bool -> Bool := fun (t : Bool) => flip (flip t)
+def Laws : Type 0 := Prod (Prod Head Head) (Prod Head (Prod Head Head))
+def operations : (w : Head) -> Path Laws
+  (pair (pair (bind single w) (bind twice (subst w)))
+    (pair (map identity w) (pair (map flip (rename w)) (map flip w))))
+  (pair (pair w (bind swapTwice w))
+    (pair w (pair (map composed w) (bind flipped w)))) :=
+  fun (w : Head) => refl
+def substitution : Prod Tag Tag := pair (W.obs (subst ab)) (W.obs (rename ba))
+def substitutionLaw : Path (Prod Tag Tag) substitution (pair 2 1) := refl
+
+-- The same type of presentations admits different generators.
+def reversed : FreeMon Bool Tag :=
+  pack 0 (fun (t : Bool) => mark (flip t)) joinTag decide
+def choose : Bool -> FreeMon Bool Tag :=
+  fun (swapIt : Bool) => boolIf swapIt reversed heads
+def other : W (choose true) := pure false
+def changed : Path Tag (W.obs other) 2 := refl

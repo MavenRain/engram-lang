@@ -1,0 +1,6 @@
+def sentinel : Nat := 7
+def all : Unit -> Prod E (Bool -> Unit) :=
+  fun (u : Unit) => pair (score (rat 0 1)) (fun (t : Bool) => u)
+def s : Series Bool 0 := unfold all unit
+def atStart : State s := State.start s
+def bad : Path (State s) atStart ((second (out atStart)) false) := refl

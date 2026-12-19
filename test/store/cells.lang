@@ -1,0 +1,26 @@
+-- Every dependency of selected must travel with its hash.
+def differentBit : Bool -> Bool := fun (x : Bool) => boolIf x false true
+def xor : Bool -> Bool -> Bool :=
+  fun (x : Bool) => fun (y : Bool) => boolIf x (differentBit y) y
+def sameBit : Bool -> Bool -> Bool :=
+  fun (x : Bool) => fun (y : Bool) => differentBit (xor x y)
+def tag : Bool -> Bool := fun (x : Bool) => x
+def parity : Bag Bool Bool := pack false tag xor sameBit
+def Bits : Type 0 := W parity
+def policy : Bool -> Bool := fun (t : Bool) => t
+def ballot : Bits := pure true
+def mapped : Bits := map policy ballot
+def validVote : Sigma (b : Bool) (Path Bool b true) := pack (W.obs mapped) refl
+def keep : Bool -> Bool := fun (t : Bool) => t
+def eligible : Bits := Bag.eligible keep mapped
+def unfoldBit : Bool -> Prod E (Bool -> Bool) :=
+  fun (s : Bool) =>
+    pair (multiply (gate s) (score (rat 1 3))) (fun (t : Bool) => xor s t)
+def budget : Nat := 2
+def weighted : Series Bool budget := unfold unfoldBit false
+def word : W weighted := pure (witness validVote)
+def origin : State weighted := State.start weighted
+def arrived : State weighted := State.act origin word
+def selected : Prod Bool E := pair (W.obs eligible) (first (out arrived))
+def law : Path (Prod Bool E) selected (pair true (score (rat 1 3))) := refl
+def independent : Nat := 2

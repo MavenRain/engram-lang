@@ -1,0 +1,98 @@
+-- S is supported just on ab. Only a left context distinguishes b from bb.
+def Node : Type 0 := Fin 4
+def start : Node := 0
+def dead : Node := 3
+def next : Node -> Bool -> Node :=
+  fun (s : Node) => fun (t : Bool) =>
+    boolIf (natEq (index s) 0) (boolIf t dead 1)
+      (boolIf (natEq (index s) 1) (boolIf t 2 dead) dead)
+def zero : E := gate false
+def yes : E := score (rat 1 3)
+def output : Node -> E :=
+  fun (s : Node) => boolIf (natEq (index s) 2) yes zero
+def machine : Node -> Prod E (Bool -> Node) :=
+  fun (s : Node) => pair (output s) (next s)
+def lang : Series Bool 2 := unfold machine start
+def Right : Type 0 := State lang
+def Both : Type 0 := W lang
+def e : Both := W.empty
+def a : Both := pure false
+def b : Both := pure true
+def ab : Both := W.mul a b
+def bb : Both := W.mul b b
+def root : Right := State.start lang
+def project : Both -> Right := fun (x : Both) => State.right x
+def read : Right -> E := fun (h : Right) => first (out h)
+def action : Right -> Both -> Right :=
+  fun (h : Right) => fun (w : Both) => State.act h w
+def sameFuture : Path Right (project b) (project bb) := refl
+def distinct : Path Both b bb -> Empty := absurd
+def contrast : Prod E E :=
+  pair (read (project (W.mul a b))) (read (project (W.mul a bb)))
+def prefix : Path (Prod E E) contrast (pair yes zero) := refl
+def alphabet : Bool -> Both := fun (t : Bool) => pure t
+def stepAt : Right -> Bool -> Right :=
+  fun (h : Right) => fun (t : Bool) => (second (out h)) t
+def recover : (x : Both) -> (y : Both) -> Path Right
+  (project (W.mul x y)) (action (project x) y) :=
+  fun (x : Both) => fun (y : Both) => refl
+def deriv : (h : Right) -> (t : Bool) -> Path Right
+  (stepAt h t) (action h (alphabet t)) :=
+  fun (h : Right) => fun (t : Bool) => refl
+def startLaw : Path (Prod Right E)
+  (pair root (read root)) (pair (project e) zero) := refl
+def stale : Right := project bb
+def deadLaw : (t : Bool) -> Path Right (stepAt stale t) stale :=
+  fun (t : Bool) => refl
+def readOut : Right -> Prod E (Bool -> Right) := fun (h : Right) => out h
+def everyWord : (w : Fin 2 -> Bool) -> Path E
+  (unfold readOut root w) (Series.at lang w) :=
+  fun (w : Fin 2 -> Bool) => refl
+def beyond : (w : Fin 3 -> Bool) -> Path E (unfold readOut root w) zero :=
+  fun (w : Fin 3 -> Bool) => refl
+
+def twist : Both -> Both -> Both -> Both :=
+  fun (l : Both) => fun (r : Both) => fun (h : Both) => W.mul (W.mul l h) r
+def agree : Path Both bb (W.mul b a) := refl
+def congruent : (x : Both) -> Path (Prod Both Both)
+  (pair (W.mul x bb) (W.mul bb x))
+  (pair (W.mul x (W.mul b a)) (W.mul (W.mul b a) x)) :=
+  fun (x : Both) => refl
+def twoSides : (l : Both) -> (r : Both) -> (x : Both) -> (y : Both) ->
+  Path (Both -> Both)
+    (fun (h : Both) => twist l r (twist x y h))
+    (twist (W.mul l x) (W.mul y r)) :=
+  fun (l : Both) => fun (r : Both) => fun (x : Both) => fun (y : Both) => refl
+def orientation : Path (Prod Both E)
+  (pair (twist e b (twist e a e)) (read (project (twist e b (twist e a e)))))
+  (pair ab yes) := refl
+
+-- Recover the entire action from single derivatives by descent.
+def Transition : Type 0 := Right -> Right
+-- The dead state is fixed. Only three images need to be stored.
+def Images : Type 0 := Prod Right (Prod Right Right)
+def secondState : Right := stepAt root false
+def lastState : Right := stepAt secondState true
+def sink : Right := stepAt root true
+def stay : Images := pair root (pair secondState lastState)
+def useImages : Images -> Transition :=
+  fun (xs : Images) => fun (r : Right) =>
+    boolIf (W.eq r root) (first xs)
+      (boolIf (W.eq r secondState) (first (second xs))
+        (boolIf (W.eq r lastState) (second (second xs)) sink))
+def prefixAction : Bool -> Images -> Images :=
+  fun (t : Bool) => fun (xs : Images) =>
+    pair (useImages xs (stepAt root t))
+      (pair (useImages xs (stepAt secondState t))
+            (useImages xs (stepAt lastState t)))
+def fromSteps : Both -> Transition :=
+  fun (w : Both) => useImages (fold prefixAction stay w)
+def asAction : Both -> Transition :=
+  fun (w : Both) => fun (r : Right) => State.act r w
+def reconstructed : Path (Both -> Transition) fromSteps asAction := refl
+def id : Bool -> Bool := fun (t : Bool) => t
+def units : (h : Both) -> Path (Prod Both Both)
+  (pair (map id h) (bind alphabet h)) (pair h h) :=
+  fun (h : Both) => refl
+def far : Fin 4096 -> Bool := fun (i : Fin 4096) => false
+def over : Path E (Series.at lang far) zero := refl

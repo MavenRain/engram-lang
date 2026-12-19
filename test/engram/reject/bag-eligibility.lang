@@ -1,0 +1,11 @@
+def sentinel : Nat := 7
+def differentBit : Bool -> Bool := fun (x : Bool) => boolIf x false true
+def xor : Bool -> Bool -> Bool :=
+  fun (x : Bool) => fun (y : Bool) => boolIf x (differentBit y) y
+def sameBit : Bool -> Bool -> Bool :=
+  fun (x : Bool) => fun (y : Bool) => differentBit (xor x y)
+def tag : Bool -> Bool := fun (x : Bool) => x
+def every : Bool -> Bool := fun (x : Bool) => true
+def both : Bag Bool Bool := pack false every xor sameBit
+def seed : W both := W.empty
+def bad : W both := Bag.eligible tag seed

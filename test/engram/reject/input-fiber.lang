@@ -1,0 +1,19 @@
+def sentinel : Nat := 7
+def differentBit : Bool -> Bool := fun (x : Bool) => boolIf x false true
+def xor : Bool -> Bool -> Bool :=
+  fun (x : Bool) => fun (y : Bool) => boolIf x (differentBit y) y
+def sameBit : Bool -> Bool -> Bool :=
+  fun (x : Bool) => fun (y : Bool) => differentBit (xor x y)
+def tag : Bool -> Bool := fun (x : Bool) => x
+def parity : Bag Bool Bool := pack false tag xor sameBit
+def Bits : Type 0 := W parity
+def eps : Bits := W.empty
+def always : Bool -> Bool := fun (x : Bool) => true
+def other : Bag Bool Bool := pack false always xor sameBit
+def choose : Bool -> Bag Bool Bool :=
+  fun (b : Bool) => boolIf b other parity
+def emptyAt : Bits -> Bits := fun (w : Bits) => eps
+-- The output agrees at emptyAt w. The second input changes the fiber.
+def badStep : Bool -> Bits -> (x : Bits) -> W (choose (W.obs x)) :=
+  fun (g : Bool) => fun (w : Bits) => fun (x : Bits) => W.empty
+def bad : Bits := fold badStep eps emptyAt eps
