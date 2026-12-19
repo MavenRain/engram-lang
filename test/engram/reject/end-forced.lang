@@ -1,0 +1,6 @@
+def sentinel : Bool := true
+def base : Unit -> Prod Bool (Prod (Counts 1) (Fin 1 -> Unit)) :=
+  fun (u : Unit) => pair true (pair (fun (a : A (Fin 1)) => rat 1 2)
+    (fun (i : Fin 1) => unit))
+def empty : Series (Fin 1) 0 := words base unit
+def wrong : Path E (tot empty) (score (rat 1 1)) := refl

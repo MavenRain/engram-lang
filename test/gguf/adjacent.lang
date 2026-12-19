@@ -1,0 +1,3 @@
+-- Parentheses and adjacent declarations matter at both edges.
+def a : Bool := true
+def pick : Bool :=(a)def preserved : Path Bool pick true := refl

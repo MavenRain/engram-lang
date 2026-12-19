@@ -1,6 +1,7 @@
 #include "kernel.h"
 #include "canon.h"
 #include "gguf.h"
+#include <setjmp.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,6 +18,8 @@ void (*diagnostic_context)(void);
 static unsigned char *arena;
 static size_t used;
 static unsigned budget = CHECK_BUDGET;
+static jmp_buf *catch_refusal;
+static const char *refused;
 
 static void diagnostic(int rc, const char *code, const char *fmt, va_list ap)
 {
@@ -32,6 +35,13 @@ static void diagnostic(int rc, const char *code, const char *fmt, va_list ap)
 void fail(const char *code, const char *fmt, ...)
 {
     va_list ap;
+    if (catch_refusal) {
+        if (!strncmp(code, "ARITH_", 6) || is(code, "DENOMINATOR") ||
+            is(code, "BOUND_DECODE") || is(code, "BOUND_VOTE"))
+            unknown("arithmetic refusal during a completion check");
+        refused = code;
+        longjmp(*catch_refusal, 1);
+    }
     va_start(ap, fmt);
     diagnostic(1, code, fmt, ap);
     va_end(ap);
@@ -72,6 +82,44 @@ void *allocate(size_t count, size_t width)
     p = arena + used;
     used += n;
     return p;
+}
+
+size_t arena_mark(void)
+{
+    return used;
+}
+
+void release_since(size_t mark)
+{
+    if (mark > used) unknown("invalid arena mark");
+    memset(arena + mark, 0, used - mark);
+    used = mark;
+}
+
+/* The only recoverable exception is an ordinary guest refusal.
+   Candidate checks own no resources outside this arena. Input errors,
+   exhaustion and internal faults still abort the entire query. */
+const char *decide_filling(void (*check)(void *), void *data, unsigned *fuel)
+{
+    jmp_buf point_;
+    unsigned saved = budget;
+    size_t mark = arena_mark();
+    const char *source = file_name, *name = def_name;
+    Token *where = location;
+    if (catch_refusal || diagnostic_context) unknown("nested candidate check");
+    budget = CHECK_BUDGET;
+    refused = NULL;
+    catch_refusal = &point_;
+    if (setjmp(point_) == 0) check(data);
+    catch_refusal = NULL;
+    file_name = source;
+    def_name = name;
+    location = where;
+    release_since(mark);
+    if (CHECK_BUDGET - budget > *fuel) unknown("decoder check limit reached");
+    *fuel -= CHECK_BUDGET - budget;
+    budget = saved;
+    return refused;
 }
 
 int is(const char *x, const char *y)

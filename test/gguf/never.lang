@@ -1,0 +1,2 @@
+def flag : Bool := true
+def only : Path Bool flag true := refl

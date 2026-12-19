@@ -1,0 +1,12 @@
+def FlagType : Type 0 := Bool
+def a : FlagType := true
+def b : Bool := false
+def twin : Bool := a
+def log : Unit := unit
+def login : FlagType := true
+def chosen : FlagType := a
+def witnessLaw : Path Bool chosen true := refl
+def later : Bool := true
+def byName : Bool -> FlagType := fun (a : Bool) => a
+def identityLaw : (v : Bool) -> Path Bool (byName v) v :=
+  fun (v : Bool) => refl

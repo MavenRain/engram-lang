@@ -19,6 +19,7 @@ typedef struct {
 
 typedef struct {
     int stored;
+    const char *text; /* File world, including original lexical boundaries. */
     unsigned count;
     Object *objects[MAX_DEFS];
     Object *restored[MAX_DEFS];

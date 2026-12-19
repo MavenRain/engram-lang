@@ -1,10 +1,13 @@
 # The finite kernel
 
-S6, 2026-12-19. See [SPEC](../SPEC.md) sections 2-6 for the full
+S7, 2026-12-19. See [SPEC](../SPEC.md) sections 2-6 for the full
 contract. This guide describes the rules in [src/engram](../src/engram).
 The [guest cases](../test/engram) give complete input files.
 See [cells and bounded series](CELLS.md) for the S4 judgments.
 See [the memory guide](MEMORY.md#guest-laws-and-examples) for S6.
+The [decoder](DECODE.md#guest-observations) uses the same E and Q,
+finite function tables and bounded series. It checks normalized
+forecasts and exact word sums. Only a positive total admits emission.
 
 ## Judgment and trust
 

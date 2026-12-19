@@ -5,6 +5,7 @@ Definition defs[MAX_DEFS];
 int def_count;
 static Token *tokens;
 static int pos;
+static unsigned offsets[TOKEN_LIMIT + 2];
 
 static const char *const keywords[] = {
     "def", "rec", "fun", "line", "exec", "axiom", "family", "import",
@@ -99,6 +100,7 @@ static void lex(const char *s)
 {
     unsigned line = 1, column = 1;
     int n = 0;
+    const char *input = s;
     size_t cap = strlen(s);
     if (cap > TOKEN_LIMIT) cap = TOKEN_LIMIT;
     pos = 0;
@@ -124,6 +126,7 @@ static void lex(const char *s)
             continue;
         }
         location = &tokens[n];
+        offsets[n] = (unsigned)(s - input);
         location->line = line;
         location->column = column;
         if (n == TOKEN_LIMIT)
@@ -164,6 +167,7 @@ static void lex(const char *s)
         column += (unsigned)len;
         ++n;
     }
+    offsets[n] = (unsigned)(s - input);
     tokens[n].line = line;
     tokens[n].column = column;
     tokens[n].text = "";
@@ -359,6 +363,8 @@ void parse(const char *source)
         if (def_count == MAX_DEFS)
             fail("BOUND_DEFS", "at most %d definitions", MAX_DEFS);
         d = &defs[def_count];
+        *d = (Definition){0};
+        d->start = offsets[pos-1];
         def_name = tokens[pos].text;
         d->name = name();
         if (definition(def_name) >= 0)
@@ -366,7 +372,9 @@ void parse(const char *source)
         need(":");
         d->type = parse_expr(1);
         need(":=");
+        d->body_start = offsets[pos];
         d->body = parse_expr(1);
+        d->body_end = offsets[pos-1] + (unsigned)strlen(tokens[pos-1].text);
         ++def_count;
     }
     if (!def_count)

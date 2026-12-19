@@ -2,18 +2,19 @@
 
 engram-lang checks programs and adds compiler facts and typed examples
 to a frozen GGUF model. Similar examples vote for the next token
-or for ending the filling. The planned decoder will use the checker
-and those votes to assign probabilities to complete, well-typed fillings.
+or for ending a filling. The decoder checks whole programs and gives
+exact probabilities for complete, well-typed fillings within a budget.
 
 ## State
 
-S6 builds a [semantic index](docs/GGUF.md) and [memory](docs/MEMORY.md)
+S7 builds a [semantic index](docs/GGUF.md) and [memory](docs/MEMORY.md)
 for a small F32 model. Use a file or a checked [SQLite store](docs/STORE.md).
 The [finite kernel](docs/KERNEL.md) checks the entire program, including
 proofs, [quotients and bounded series](docs/CELLS.md). A frozen C pass
 produces forecasts and integer keys. The writer reopens the result and
-replays both the index and the memory. It keeps the model tensors intact.
-The exact scan returns votes. Completion and sampling remain planned.
+replays the index, memory and [decoder](docs/DECODE.md). It keeps the
+model tensors intact. The reference decoder enumerates at most two
+remaining fixture tokens. Runtime samplers are planned.
 See [status](docs/STATUS.md) and [the specification](SPEC.md).
 
 ## When to use engram-lang
@@ -22,7 +23,7 @@ See [status](docs/STATUS.md) and [the specification](SPEC.md).
 |---|---|
 | Inspect checked declarations in the generated GGUF fixture | `build/engram gguf facts` |
 | Add examples to a checked fixture without training | `build/engram gguf memory write` |
-| Decode only well-typed completions, with an exact probability law | engram-lang (planned) |
+| Enumerate legal completions of a fixture body and check their exact law | `build/engram gguf decode step` |
 | Change the weights of a model | A training tool. engram-lang keeps the base tensors. |
 | General application code | A general-purpose language |
 
@@ -111,6 +112,23 @@ The scan gives token 119 a vote of 1 and end a vote of 1/2. A vote for
 end does not make an empty body legal. The final command checks the
 separate three-token D9 example. It prints `(1/1, (1/2, (1/2, 0/1)))`.
 See [the memory guide](docs/MEMORY.md) for the trace and wire format.
+
+Complete the partial token `tru` at total text budget four. Use k = 2
+and prior strength 3. The first command reads the S6 memory above.
+The next two create and reopen a separate S7 package.
+
+```
+build/engram gguf decode oracle build/angled.gguf test/gguf/pick.lang aa build/pick.gguf pick txt:tru 4 2 3/1
+build/engram gguf decode write build/angled.gguf test/gguf/pick.lang aa build/answer.gguf pick txt:tru 4 2 3/1
+build/engram gguf decode step build/angled.gguf test/gguf/pick.lang aa build/answer.gguf pick txt:tru 4 2 3/1
+build/engram eval test/engram/d9.lang answer
+```
+
+Only ID 104 completes `true`. The printed suffix is hex `65` for `e`.
+Its conditional probability is 1. The last line uses D9's own five
+tokens. It gives `((true, 2/5), (1/4, (3/4, 0/1)))`. See the
+[decoder guide](docs/DECODE.md) for the end factor, the two cases
+without a distribution and the distinction between words and text.
 
 ## Layout
 

@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
-static Hash observation(const Forecast *f)
+Hash observation(const Forecast *f)
 {
     /* Commit every binary64 observation, plus the exact action masses.
        A printed trace is a display and has fewer significant digits. */
@@ -127,39 +127,59 @@ static void selected(const Memory *m, const Neighbor *neighbor)
            g.dot, (unsigned)g.left, (unsigned)g.right, w.numerator, w.denominator);
 }
 
-static void retrieve(const Request *q, Memory **bags, unsigned count, Nat k)
+MemorySet memory_set(Memory **bags, unsigned count)
 {
-    Neighbor *rows = allocate(MEMORY_LIMIT, sizeof(Neighbor));
-    unsigned i, j, size = 0, present = 0;
-    const IntegerKey *key = &q->forecast.key;
-    Scan scan;
+    MemorySet set = {0};
+    unsigned i, j;
+    if (count > PROJECT_LIMIT) problem("MEMORY_SIZE", "too many projects");
     for (i = 0; i < count; ++i) {
         const Memory *m = bags[i];
         if (!hash_same(m->space, bags[0]->space))
             problem("MEMORY_SPACE", "feature spaces differ");
-        for (j = 0; j < i; ++j)
-            if (is(m->project, bags[j]->project)) break;
-        if (j < i) {
-            if (!hash_same(m->revision, bags[j]->revision))
+        for (j = 0; j < set.count; ++j)
+            if (is(m->project, set.bag[j]->project)) break;
+        if (j < set.count) {
+            if (!hash_same(m->revision, set.bag[j]->revision))
                 problem("MEMORY_REVISION", "two revisions for project '%s'", m->project);
-            /* Both complete snapshots were verified. Their origins
-               are identical. Importing the same bag adds no rows. */
+            /* Every input was verified before deduplication. */
             continue;
         }
-        if (m->present > MEMORY_LIMIT - present)
+        if (m->present > MEMORY_LIMIT - set.present)
             problem("MEMORY_SIZE", "combined scan exceeds 4096 rows");
-        present += m->present;
+        set.present += m->present;
+        set.bag[set.count++] = m;
+    }
+    return set;
+}
+
+Neighborhood neighborhood(const MemorySet *set, const Goal *goal, const Site *site,
+                          const IntegerKey *key, Nat k)
+{
+    Neighbor *rows = allocate(set->present, sizeof(Neighbor));
+    unsigned i, j, size = 0;
+    Scan scan;
+    for (i = 0; i < set->count; ++i) {
+        const Memory *m = set->bag[i];
         for (j = 0; j < m->present; ++j) {
             unsigned at = m->scan[j];
             const Occurrence *row = &m->rows[at];
-            if (compatible_site(&q->site, q->goal, row))
+            if (compatible_site(site, goal, row))
                 rows[size++] = (Neighbor){&row->key, row->label, i * MEMORY_LIMIT + at, {0, 0, 0}};
         }
     }
     scan = lookup_exact(key->norm ? key : NULL, KEY_WIDTH, k, rows, size, GG_TOKEN_COUNT);
-    printf("present %u eligible %u selected %u\n", present, size, scan.selected);
+    return (Neighborhood){size, rows, scan};
+}
+
+static void retrieve(const Request *q, Memory **bags, unsigned count, Nat k)
+{
+    MemorySet set = memory_set(bags, count);
+    Neighborhood n = neighborhood(&set, q->goal, &q->site, &q->forecast.key, k);
+    Scan scan = n.scan;
+    unsigned i;
+    printf("present %u eligible %u selected %u\n", set.present, n.eligible, scan.selected);
     for (i = 0; i < scan.selected; ++i)
-        selected(bags[rows[i].origin / MEMORY_LIMIT], &rows[i]);
+        selected(set.bag[n.rows[i].origin / MEMORY_LIMIT], &n.rows[i]);
     for (i = FIRST_TEXT; i <= GG_TOKEN_COUNT; ++i) {
         const Count *votes = &scan.votes[i];
         if (!votes->numerator.used ||
@@ -185,7 +205,7 @@ static void across(const GGUF *base, Memory *first, Predictor *p, int argc, char
         if (count == PROJECT_LIMIT || (!stored && !is(argv[at], "file")))
             problem("USAGE", "expected up to three file|db PROJECT SOURCE PACK groups");
         index = freeze_index(base, stored ? argv[at+2] : NULL, stored ? NULL : argv[at+2]);
-        bags[count++] = verify_package(base, index, argv[at+3], argv[at+1], p);
+        bags[count++] = verify_package(base, index, argv[at+3], argv[at+1], p, NULL);
     }
     retrieve(q, bags, count, k);
 }
@@ -212,11 +232,11 @@ void memory_command(const char *db, int argc, char **argv)
     p = predictor(base);
     if (is(op, "write")) {
         m = build_memory(base, index, p, project);
-        publish_package(base, index, pack, m, p);
+        publish_package(base, index, pack, m, p, NULL);
         puts("ok");
         return;
     }
-    m = verify_package(base, index, pack, project, p);
+    m = verify_package(base, index, pack, project, p, NULL);
     if (is(op, "rows")) show_rows(m);
     else if (is(op, "list")) show_index(index);
     else if (is(op, "value")) show_instance(index, argv[start]);

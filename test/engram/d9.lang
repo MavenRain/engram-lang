@@ -1,0 +1,152 @@
+-- D9 only. Text IDs are f, g, log, (0), (""). End is separate.
+def Token : Type 0 := Fin 5
+def Act : Type 0 := A Token
+def Name : Type 0 := Fin 3
+def Argument : Type 0 := Sum (Fin 1) Unit
+def Result : Type 0 := Sum Bool Unit
+def intZero : Argument := inl 0
+def emptyString : Argument := inr unit
+def f : Fin 1 -> Bool := fun (n : Fin 1) => true
+def g : Unit -> Bool := fun (s : Unit) => false
+def log : Fin 1 -> Unit := fun (n : Fin 1) => unit
+def Call : Type 0 := Sum Unit Result
+def wrong : Call := inl unit
+def onInt : Name -> Fin 1 -> Call :=
+  fun (n : Name) => fun (x : Fin 1) =>
+    boolIf (natEq (index n) 0) (inr (inl (f x)))
+      (boolIf (natEq (index n) 2) (inr (inr (log x))) wrong)
+def onString : Name -> Unit -> Call :=
+  fun (n : Name) => fun (s : Unit) =>
+    boolIf (natEq (index n) 1) (inr (inl (g s))) wrong
+def call : Name -> Argument -> Call :=
+  fun (n : Name) => fun (x : Argument) => either (onInt n) (onString n) x
+def checks : Name -> Argument -> Bool :=
+  fun (n : Name) => fun (x : Argument) =>
+    either (fun (u : Unit) => false)
+      (fun (r : Result) => either (fun (b : Bool) => true) (fun (u : Unit) => false) r)
+      (call n x)
+
+def queryKey : Key 2 := pack (fun (i : Fin 2) =>
+  boolIf (natEq (index i) 0) (inl 1) (inl 0))
+def plus : Key 2 := pack (fun (i : Fin 2) => inl 1)
+def minus : Key 2 := pack (fun (i : Fin 2) =>
+  boolIf (natEq (index i) 0) (inl 1) (inr 0))
+def goal : Descriptor := pair 0 true
+def fromF : Example 2 5 := pair (pair 1 (pair 2 3)) (pair goal (pair queryKey (inl 0)))
+def fromG : Example 2 5 := pair (pair 2 (pair 7 0)) (pair goal (pair plus (inl 1)))
+def fromLog : Example 2 5 := pair (pair 1 (pair 2 4)) (pair goal (pair minus (inl 2)))
+def examples : Memory 2 5 := pack fromF fromG fromLog
+def votes : Counts 5 := lookup 2 examples goal (inr queryKey)
+def zero : Q := rat 0 1
+def one : Q := rat 1 1
+def names : Q -> Q -> Q -> Counts 5 :=
+  fun (x : Q) => fun (y : Q) => fun (z : Q) => fun (a : Act) =>
+    either (fun (i : Token) => boolIf (natEq (index i) 0) x
+      (boolIf (natEq (index i) 1) y (boolIf (natEq (index i) 2) z zero)))
+      (fun (u : Unit) => zero) a
+def third : Q := rat 1 3
+def base : Counts 5 := names third third third
+def prior : Q := rat 3 1
+def root : Counts 5 := mix prior base votes
+def retrieval : Path (Prod (Counts 5) (Counts 5)) (pair votes root)
+  (pair (names one (rat 1 2) (rat 1 2)) (names (rat 4 10) (rat 3 10) (rat 3 10))) := refl
+def args : Q -> Q -> Counts 5 :=
+  fun (x : Q) => fun (y : Q) => fun (a : Act) =>
+    either (fun (t : Token) => boolIf (natEq (index t) 3) x
+        (boolIf (natEq (index t) 4) y zero)) (fun (u : Unit) => zero) a
+def quit : Counts 5 := fun (a : Act) =>
+  either (fun (t : Token) => zero) (fun (u : Unit) => one) a
+
+-- Waiting, a name, a Boolean call or dead.
+def Node : Type 0 := Sum Unit (Sum Name Bool)
+def start : Node := inl unit
+def after : Name -> Node := fun (n : Name) => inr (inl n)
+def done : Bool -> Node := fun (b : Bool) => inr (inr b)
+def dead : Node := done false
+def firstToken : Token -> Node := fun (t : Token) =>
+  boolIf (natEq (index t) 0) (after 0) (boolIf (natEq (index t) 1) (after 1)
+    (boolIf (natEq (index t) 2) (after 2) dead))
+def secondToken : Name -> Token -> Node := fun (n : Name) => fun (t : Token) =>
+  boolIf (natEq (index t) 3) (done (checks n intZero))
+    (boolIf (natEq (index t) 4) (done (checks n emptyString)) dead)
+def next : Node -> Token -> Node := fun (s : Node) => fun (t : Token) =>
+  either (fun (u : Unit) => firstToken t) (fun (v : Sum Name Bool) =>
+    either (fun (n : Name) => secondToken n t) (fun (b : Bool) => dead) v) s
+def legal : Node -> Bool := fun (s : Node) =>
+  either (fun (u : Unit) => false) (fun (v : Sum Name Bool) =>
+    either (fun (n : Name) => false) (fun (b : Bool) => b) v) s
+def arguments : Name -> Counts 5 := fun (n : Name) =>
+  boolIf (natEq (index n) 0) (args (rat 1 4) (rat 3 4))
+    (boolIf (natEq (index n) 1) (args zero one) (args one zero))
+def forecast : Node -> Counts 5 := fun (s : Node) =>
+  either (fun (u : Unit) => root) (fun (v : Sum Name Bool) =>
+    either arguments (fun (b : Bool) => quit) v) s
+def model : Node -> Prod Bool (Prod (Counts 5) (Token -> Node)) :=
+  fun (s : Node) => pair (legal s) (pair (forecast s) (next s))
+def accepted : Series Token 2 := words model start
+def afterF : Series Token 1 := words model (after 0)
+def afterG : Series Token 1 := words model (after 1)
+def afterLog : Series Token 1 := words model (after 2)
+def subtrees : Path (Prod E (Prod E E))
+  (pair (tot afterF) (pair (tot afterG) (tot afterLog)))
+  (pair (score (rat 1 4)) (pair (score one) (gate false))) := refl
+def factors : Path (Prod (Counts 5) (Prod (Counts 5) (Counts 5)))
+  (pair (forecast (after 0)) (pair (forecast (after 1)) (forecast (done true))))
+  (pair (args (rat 1 4) (rat 3 4)) (pair (args zero one) quit)) := refl
+def Branches : Type 0 := Act -> E
+def Outcome : Type 0 := Sum Unit (Sum Unit (Counts 5))
+def Report : Type 0 := Prod Branches Outcome
+def result : Report := step accepted
+def expected : Branches := fun (a : Act) =>
+  either (fun (t : Token) => boolIf (natEq (index t) 0) (score (rat 1 10))
+    (boolIf (natEq (index t) 1) (score (rat 3 10)) (gate false)))
+    (fun (u : Unit) => gate false) a
+def law : Counts 5 := names (rat 1 4) (rat 3 4) zero
+def conditional : Path (Prod E Report) (pair (tot accepted) result)
+  (pair (score (rat 2 5)) (pair expected (inr (inr law)))) := refl
+
+-- A second construction specifies every word, including zeros.
+def sink : Unit -> Prod E (Token -> Unit) :=
+  fun (u : Unit) => pair (gate false) (fun (t : Token) => unit)
+def gone : Series Token 0 := unfold sink unit
+def singleton : Q -> Series Token 0 := fun (q : Q) =>
+  in (score q) (second (out gone))
+def tails : Q -> Q -> Token -> Series Token 1 :=
+  fun (x : Q) => fun (y : Q) => fun (n : Token) =>
+    in (gate false) (fun (t : Token) =>
+      boolIf (natEq (index n) 0)
+        (boolIf (natEq (index t) 3) (singleton x) gone)
+        (boolIf (natEq (index n) 1)
+          (boolIf (natEq (index t) 4) (singleton y) gone) gone))
+def reference : Series Token 2 := in (gate false) (tails (rat 1 10) (rat 3 10))
+def emitted : Series Token 2 := in (gate false) (tails (rat 1 4) (rat 3 4))
+def bothSeries : Path (Prod (Series Token 2) (Series Token 2))
+  (pair accepted (emit accepted)) (pair reference emitted) := refl
+def observation : Path (Prod E (Token -> Series Token 1)) (out accepted)
+  (pair (gate false) (tails (rat 1 10) (rat 3 10))) := refl
+def actual : Series Token 2 := emit accepted
+def q : Counts 5 := fun (a : Act) =>
+  either (fun (t : Token) => mass (tot ((second (out actual)) t)))
+    (fun (u : Unit) => mass (first (out actual))) a
+def agreement : Path Outcome (second result) (inr (inr q)) := refl
+def scaled : Act -> Q :=
+  fun (a : Act) => mass (multiply (tot accepted) (score (q a)))
+def masses : Act -> Q := fun (a : Act) => mass ((first result) a)
+def certificate : Path (Act -> Q) scaled masses := refl
+def answer : Prod E (Prod Q (Prod Q Q)) :=
+  pair (tot accepted) (pair (q (inl 0)) (pair (q (inl 1)) (q (inl 2))))
+
+-- Same Gram law as the model-width scan, here in the D9 ring.
+def direct : (a : Key 2) -> (b : Key 2) ->
+  Path Gram (gram 2 a b) (Gram.direct a b) :=
+  fun (a : Key 2) => fun (b : Key 2) => refl
+def evidence : Path (Prod Gram (Prod Gram Gram))
+  (pair (gram 2 queryKey queryKey)
+    (pair (gram 2 queryKey plus) (gram 2 queryKey minus)))
+  (pair (pack (inl 1) 1 1) (pair (pack (inl 1) 1 2) (pack (inl 1) 1 2))) := refl
+def localMask : Counts 5 := names (rat 4 7) (rat 3 7) zero
+def maskIsDifferent : Path (Counts 5) q localMask -> Empty := absurd
+def acceptedCalls : Path (Name -> Argument -> Bool) checks
+  (fun (n : Name) => fun (arg : Argument) =>
+    either (fun (x : Fin 1) => natEq (index n) 0)
+      (fun (s : Unit) => natEq (index n) 1) arg) := refl

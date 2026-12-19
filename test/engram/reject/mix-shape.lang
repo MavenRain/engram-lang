@@ -1,0 +1,4 @@
+def sentinel : Bool := true
+def base : Counts 1 := fun (a : A (Fin 1)) => rat 1 2
+def more : Counts 2 := fun (a : A (Fin 2)) => rat 0 1
+def bad : Counts 1 := mix (rat 1 1) base more

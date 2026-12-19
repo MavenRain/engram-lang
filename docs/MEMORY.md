@@ -153,8 +153,8 @@ constraint. The full type and dependencies remain in the index.
 Both known and unknown have the universal upper bound on possible
 suffixes. A vote or an apparent name match cannot discharge a
 constraint. Failure to close a prefix cannot eliminate its extensions.
-Only the whole-program check establishes membership. S7 will implement
-the filling judgment and the complete-word decoder.
+Only the whole-program check establishes membership. See the
+[filling judgment](DECODE.md#admissibility) and complete-word decoder.
 
 ## P. Frozen predictor
 
@@ -343,7 +343,8 @@ They add no general foreign or unchecked operation. See
 and [memory](../test/engram/memory.lang). At k = 2 the D9 example
 has one exact neighbor and two tied neighbors. Its path over
 `Counts 3` gives f, g and log votes 1, 1/2 and 1/2, and zero for end.
-The mixed forecast and completion probabilities belong to S7.
+The [full example](DECODE.md#the-d9-oracle) adds both argument
+tokens, checks the mixture and scores complete calls.
 
 ## Wire format
 
@@ -430,8 +431,9 @@ Use a trusted local directory and stable inputs.
 
 A stale revision, malformed file or nonfinite number is an input error.
 A false guest law is a guest refusal. A resource cutoff is inconclusive.
-See [validation](VALIDATION.md). There is no decoder or target adapter
-in S6. The stock loader rejected extra tensors. Keep the four
+See [validation](VALIDATION.md). The [S7 decoder](DECODE.md) verifies
+this schema before using a bag. Its own package has a further 28 fields.
+The stock loader rejected extra tensors. Keep the four
 [target contracts](../SPEC.md#7-targets-and-instance-encoding), the
 mandatory stock warning and law marker, and a byte-identical sidecar
 base. Never silently downgrade an exact request.

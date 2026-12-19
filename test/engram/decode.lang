@@ -1,0 +1,101 @@
+-- Both epsilon and token zero are legal. The other token has
+-- a legal extension at zero incoming weight.
+def Letter : Type 0 := Fin 2
+def Act : Type 0 := A Letter
+def Node : Type 0 := Fin 5
+def start : Node := 0
+def x : Node := 1
+def y : Node := 2
+def yx : Node := 3
+def dead : Node := 4
+def choose : Q -> Q -> Q -> Counts 2 :=
+  fun (a : Q) => fun (b : Q) => fun (z : Q) => fun (u : Act) =>
+    either (fun (t : Letter) => boolIf (natEq (index t) 0) a b)
+      (fun (v : Unit) => z) u
+def zero : Q := rat 0 1
+def one : Q := rat 1 1
+def half : Q := rat 1 2
+def dist : Node -> Counts 2 := fun (s : Node) =>
+  boolIf (natEq (index s) 0) (choose half zero half)
+    (boolIf (natEq (index s) 1) (choose (rat 3 4) zero (rat 1 4))
+      (boolIf (natEq (index s) 2) (choose one zero zero)
+        (choose zero (rat 2 3) (rat 1 3))))
+def next : Node -> Letter -> Node := fun (s : Node) => fun (t : Letter) =>
+  boolIf (natEq (index s) 0) (boolIf (natEq (index t) 0) x y)
+    (boolIf (natEq (index s) 2) (boolIf (natEq (index t) 0) yx dead) dead)
+def legal : Node -> Bool := fun (s : Node) =>
+  boolIf (natLe (index s) 1) true (natEq (index s) 3)
+def machine : Node -> Prod Bool (Prod (Counts 2) (Letter -> Node)) :=
+  fun (s : Node) => pair (legal s) (pair (dist s) (next s))
+def full : Series Letter 2 := words machine start
+def empty : Series Letter 0 := words machine start
+def fresh : Series Letter 1 := words machine y
+def weighted : Series Letter 1 := (second (out full)) 1
+def impossible : Series Letter 1 := words machine dead
+def rejected : E := gate false
+def unsupported : E := score zero
+def Branches : Type 0 := Act -> E
+def Outcome : Type 0 := Sum Unit (Sum Unit (Counts 2))
+def Report : Type 0 := Prod Branches Outcome
+def split : E -> E -> E -> Branches :=
+  fun (a : E) => fun (b : E) => fun (z : E) => fun (u : Act) =>
+    either (fun (t : Letter) => boolIf (natEq (index t) 0) a b)
+      (fun (v : Unit) => z) u
+def supported : Path (Prod E Report) (pair (tot full) (step full))
+  (pair (score (rat 5 8)) (pair (split (score (rat 1 8)) unsupported (score half))
+    (inr (inr (choose (rat 1 5) zero (rat 4 5)))))) := refl
+def noTail : Path (Prod E Report) (pair (tot impossible) (step impossible))
+  (pair rejected (pair (split rejected rejected rejected) (inl unit))) := refl
+def forced : Path (Prod Report Report) (pair (step weighted) (step fresh))
+  (pair (pair (split unsupported rejected rejected) (inr (inl unit)))
+    (pair (split (score (rat 1 3)) rejected rejected) (inr (inr (choose one zero zero))))) := refl
+def boundary : Path (Prod E Report) (pair (tot empty) (step empty))
+  (pair (score half) (pair (split rejected rejected (score half)) (inr (inr (choose zero zero one))))) := refl
+def short : Fin 1 -> Letter := fun (i : Fin 1) => 0
+def long : Fin 3 -> Letter := fun (i : Fin 3) => 0
+def both : Fin 2 -> Letter := fun (i : Fin 2) => boolIf (natEq (index i) 0) 1 0
+def conditioned : Series Letter 2 := emit full
+def events : Path (Prod E (Prod E (Prod E E)))
+  (pair (first (out conditioned)) (pair (Series.at conditioned short)
+    (pair (Series.at conditioned both) (Series.at conditioned long))))
+  (pair (score (rat 4 5)) (pair (score (rat 1 5)) (pair unsupported rejected))) := refl
+def restart : Path (Letter -> E)
+  (fun (t : Letter) => first (out ((second (out weighted)) t)))
+  (fun (t : Letter) => multiply (score zero) (first (out ((second (out fresh)) t)))) := refl
+def closed : Prod E (Prod E E) := pair (tot full) (pair (tot weighted) (tot fresh))
+
+-- A positive nonintegral prior. Give end a vote.
+def prior : Q := rat 1 2
+def counts : Counts 2 := choose (rat 1 4) zero (rat 3 4)
+def mixed : Counts 2 := mix prior (dist start) counts
+def noVotes : Counts 2 := mix prior (dist start) (choose zero zero zero)
+def interpolate : Path (Prod (Counts 2) (Counts 2)) (pair mixed noVotes)
+  (pair (choose (rat 1 3) zero (rat 2 3)) (dist start)) := refl
+
+-- The evidence for each summand is checked at its own series.
+def impossibleProof : Path Bool (ok (tot impossible)) true -> Empty := absurd
+def legalZero : Path E (tot weighted) (score zero) := refl
+def positive : Path Q (mass (tot full)) zero -> Empty := absurd
+def Available : Type 0 :=
+  Sigma (a : Act) (Path Bool (ok ((first (step full)) a)) true)
+def liveZero : Available := pack (inl 1) refl
+def actionWeight : Counts 2 := choose (rat 1 5) zero (rat 4 5)
+def branchLaw : Path (Available -> Q)
+  (fun (j : Available) => mass (multiply (tot full) (score (actionWeight (witness j)))))
+  (fun (j : Available) => mass ((first (step full)) (witness j))) := refl
+def summed : E := add (score (actionWeight (inl 0)))
+  (add (score (actionWeight (inl 1))) (score (actionWeight (inr unit))))
+def normalized : Path (Prod E Q)
+  (pair summed (actionWeight (witness liveZero))) (pair (score one) zero) := refl
+
+-- U is universal. Test the inclusions on every possible final
+-- machine state, including dead and unsupported histories.
+def bound : Unit -> Node -> Bool := fun (u : Unit) => fun (s : Node) => true
+def advance : Unit -> Letter -> Unit := fun (u : Unit) => fun (t : Letter) => unit
+def covers : Path (Node -> Bool)
+  (fun (s : Node) => boolIf (legal s) (bound unit s) true)
+  (fun (s : Node) => true) := refl
+def advances : Path (Letter -> Node -> Bool)
+  (fun (t : Letter) => fun (s : Node) =>
+    boolIf (bound unit (next s t)) (bound (advance unit t) s) true)
+  (fun (t : Letter) => fun (s : Node) => true) := refl

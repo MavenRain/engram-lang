@@ -1,4 +1,5 @@
 #include "check.h"
+#include "law.h"
 #include "similarity.h"
 #include <inttypes.h>
 #include <stdio.h>
@@ -222,6 +223,8 @@ static Box *infer(Context c, Expr *e, Box *want)
     a = cubical(c, e, want);
     if (a) return a;
     a = metric_term(c, e, want);
+    if (a) return a;
+    a = decode_term(c, e, want);
     if (a) return a;
     a = cell_term(c, e, want);
     if (a) return a;

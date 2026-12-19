@@ -57,6 +57,7 @@ struct Definition {
     Box *signature;
     int code;
     int entry;
+    unsigned start, body_start, body_end;
 };
 
 extern const char *file_name;
@@ -67,6 +68,9 @@ extern Definition defs[MAX_DEFS];
 
 void *allocate(size_t count, size_t width);
 void charge(void);
+size_t arena_mark(void);
+void release_since(size_t mark);
+const char *decide_filling(void (*check)(void *), void *data, unsigned *fuel);
 void fail(const char *code, const char *fmt, ...);
 void unknown(const char *why);
 void problem(const char *code, const char *fmt, ...);

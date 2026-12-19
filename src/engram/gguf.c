@@ -301,7 +301,8 @@ GGUF *read_gguf(const char *path, PackageKind kind)
     GGUF *f = allocate(1, sizeof(GGUF));
     uint64_t tensors, entries;
     size_t i, start, base_count, extra = kind == BASE_ONLY ? 0 : GG_INDEX_KEYS;
-    if (kind == WITH_MEMORY) extra += GG_MEMORY_KEYS;
+    if (kind == WITH_MEMORY || kind == WITH_DECODE) extra += GG_MEMORY_KEYS;
+    if (kind == WITH_DECODE) extra += GG_DECODE_KEYS;
     Reader r;
     file_name = path;
     def_name = NULL;
@@ -324,7 +325,7 @@ GGUF *read_gguf(const char *path, PackageKind kind)
     for (i = 0; i < f->nmeta; ++i) metadata(&r, f, i, base_count);
     start = r.pos;
     for (i = 0; i < f->ntensor; ++i)
-        descriptor(&r, f, i, kind == WITH_MEMORY && i == GG_WEIGHTS);
+        descriptor(&r, f, i, (kind == WITH_MEMORY || kind == WITH_DECODE) && i == GG_WEIGHTS);
     f->descriptors = (Slice){r.bytes.data + start, r.pos - start};
     check_model(f, base_count, kind);
     tensor_bytes(&r, f);

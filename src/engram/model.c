@@ -96,7 +96,8 @@ static void shapes(const GGUF *f, PackageKind kind)
     };
     size_t i, j;
     size_t count = sizeof required / sizeof required[0];
-    if (f->ntensor != count && !(kind == WITH_MEMORY && f->ntensor == count + 1))
+    if (f->ntensor != count && !((kind == WITH_MEMORY || kind == WITH_DECODE) &&
+                                  f->ntensor == count + 1))
         problem("GGUF_MODEL", "expected twelve F32 model tensors");
     for (i = 0; i < count; ++i) {
         const Tensor *t = &f->tensor[i];
@@ -129,9 +130,11 @@ void check_model(GGUF *f, size_t base_count, PackageKind kind)
     }
     for (i = base_count; i < f->nmeta; ++i) {
         int memory = i >= base_count + GG_INDEX_KEYS;
-        const char *prefix = memory ? "engram.memory." : "engram.index.";
+        int decoder = kind == WITH_DECODE && i >= base_count + GG_INDEX_KEYS + GG_MEMORY_KEYS;
+        const char *prefix = decoder ? "engram.decode." :
+                             memory ? "engram.memory." : "engram.index.";
         if (strncmp(f->meta[i].name, prefix, strlen(prefix)))
-            problem(memory ? "MEMORY_SCHEMA" : "INDEX_SCHEMA",
+            problem(decoder ? "DECODE_SCHEMA" : memory ? "MEMORY_SCHEMA" : "INDEX_SCHEMA",
                     "unexpected extension '%s'", f->meta[i].name);
     }
     for (i = 0; i < required; ++i) parameter(f, &profile[i]);

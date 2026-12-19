@@ -1,0 +1,2 @@
+def digit : Nat := 2
+def limit : Path Bool (natLe digit 4) true := refl

@@ -4,6 +4,8 @@
 #include "index.h"
 #include "predict.h"
 
+typedef struct Decode Decode;
+
 #define POSITION_LIMIT 8192u
 #define PROJECT_LIMIT 4u
 #define SITE_LOCALS 16u
@@ -48,6 +50,21 @@ typedef struct {
     Slice goal_bytes, row_bytes, scan_bytes, vectors;
 } Memory;
 
+typedef struct {
+    unsigned count, present;
+    const Memory *bag[PROJECT_LIMIT];
+} MemorySet;
+
+typedef struct {
+    unsigned eligible;
+    Neighbor *rows;
+    Scan scan;
+} Neighborhood;
+
+Hash observation(const Forecast *f);
+MemorySet memory_set(Memory **bags, unsigned count);
+Neighborhood neighborhood(const MemorySet *set, const Goal *goal, const Site *site,
+                          const IntegerKey *key, Nat k);
 void render_goals(Memory *m, const Index *index);
 Goal *named_goal(const Memory *m, const char *name);
 Site describe(const Goal *goal, const unsigned char *prefix, unsigned length);
@@ -64,8 +81,8 @@ void encode_memory(Buffer *b, const Memory *m);
 void encode_keys(Buffer *b, const Memory *m, size_t offset);
 void verify_memory(const GGUF *base, const GGUF *pack, Memory *m);
 void publish_package(const GGUF *base, Index *index, const char *path,
-                     const Memory *memory, Predictor *p);
+                     Memory *memory, Predictor *p, const Decode *d);
 Memory *verify_package(const GGUF *base, Index *index, const char *path,
-                       const char *project, Predictor *p);
+                       const char *project, Predictor *p, const Decode *d);
 
 #endif

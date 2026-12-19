@@ -1,10 +1,10 @@
 # engram-lang specification
 
-S6, 2026-12-19. This is the language contract. The [kernel](docs/KERNEL.md)
+S7, 2026-12-19. This is the language contract. The [kernel](docs/KERNEL.md)
 and [cell rules](docs/CELLS.md) implement a finite fragment of sections
 2-6. The [store](docs/STORE.md) implements section 8. The guest can
 package the [index](docs/GGUF.md) and [typed memory](docs/MEMORY.md).
-It computes the frozen forecast and exact votes. The decoder is S7.
+Every guest build includes the [exact reference decoder](docs/DECODE.md).
 The kit sample and stock llama.cpp probes remain independent.
 
 ## 1. Purpose
@@ -252,6 +252,15 @@ remaining budget. Unknown may use the universal bound. Failure to
 close the current prefix does not justify pruning it. For example,
 `log` can still grow into `login`. At end recheck the entire filling.
 
+S7 uses one live definition body. In a file, replace exactly its
+expression span. Reparse the complete file. Check the declaration
+boundaries, order and names. Keep the signature and all surrounding
+bytes. In a store, render the header with its actual binding names.
+Replace its body in a private graph. Keep the type slots, all other
+binding slots and import closures. Check all live definitions, including
+callers, tests and proofs. No store operation commits a candidate.
+Both bounds above hold for the constant universal language.
+
 ### 6.2. Retrieval and prediction
 
 In D3, `lookup : Memory(D) * Site(w,g,h) * (Unit + Key(D)) -> Counts`
@@ -311,7 +320,7 @@ under the same two key binders. Use signed integer products for
 ranking and reduced rational votes. The D9 retrieval law checks all
 actions at once in [memory.lang](test/engram/memory.lang).
 
-S7 will combine the two observations and implement the rest of D5.
+S7 uses this same forecast and scan in the D5 word law.
 Given positive rational alpha, mix `Dist(A) * Counts -> Dist(A)` once
 per history. With base b and votes v, put
 
@@ -379,6 +388,16 @@ all three votes (1,1/2,1/2). The mixed forecast is (4/10,3/10,3/10).
 Child masses (1/4,1,0) give branch masses (1/10,3/10,0) and Z=2/5.
 The result on (f,g,log), extended by zero, must be (1/4,3/4,0).
 A local mask gives (4/7,3/7,0) and fails this test.
+
+The [finite implementation](docs/DECODE.md) observes the complete
+action function with zero extension. It exposes J, the case and, only
+for positive Z, q. Check every equation before returning. The guest
+operations `mix`, `words`, `tot`, `step` and `emit` use S4 tables.
+Test D9 on its own five tokens. The fixture uses 261 text IDs and
+a separate end. Count forced history against B. Permit at most two
+remaining text tokens, or 68383 nodes including the root. An overlong
+forced history has no legal tail. Enumerate even zero-weight edges.
+Check direct products and all grouped sums against the fold.
 
 ### 6.4. Preservation
 
@@ -460,8 +479,11 @@ Index schema 1 uses little-endian GGUF v3. Require fixed-width fields
 and length-delimited records in U8 arrays. Keep the inner definition
 frame at version 1. For memory keys use signed I32 only when all
 components fit. Reject unsupported widths. [Memory schema 1](docs/MEMORY.md)
-adds 19 ordered fields after the index. S7 must specify and round-trip
-the decoding fields (O3).
+adds 19 ordered fields after the index. [Decode schema 1](docs/DECODE.md#wire-format)
+adds 28 ordered fields after memory. Use `exact-complete-words-v1`.
+Keep S5 instance bytes and S6 model and key tensors. Check the supplied
+request against the pinned fields. Recompute observations, legality,
+weights, outcomes, emission and rendered text before use.
 
 | Target | Package and contract |
 |---|---|
@@ -521,6 +543,14 @@ Validate each project before merging. Allow up to four inputs and
 refuse a second revision of the same project. Apply the exact scan
 to the compatible rows of the union. A row supplies no typing evidence.
 
+For S7, bind the checked goal, forced IDs, total budget, selected bags,
+k and positive N/D. The input limbs and k fit Nat. Reduce the prior.
+Check products and sums with up to 1024 bits per rational limb.
+Recheck up to 64000000 kernel charges across the candidate programs.
+The existing kernel limits also apply to each check. A resource or
+decoder arithmetic cutoff reports INCONCLUSIVE. No partial sum can
+justify a decoder answer. Reject implicit schema changes.
+
 Keep typed, resolved, checked definitions in one portable SQLite file.
 Use all 64 bytes of SHA3-512 over a domain tag, schema version and
 canonical, unambiguously framed content. Include type, term and resolved
@@ -563,7 +593,7 @@ details remain open.
 |---|---|
 | O1 | S2 and S4 check finite cubical paths, directed budgets and indexed descent for the stated presentations. General higher quotients, arbitrary varying presentations and a mechanized soundness proof remain open. |
 | O2 | S2 checks termination, coverage and bounds in its fragment. Recheck those obligations for each extension and before any lowering. The kit has runtime tree and closure limits. |
-| O3 | S5 fixes one base and index profile. S6 fixes its forecast, memory and exact lookup. S7 must pin the decoder fields and prove the admissibility and probability laws. A 64 MiB probe gives no general file limit. |
+| O3 | S5 fixes one base and index profile. S6 fixes its forecast, memory and exact lookup. S7 pins and rechecks the finite decoder fields, admissibility and probability laws. General proofs remain open. A 64 MiB probe gives no general file limit. |
 | O4 | S8-S9 must test a checked base view, direct native use, sidecar identity, the proxy and stock grammar coverage. Probe-forced. Extra tensors fail on the measured loader. |
 | O5 | S10 must specify the proof relation, parameters, leakage and security argument for the exact construction. |
 
@@ -578,7 +608,7 @@ details remain open.
 | S4 | [Checked finite observational quotients and their duals](docs/CELLS.md). |
 | S5 | [GGUF input and output, validation and semantic index](docs/GGUF.md). |
 | S6 | [Typed memory, frozen C forward evaluation, keys and Gram law](docs/MEMORY.md). |
-| S7 | Exact decoder, admissibility and D9 oracle. |
+| S7 | [Exact decoder, admissibility and D9 oracle](docs/DECODE.md). |
 | S8 | Native sampler and sidecar. |
 | S9 | Ollama bundle and labeled stock export. |
 | S10 | Execution proofs. |

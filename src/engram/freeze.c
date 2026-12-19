@@ -30,13 +30,14 @@ static Hash stored_world(const char *path)
     return sha3_finish(&history_hash);
 }
 
-static Hash file_world(const char *file)
+static Hash file_world(const char *file, Index *index)
 {
     char *text;
     Resolved *rows;
     int i, j;
     file_name = file;
     text = read_source();
+    index->text = text;
     parse(text);
     check_program();
     rows = resolve_file();
@@ -144,7 +145,7 @@ Index *freeze_index(const GGUF *base, const char *db, const char *file)
     location = NULL;
     def_name = NULL;
     index->stored = source_kind;
-    index->source = db ? stored_world(db) : file_world(file);
+    index->source = db ? stored_world(db) : file_world(file, index);
     index->base = digest_bytes(base->file);
     hash_word(&content, (unsigned)world.count);
     for (i = 0; i < world.count; ++i) {

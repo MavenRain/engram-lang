@@ -1,0 +1,14 @@
+def sentinel : Bool := true
+def Act : Type 0 := A Unit
+def Machine : Type 0 := Unit -> Prod Bool (Prod (Act -> Q) (Unit -> Unit))
+def model : Q -> Q -> Machine := fun (x : Q) => fun (y : Q) => fun (s : Unit) =>
+  pair true (pair (fun (a : Act) =>
+    either (fun (t : Unit) => x) (fun (u : Unit) => y) a)
+    (fun (v : Unit) => v))
+def before : Series Unit 1 := words (model (rat 1 2) (rat 1 2)) unit
+def after : Series Unit 1 := words (model (rat 1 3) (rat 2 3)) unit
+def support : Series Unit 1 -> Prod Bool Bool :=
+  fun (s : Series Unit 1) =>
+    pair (ok (first (out s))) (ok (first (out ((second (out s)) unit))))
+def legal : Path (Prod Bool Bool) (support before) (support after) := refl
+def wrong : Path (Series Unit 1) before after := refl

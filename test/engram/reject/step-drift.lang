@@ -1,0 +1,5 @@
+def sentinel : Bool := true
+def m : Unit -> Prod E (Bool -> Unit) :=
+  fun (u : Unit) => pair (score (rat 0 1)) (fun (i : Bool) => unit)
+def s : Series Bool 1 := unfold m unit
+def wrong : Path (A Bool -> E) (first (step s)) (fun (a : A Bool) => gate false) := refl

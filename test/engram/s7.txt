@@ -1,0 +1,15 @@
+d9.lang OK
+decode.lang OK
+decode-paths.lang OK
+decode-edges.lang OK
+reject/local-mask.lang PATH_END
+reject/mix-zero.lang PRIOR
+reject/mix-dist.lang DISTRIBUTION
+reject/mix-shape.lang TYPE_MISMATCH
+reject/mix-overflow.lang BOUND_DECODE
+reject/words-dist.lang DISTRIBUTION
+reject/emit-zero.lang NO_SUPPORT
+reject/end-forced.lang PATH_END
+reject/step-drift.lang PATH_END
+reject/predictor-drift.lang PATH_END
+reject/step-vocab.lang BOUND_VOCAB

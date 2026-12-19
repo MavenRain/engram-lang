@@ -1,0 +1,29 @@
+chosen|txt:a|accept|accept
+chosen|txt:b|reject PATH_END|reject PATH_END
+chosen|txt:log|reject TYPE_MISMATCH|reject TYPE_MISMATCH
+chosen|txt:login|accept|accept
+chosen|txt:later|reject REFUSE_REC|accept
+chosen|ids:3|reject LEX_BYTE|reject LEX_BYTE
+chosen|ids:258|reject LEX_BYTE|reject LEX_BYTE
+chosen|ids:100|accept|accept
+chosen|ids:260|accept|accept
+chosen|ids:100,3,119|reject LEX_BYTE|reject LEX_BYTE
+chosen|txt:|reject PARSE_EXPECT|reject PARSE_EXPECT
+chosen|txt:true def added : Bool := false|reject HOLE_CONTEXT|reject HOLE_CONTEXT
+chosen|txt:chosen|reject REFUSE_REC|reject REFUSE_REC
+byName|txt:fun (a : Bool) => a|accept|accept
+byName|txt:fun (v : Bool) => a|reject PATH_END|reject PATH_END
+byName|txt:fun (v0 : FlagType) => v0|accept|accept
+chosen|txt:twin|accept|accept
+chosen|txt:missing|reject NAME_UNKNOWN|reject NAME_UNKNOWN
+a|txt:chosen|reject REFUSE_REC|reject REFUSE_REC
+chosen|txt:tr|reject NAME_UNKNOWN|reject NAME_UNKNOWN
+chosen|txt:true|accept|accept
+chosen|txt:(a)|accept|accept
+chosen|txt:--a|reject PARSE_EXPECT|reject PARSE_EXPECT
+chosen|txt:a -- comment|accept|accept
+chosen|txt:natEq 1 2|reject PATH_END|reject PATH_END
+chosen|txt:true def chosen : Bool := true|reject REFUSE_NAME|reject REFUSE_NAME
+witnessLaw|txt:refl|accept|accept
+FlagType|txt:Nat|reject TYPE_MISMATCH|reject TYPE_MISMATCH
+FlagType|txt:Bool|accept|accept

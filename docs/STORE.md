@@ -1,6 +1,6 @@
 # Checked definitions in SQLite
 
-S6, 2026-12-19. [SPEC](../SPEC.md) sections 2 and 8 give the contract.
+S7, 2026-12-19. [SPEC](../SPEC.md) sections 2 and 8 give the contract.
 Use [the finite kernel](KERNEL.md) for every type and term below.
 The kit has a separate driver. See [validation](VALIDATION.md) for
 the measured outcomes.
@@ -137,6 +137,22 @@ exporting local paths. A later rename or relink can change the revision
 while the ordered root keys stay fixed. The old output still describes
 the old snapshot. See [index identity](GGUF.md#h-identity-and-layout).
 The store schema and definition key format remain at version 1.
+
+### S7 body holes
+
+Use `build/engram --db DB gguf decode accept BASE NAME HISTORY`.
+The [decoder](DECODE.md) checks the current snapshot, then closes
+the database. Only a live binding has a replaceable body. Follow
+each caller's original slots by binding ID. Verify import closures by
+key, including private dependencies. A new cycle or failed proof
+refutes that filling. Each candidate uses a private graph.
+No candidate changes a stored definition, a name or a revision.
+
+The stored commands omit FILE. For example, use
+`build/engram --db DB gguf decode write BASE PROJECT NEW NAME HISTORY B K N/D`.
+Reopen with the same request and `step`. The history of store edits
+is part of the revision. A successful relink can invalidate a package
+even when both linked names have the same content key.
 
 ### S6 memory
 

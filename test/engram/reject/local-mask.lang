@@ -1,0 +1,16 @@
+def sentinel : Bool := true
+-- D9 has two live branches with respective complete masses 1/10 and 3/10.
+def Token : Type 0 := Fin 3
+def Act : Type 0 := A Token
+def terminal : Fin 4 -> Prod E (Token -> Fin 4) :=
+  fun (s : Fin 4) => pair (boolIf (natEq (index s) 0) (score (rat 1 10))
+    (boolIf (natEq (index s) 1) (score (rat 3 10)) (gate false)))
+    (fun (t : Token) => boolIf (natEq (index t) 0) 0
+      (boolIf (natEq (index t) 1) 1 2))
+def root : Fin 4 := 3
+def sample : Series Token 1 := unfold terminal root
+def mask : Counts 3 := fun (a : Act) =>
+  either (fun (i : Token) => boolIf (natEq (index i) 0) (rat 4 7)
+    (boolIf (natEq (index i) 1) (rat 3 7) (rat 0 1))) (fun (u : Unit) => rat 0 1) a
+def wrong : Path (Sum Unit (Sum Unit (Counts 3)))
+  (second (step sample)) (inr (inr mask)) := refl

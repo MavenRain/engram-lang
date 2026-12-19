@@ -1,0 +1,112 @@
+-- Two finite machines. The observer never sees their state codes.
+def Token : Type 0 := Fin 1
+def Act : Type 0 := A Token
+def Observation : Type 0 := Prod Bool (Counts 1)
+def facts : Bool -> Observation := fun (b : Bool) =>
+  pair b (fun (a : Act) => either
+    (fun (t : Token) => boolIf b (rat 1 2) (rat 1 3))
+    (fun (u : Unit) => boolIf b (rat 1 2) (rat 2 3)) a)
+def toIndex : Bool -> Fin 2 := fun (b : Bool) => boolIf b 0 1
+def toBit : Fin 2 -> Bool := fun (i : Fin 2) => natEq (index i) 0
+def renumber : Equiv Bool (Fin 2) := equiv toIndex toBit
+def change : Path (Type 0) Bool (Fin 2) := ua renumber
+def before : Bool -> Prod Bool (Prod (Counts 1) (Token -> Bool)) :=
+  fun (b : Bool) => pair (first (facts b))
+    (pair (second (facts b)) (fun (t : Token) => true))
+def after : Fin 2 -> Prod Bool (Prod (Counts 1) (Token -> Fin 2)) :=
+  fun (n : Fin 2) => pair (first (facts (toBit n)))
+    (pair (second (facts (toBit n))) (fun (t : Token) => 0))
+def inputs : PathP (line i => at change i -> Observation)
+  facts (fun (n : Fin 2) => facts (toBit n)) :=
+  line i => fun (p : at change i) => facts (coe (line j => at change j) i i0 p)
+def initial : Bool := false
+def code : Fin 2 := transport change initial
+def source : Series Token 2 := words before initial
+def targetSeries : Series Token 2 := words after code
+def ell : Path (Series Token 2) source targetSeries := refl
+def O : Type 0 := Prod E (Token -> Series Token 1)
+def square : Path O (out source) (out targetSeries) := refl
+def Report : Type 0 := Prod (Act -> E) (Sum Unit (Sum Unit (Counts 1)))
+def stepPath : PathP (line i => Path Report (step source) (step (at ell i)))
+  refl refl := line i => refl
+def proof : Path (Type 0) (Trunc Bool) (Trunc (Fin 2)) :=
+  line i => Trunc (at change i)
+def Weight : Type 0 := Prod Q Q
+def measure0 : Trunc Bool -> Weight := fun (w : Trunc Bool) =>
+  pair (mass (tot source)) (mass (tot (emit source)))
+def measure1 : Trunc (Fin 2) -> Weight := fun (w : Trunc (Fin 2)) =>
+  pair (mass (tot targetSeries)) (mass (tot (emit targetSeries)))
+def measurePath : PathP (line i => at proof i -> Weight) measure0 measure1 :=
+  line i => fun (w : at proof i) =>
+    pair (mass (tot (at ell i))) (mass (tot (emit (at ell i))))
+def answer : Path Weight (measure1 (squash code)) (pair (rat 1 4) (rat 1 1)) := refl
+
+-- The observer stores the incoming product. Its coalgebra has
+-- separate states for the root, either legal word and the dead tail.
+def Vertex : Type 0 := Fin 4
+def origin : Vertex := 0
+def observation : Vertex -> Prod E (Token -> Vertex) := fun (x : Vertex) =>
+  pair (boolIf (natEq (index x) 1) (score (rat 1 6))
+    (boolIf (natEq (index x) 2) (score (rat 1 12)) (gate false)))
+    (fun (t : Token) => boolIf (natEq (index x) 0) 1
+      (boolIf (natEq (index x) 1) 2 3))
+def meaning : Vertex -> Series Token 2 :=
+  fun (x : Vertex) => unfold observation x
+def tailMeaning : Vertex -> Series Token 1 :=
+  fun (x : Vertex) => unfold observation x
+def atStart : Path (Series Token 2) (meaning origin) source := refl
+def everySquare : Path (Vertex -> O)
+  (fun (x : Vertex) => out (meaning x))
+  (fun (x : Vertex) => pair (first (observation x))
+    (fun (t : Token) => tailMeaning ((second (observation x)) t))) := refl
+
+-- Each index denotes a complete solution, of length one or two.
+-- A proof of acceptance has two equivalent presentations.
+def Word : Type 0 := Fin 2
+def coefficient : Series Token 2 -> Word -> E :=
+  fun (s : Series Token 2) => fun (w : Word) =>
+    boolIf (natEq (index w) 0) (first (out ((second (out s)) 0)))
+      (first (out ((second (out ((second (out s)) 0))) 0)))
+def everyGood : Path (Word -> Bool)
+  (fun (w : Word) => ok (coefficient source w))
+  (fun (w : Word) => true) := refl
+def solutions : Path (Type 0) (Sigma (w : Word) (Trunc Bool))
+  (Sigma (w : Word) (Trunc (Fin 2))) :=
+  line i => Sigma (w : Word) (at proof i)
+def raw : (Sigma (w : Word) (Trunc Bool)) -> Q :=
+  fun (z : Sigma (w : Word) (Trunc Bool)) => mass (coefficient source (witness z))
+def encoded : (Sigma (w : Word) (Trunc (Fin 2))) -> Q :=
+  fun (z : Sigma (w : Word) (Trunc (Fin 2))) =>
+    mass (coefficient targetSeries (witness z))
+def weights : PathP (line i => at solutions i -> Q) raw encoded :=
+  line i => fun (z : at solutions i) => mass (coefficient (at ell i) (witness z))
+def allWeights : Path ((Sigma (w : Word) (Trunc Bool)) -> Q) raw
+  (fun (z : Sigma (w : Word) (Trunc Bool)) =>
+    boolIf (natEq (index (witness z)) 0) (rat 1 6) (rat 1 12)) := refl
+
+-- Live is indexed by the successful decision on that branch.
+def Live0 : Type 0 := Sigma (a : Act) (Path Bool (ok ((first (step source)) a)) true)
+def Live1 : Type 0 :=
+  Sigma (a : Act) (Path Bool (ok ((first (step targetSeries)) a)) true)
+def livePath : Path (Type 0) Live0 Live1 :=
+  line i => Sigma (a : Act) (Path Bool (ok ((first (step (at ell i))) a)) true)
+def distribution : Counts 1 := fun (a : Act) =>
+  either (fun (t : Token) => rat 1 1) (fun (u : Unit) => rat 0 1) a
+def onLive : PathP (line i => at livePath i -> Q)
+  (fun (j : Live0) => distribution (witness j))
+  (fun (j : Live1) => distribution (witness j)) :=
+  line i => fun (j : at livePath i) => distribution (witness j)
+def result : Report := pair (fun (a : Act) =>
+  either (fun (t : Token) => score (rat 1 4)) (fun (u : Unit) => gate false) a)
+  (inr (inr distribution))
+def certified : PathP (line i =>
+  Prod Report (Prod (Path Report (step (at ell i)) result)
+    (Prod (Path Q (mass (tot (at ell i))) (rat 1 4))
+      (Path (at livePath i -> Q)
+        (fun (j : at livePath i) =>
+          mass (multiply (tot (at ell i)) (score (distribution (witness j)))))
+        (fun (j : at livePath i) =>
+          mass ((first (step (at ell i))) (witness j)))))))
+  (pair (step source) (pair refl (pair refl refl)))
+  (pair (step targetSeries) (pair refl (pair refl refl))) :=
+  line i => pair (step (at ell i)) (pair refl (pair refl refl))

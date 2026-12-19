@@ -1,9 +1,9 @@
 # engram-lang status
 
-S6, 2026-12-19. TinyCC builds the [finite kernel](KERNEL.md),
-its [SQLite store](STORE.md), the [GGUF index](GGUF.md) and
-[typed memory](MEMORY.md). The guest computes a forecast and exact
-votes on the checked F32 profile. The sample kit remains separate.
+S7, 2026-12-19. TinyCC builds the [finite kernel](KERNEL.md),
+its [SQLite store](STORE.md), the [GGUF index](GGUF.md),
+[typed memory](MEMORY.md) and [exact decoder](DECODE.md).
+The sample kit remains separate.
 
 ## Available
 
@@ -37,6 +37,11 @@ votes on the checked F32 profile. The sample kit remains separate.
   a record for each body prefix and a tensor of present keys.
   `verify` checks these against the base, project and snapshot.
   `rows`, `site` and `lookup` expose origins, constraints and votes.
+- `gguf decode accept` checks a replacement in a live definition.
+  `mix` shows all forecasts and votes. `oracle` and `audit` use S6 memory.
+  `write`, `verify` and `step` bind the S7 request to the checked world.
+  The output distinguishes no legal word, legal words without mass
+  and an exact conditional law on actions, complete words and bytes.
 - [CAPABILITY](../probe/CAPABILITY.md) records the host checks and
   reproduction steps for the standalone GGUF probes. The fixture
   writer creates tiny synthetic models for those measurements.
@@ -68,6 +73,10 @@ votes on the checked F32 profile. The sample kit remains separate.
   right context. Unknown site facts cannot justify early pruning.
   Up to four inputs share one exact scan. D9 retrieval gives
   `(1, 1/2, 1/2)` at k = 2. End gets zero.
+- The [D9 guest](../test/engram/d9.lang) gives Z = 2/5. The law on
+  f, g and log is (1/4, 3/4, 0). The model oracle accepts at most
+  two remaining text IDs. It visits up to 68383 nodes, including
+  zero-mass edges. A cutoff gives no decoder outcome.
 - Stock llama.cpp build 12774 loaded the three extra metadata keys.
   A 64 MiB byte array worked. The same model with an extra I32 or F32
   tensor failed to load. The generic GGUF reader listed those tensors.
@@ -77,8 +86,8 @@ votes on the checked F32 profile. The sample kit remains separate.
 
 ## Next
 
-S7 adds admissibility, the always-built exact decoder and the
-D9 result `(1/4, 3/4, 0)`. S8 and S9 test the four target contracts.
+S8 tests the native sampler and a sidecar with an identical base.
+S9 tests the Ollama bundle and the separate stock law.
 Later slices cover proofs and agent tools.
 A proof of the full design and a proof of execution remain open.
 There is no deployed service, registry listing, price or payment.

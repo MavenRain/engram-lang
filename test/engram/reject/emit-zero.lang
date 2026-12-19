@@ -1,0 +1,5 @@
+def sentinel : Bool := true
+def zero : Unit -> Prod E (Bool -> Unit) :=
+  fun (u : Unit) => pair (score (rat 0 1)) (fun (t : Bool) => unit)
+def empty : Series Bool 1 := unfold zero unit
+def bad : Series Bool 1 := emit empty

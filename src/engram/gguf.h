@@ -22,9 +22,10 @@ typedef struct {
 #define GG_TENSOR_LIMIT 64u
 #define GG_INDEX_KEYS 11u
 #define GG_MEMORY_KEYS 19u
+#define GG_DECODE_KEYS 28u
 #define GG_WEIGHTS 12u
 #define GG_KEY_NAME "engram.memory.keys"
-typedef enum { BASE_ONLY, WITH_INDEX, WITH_MEMORY } PackageKind;
+typedef enum { BASE_ONLY, WITH_INDEX, WITH_MEMORY, WITH_DECODE } PackageKind;
 #define GG_TOKEN_COUNT 264u
 
 enum {
@@ -50,7 +51,7 @@ typedef struct {
     Slice file, descriptors, data;
     size_t nmeta, ntensor, alignment;
     size_t array_work;
-    Metadata meta[GG_META_LIMIT + GG_INDEX_KEYS + GG_MEMORY_KEYS];
+    Metadata meta[GG_META_LIMIT + GG_INDEX_KEYS + GG_MEMORY_KEYS + GG_DECODE_KEYS];
     Tensor tensor[GG_TENSOR_LIMIT];
     Hash tokenizer;
 } GGUF;

@@ -1,0 +1,2 @@
+def Impossible : Type 0 := Bool
+def only : Impossible := true

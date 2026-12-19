@@ -1,0 +1,16 @@
+tilted|alternatives|aa|zero-edges|pick|txt:|1|0|3/1|live-zero.step
+tilted|two-names|aa|forced|pick|txt:a|1|0|3/1|forced.step
+tilted|two-names|aa|forced|pick|txt:|1|0|3/1|unsupported.step
+angled|pick|aa|short|pick|txt:|0|2|3/1|no-completion.step
+zero|digits|aa|digits|digit|txt:|1|2|1/2|digits.step
+asym|alternatives|aa|asym-choices|pick|txt:|1|0|3/1|aliases.step
+base|hole|aa|memory|chosen|txt:a|1|2|3/1|close.step
+base|hole|aa|memory|chosen|txt:a|0|2|3/1|over-budget.step
+angled|pick|aa|short|pick|txt:tru|4|2|3/1|partial.step
+base|hole|aa|memory|chosen|txt:a|2|0|3/1|prefix.step
+base|hole|aa|memory|chosen|txt:|1|2|3/1|chosen.step
+base|hole|aa|memory|chosen|txt:|1|0|3/1|no-memory.step
+base|hole|aa|memory|chosen|txt:a|1|18446744073709551615|18446744073709551615/18446744073709551614|large.step
+asym|alternatives|aa|asym-choices|pick|ids:100|1|0|3/1|variant.step
+asym|alternatives|aa|asym-choices|pick|ids:260|1|0|3/1|canonical.step
+angled|ineligible|aa|unknown|Impossible|txt:Boo|4|1|1/2|type.step

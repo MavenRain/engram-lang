@@ -1,6 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include "index.h"
 #include "memory.h"
+#include "decode.h"
 #include <errno.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -46,13 +47,15 @@ static Slice digest_field(const Hash *h)
     return (Slice){h->bytes, HASH_BYTES};
 }
 
-static size_t layout(const GGUF *base, const Index *index, const Memory *memory, Buffer b)
+static size_t layout(const GGUF *base, const Index *index, const Memory *memory,
+                     Slice fields, Buffer b)
 {
     static const unsigned char zero[128] = {0};
     size_t i, end;
     append_bytes(&b, base->file.data, 8);
     append64(&b, base->ntensor + (memory && memory->present ? 1u : 0u));
-    append64(&b, base->nmeta + GG_INDEX_KEYS + (memory ? GG_MEMORY_KEYS : 0));
+    append64(&b, base->nmeta + GG_INDEX_KEYS + (memory ? GG_MEMORY_KEYS : 0) +
+                 (fields.size ? GG_DECODE_KEYS : 0));
     for (i = 0; i < base->nmeta; ++i)
         append_bytes(&b, base->meta[i].raw.data, base->meta[i].raw.size);
     wire_string(&b, "engram.index.schema");
@@ -69,6 +72,7 @@ static size_t layout(const GGUF *base, const Index *index, const Memory *memory,
     wire_array(&b, "engram.index.symbols", index->symbols);
     wire_array(&b, "engram.index.scopes", index->scopes);
     if (memory) encode_memory(&b, memory);
+    append_bytes(&b, fields.data, fields.size);
     append_bytes(&b, base->descriptors.data, base->descriptors.size);
     if (memory && memory->present) encode_keys(&b, memory, base->data.size);
     end = aligned_size(b.used, base->alignment);
@@ -79,13 +83,13 @@ static size_t layout(const GGUF *base, const Index *index, const Memory *memory,
     return b.used;
 }
 
-static Slice encode(const GGUF *base, const Index *index, const Memory *memory)
+static Slice encode(const GGUF *base, const Index *index, const Memory *memory, Slice fields)
 {
     /* Use the same layout for sizing and writing. Include both the new
        directory padding and every byte of the original tensor area. */
-    size_t n = layout(base, index, memory, (Buffer){NULL, 0, GG_FILE_LIMIT});
+    size_t n = layout(base, index, memory, fields, (Buffer){NULL, 0, GG_FILE_LIMIT});
     unsigned char *data = allocate(n, 1);
-    if (layout(base, index, memory, (Buffer){data, 0, n}) != n)
+    if (layout(base, index, memory, fields, (Buffer){data, 0, n}) != n)
         problem("GGUF_SIZE", "output layout changed during encoding");
     return (Slice){data, n};
 }
@@ -105,13 +109,14 @@ static void identity(const Metadata *m, const char *name, const Hash *h, const c
 }
 
 Memory *verify_package(const GGUF *base, Index *index, const char *path,
-                       const char *project, Predictor *p)
+                       const char *project, Predictor *p, const Decode *d)
 {
-    GGUF *pack = read_gguf(path, project ? WITH_MEMORY : WITH_INDEX);
+    GGUF *pack = read_gguf(path, d ? WITH_DECODE : project ? WITH_MEMORY : WITH_INDEX);
     const Metadata *m;
     Slice objects, symbols, scopes;
     size_t i;
-    if (pack->nmeta != base->nmeta + GG_INDEX_KEYS + (project ? GG_MEMORY_KEYS : 0))
+    if (pack->nmeta != base->nmeta + GG_INDEX_KEYS + (project ? GG_MEMORY_KEYS : 0) +
+                      (d ? GG_DECODE_KEYS : 0))
         problem("INDEX_BASE", "base metadata count differs");
     m = pack->meta + base->nmeta;
     if (little32(extension(m, "engram.index.schema", GG_U32).data) != 1 ||
@@ -150,22 +155,24 @@ Memory *verify_package(const GGUF *base, Index *index, const char *path,
     if (project) {
         Memory *memory = build_memory(base, index, p, project);
         verify_memory(base, pack, memory);
+        if (d) (void)decode_fields(base, index, memory, p, d, m + GG_INDEX_KEYS + GG_MEMORY_KEYS);
         return memory;
     }
     return NULL;
 }
 
 void publish_package(const GGUF *base, Index *index, const char *path,
-                     const Memory *memory, Predictor *p)
+                     Memory *memory, Predictor *p, const Decode *d)
 {
     static const char suffix[] = ".index-XXXXXX";
-    Slice output;
+    Slice output, fields = {NULL, 0};
     size_t done = 0, n = strlen(path);
     int fd;
     char *name;
     file_name = path;
     if (!n || n > 4096) problem("GGUF_IO", "invalid output path");
-    output = encode(base, index, memory);
+    if (d) fields = decode_fields(base, index, memory, p, d, NULL);
+    output = encode(base, index, memory, fields);
     if (atexit(cleanup)) problem("GGUF_IO", "cannot install output cleanup");
     name = allocate(n + sizeof suffix, 1);
     memcpy(name, path, n);
@@ -180,7 +187,7 @@ void publish_package(const GGUF *base, Index *index, const char *path,
         done += (size_t)wrote;
     }
     if (fsync(fd) || close(fd)) problem("GGUF_IO", "cannot finish private output");
-    (void)verify_package(base, index, name, memory ? memory->project : NULL, p);
+    (void)verify_package(base, index, name, memory ? memory->project : NULL, p, d);
     file_name = path;
     if (link(name, path)) {
         int error = errno;
@@ -197,6 +204,10 @@ void gguf_command(const char *db, int argc, char **argv)
     const char *op = argc ? argv[0] : "";
     GGUF *base;
     Index *index;
+    if (is(op, "decode")) {
+        decode_command(db, argc - 1, argv + 1);
+        return;
+    }
     if (is(op, "memory")) {
         memory_command(db, argc - 1, argv + 1);
         return;
@@ -218,9 +229,9 @@ void gguf_command(const char *db, int argc, char **argv)
     base = read_gguf(argv[1], BASE_ONLY);
     index = freeze_index(base, db, db ? NULL : argv[2]);
     if (is(op, "write"))
-        publish_package(base, index, argv[args - 1], NULL, NULL);
+        publish_package(base, index, argv[args - 1], NULL, NULL, NULL);
     else
-        (void)verify_package(base, index, argv[args - 1], NULL, NULL);
+        (void)verify_package(base, index, argv[args - 1], NULL, NULL, NULL);
     if (is(op, "list"))
         show_index(index);
     else if (is(op, "facts"))

@@ -3,6 +3,7 @@
 S5, 2026-12-18. This is the index stage of [SPEC](../SPEC.md)
 sections 7 and 8. Its input is a base and one frozen program.
 For the optional S6 fields and the frozen C pass, see [memory](MEMORY.md).
+For the S7 request and replay commitments, see [decoding](DECODE.md).
 The index-only commands here keep their S5 layouts.
 
 ## Commands
@@ -273,9 +274,10 @@ The host C code, tools, SQLite and filesystem are trusted. These
 tests give no machine-checked soundness or durability theorem.
 
 [Memory schema 1](MEMORY.md#wire-format) follows the S5 fields only
-for the explicit `gguf memory` commands. A positive key count adds one
-I32 tensor after the entire base tensor area. The ordinary S5 command
-refuses this extension. S7 adds the always-built oracle. S8 and S9
+for explicit memory and decoder packages. A positive key count adds
+one I32 tensor after the entire base tensor area. The ordinary S5
+command refuses this extension. [Decode schema 1](DECODE.md#wire-format)
+adds 28 fields after memory and no further tensors. S8 and S9
 must test the four [target contracts](../SPEC.md#7-targets-and-instance-encoding).
 The measured stock loader refuses the extra tensor. Keep a checked
 base view for that consumer. The stock export skips memory and

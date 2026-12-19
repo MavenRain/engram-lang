@@ -5,7 +5,7 @@ work that is planned.
 
 ## State
 
-S6 adds frozen prediction, typed memory and exact retrieval. Use
+S7 adds the exact reference decoder and typed body holes. Use
 `build/engram` for the finite kernel, SQLite store and GGUF commands.
 The separate `build/langc` runs the kit sample. It accepts a function
 that can trap. Keep its overflow probe separate from guest checks.
@@ -31,6 +31,10 @@ that can trap. Keep its overflow probe separate from guest checks.
 | `build/engram gguf memory verify BASE FILE ID PACK` | Recomputes all rows and checks the tensors. |
 | `build/engram gguf memory site BASE FILE ID PACK NAME HISTORY` | Shows a typed site and forecast. |
 | `build/engram gguf memory lookup BASE FILE ID PACK NAME HISTORY K` | Lists every selected origin and the votes. |
+| `build/engram gguf decode accept BASE FILE NAME HISTORY` | Checks one replacement and every caller. |
+| `build/engram gguf decode oracle BASE FILE ID MEMORY NAME HISTORY B K N/D` | Scores every suffix against a checked S6 memory. |
+| `build/engram gguf decode write BASE FILE ID NEW NAME HISTORY B K N/D` | Publishes the checked S7 package. |
+| `build/engram gguf decode step BASE FILE ID PACK NAME HISTORY B K N/D` | Verifies the package and reports the law. |
 | `make check` | Runs the kit gate. Exit 0 is a pass. |
 
 Use tcc, cc, libm, SQLite 3.37 or newer with headers, node,
@@ -41,7 +45,7 @@ Use `txt:` for empty history and a fresh path for every output.
 
 `langc fmt`, `langc check --json` and `langc mcp` for engram-lang are planned
 for slice S11. The fixture writer in `probe/` supplies the base for
-tests. The decoder and target integrations remain pending.
+tests. The target integrations remain pending.
 
 ## Where to read
 
@@ -53,6 +57,7 @@ tests. The decoder and target integrations remain pending.
 - `docs/CELLS.md` gives the S4 rules, limits and proofs of descent.
 - `docs/GGUF.md` gives the S5 file profile, index and replay commands.
 - `docs/MEMORY.md` gives the S6 prompt, forecast, Gram law and scan.
+- `docs/DECODE.md` gives the decoder bounds, judgments and replay steps.
 - `probe/CAPABILITY.md`: measured host limits and GGUF loader results.
 - `docs/STATUS.md` and `docs/VALIDATION.md`: what works and the gate results.
 - `docs/host/README.md`: how to build and test the host kit.
@@ -61,7 +66,7 @@ tests. The decoder and target integrations remain pending.
 
 - Run `make check` before you propose a change.
 - Run `make check-engram`. Check `expect.txt`, `s4.txt`, `s5.txt` and
-  `s6.txt` in `test/engram/`. The S5 manifest tests emission.
+  `s6.txt` plus `s7.txt` in `test/engram/`. The S5 manifest tests emission.
 - Generate fresh GGUF fixtures. Replay `test/gguf/` as in `docs/VALIDATION.md`.
 - Replay store edits and imports on fresh databases for store changes.
 - Check both streams and the status. Never count a crash or a timeout.
@@ -71,8 +76,8 @@ tests. The decoder and target integrations remain pending.
 
 ## Planned slices
 
-See `docs/PLAN.md` section 10. S7 adds admissibility and the exact
-reference decoder. Include it in every build from S7 onward. Keep
+See `docs/PLAN.md` section 10. S8 adds the native sampler and sidecar.
+Include the exact reference decoder in every guest build. Keep
 the four target contracts in `SPEC.md` section 7.
 
 ## Funding

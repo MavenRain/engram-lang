@@ -1,0 +1,5 @@
+def sentinel : Bool := true
+def base : Counts 1 := fun (a : A (Fin 1)) => rat 1 2
+def votes : Counts 1 := fun (a : A (Fin 1)) =>
+  either (fun (t : Fin 1) => rat 18446744073709551615 1) (fun (u : Unit) => rat 0 1) a
+def bad : Counts 1 := mix (rat 1 1) base votes

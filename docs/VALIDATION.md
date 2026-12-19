@@ -1,5 +1,140 @@
 # Validation
 
+## S7, 2026-12-19
+
+Use [PIN](../PIN), the [decoder guide](DECODE.md) and fresh paths.
+The guest and the kit have separate judgments. Every guest build
+includes the finite oracle. No model server is involved.
+
+### Before and after
+
+On the landed S6 build the first 21 guest outcomes failed. D9 reached
+the reserved head `mix`. The other positive files reached `words`.
+The first four decoder command cases returned USAGE. Later checks
+exposed a demand to enumerate a function space. Observe the exact
+branch table and the conditional series instead. Keep the full path
+on every action and both complete series.
+
+The first package replay rejected `engram.decode.schema` as an
+unexpected memory field. Give S7 its own explicit layout. Six closed
+reads initially gave USAGE. Compare them now with the corresponding
+S6 observations. Strict diagnostics also caught a prior initializer
+and a token layout change. Keep source offsets outside the token.
+
+A candidate `rat 1 0` first gave an ordinary refusal. Conditioning
+then reported no legal completion and publication succeeded.
+The corrected admission, oracle and writer all exit 3 with empty
+stdout. Reopening the earlier package is inconclusive too. The
+neighbor `rat 1 3` passes. Arithmetic exhaustion never justifies
+an exact negative result.
+
+### Reproduce the judgments
+
+- Run [s7.txt](../test/engram/s7.txt) in order. Each file must give
+  its listed check result. On refusal also try `eval FILE sentinel`.
+  Require empty stdout, the same code and the right status. Check
+  D9 in the file, S5 index and SQLite store. The result must be
+  `((true, 2/5), (1/4, (3/4, 0/1)))`.
+- In [bodies.txt](../test/gguf/bodies.txt) the four columns are
+  binding, history, file result and store result. Use
+  [hole.lang](../test/gguf/hole.lang) and the base fixture. Compare
+  each whole result. Require an unchanged database. With
+  [adjacent.lang](../test/gguf/adjacent.lang) keep the parentheses.
+  Merging tokens or swallowing the next declaration must fail.
+- [oracle.txt](../test/gguf/oracle.txt) gives fixture, source stem,
+  project, memory stem, binding, history, B, k, alpha and expected
+  report. Use the S6 fixture writer in [probe](../probe/fixture.c).
+  For each distinct memory stem first write and verify an S6 package.
+  Compare `oracle` and `audit` with every byte of the listed report.
+  Write a fresh S7 package. Reopen with `verify` and `step`. Require
+  the same report. Check status and both streams at each step.
+- For the tilted case start with the angled fixture. Set the F32
+  coordinate at byte 40672 to 0 and that at 74592 to 16. Use
+  little-endian bytes 00000000 and 00008041 in hex. Only ID 261 has
+  positive root mass. [Live](../test/gguf/live-zero.step) still has
+  all four legal actions. With [two names](../test/gguf/two-names.lang)
+  only the two IDs for a are legal. Neither has root mass.
+  Forcing a gives a fresh end factor of 1/262.
+- With zero keys and [digits](../test/gguf/digits.lang), exactly
+  five words pass. Each weighs 1/68644. Check Z = 5/68644 and
+  every q = 1/5. For [a legal prefix](../test/gguf/prefix.step),
+  stopping now and five whitespace continuations pass. The two
+  space IDs give one rendered extension.
+- At [k = 2](../test/gguf/tied.mix) check the mixed end probability
+  `(3 * 7333/4011065 + 1/2)/(3 + 3/2) = 4055063/36099585`.
+  Compare S6 lookups with the mix reports. Include duplicate inputs,
+  an absent key, an unknown descriptor and an empty selection.
+  For [three projects](../test/gguf/joint.mix) all three equal top
+  scores survive. Check the [wide vote](../test/gguf/wide.mix) and
+  [large prior](../test/gguf/large.step) by integer cross products.
+
+### Bytes and state
+
+Use the base fixture, hole.lang, project aa, binding chosen, empty
+history, B = 1, k = 2 and alpha = 3/1. Compare all 6549 base metadata
+bytes from offset 24, 4322 index bytes from 6573 and 10374 memory
+bytes from 10895. The 28 fields occupy [21269,23828). Compare the
+689 model descriptor bytes and the 58 key descriptor bytes. The
+108928 model bytes start at 24576. All 10624 key bytes follow.
+
+Apply each line of [decode.txt](../test/gguf/decode.txt) to a fresh
+copy. Use the tag, decimal offset, hex replacement or `cut`, and
+expected diagnostic. Require exit 2 and empty stdout. This covers
+every field, the inherited scan, model and keys, truncation, extra
+bytes and padding. Reopen older packages with their own readers.
+Reject mismatches between readers and formats.
+
+Check imports with the private source database offline. Preserve
+the alias and caller obligations after relinking two equal keys.
+Check rollback after a failing proof. Change a name and restore it.
+The old revision must still fail. Corrupt a disposable link.
+Require rejection on read, write and plug. Compare digests around
+failed writes and verify the previous result again.
+
+Use the directory-only mode `llama-gguf FILE r n` from the probe.
+It accepts the valid directory and a copy with a changed decode
+law. Only the Engram reader checks that law. The sample data mode
+expects its own first tensor value of 100. This fixture starts at 1.
+
+### Regression gates
+
+Run `make build check-engram check`. Require 36 guest checks,
+ten hash commands and strict C diagnostics. Keep the host regressions
+and their 813 differential cases. Repeat the seven kit overflow and
+safe-value observations separately.
+
+Run S2 through S6 below. The five groups have 284, 677, 441, 804
+and 723 checks. The S7 groups use the following counts.
+
+| S7 group | Checks |
+|---|---:|
+| Guest paths and refusal controls | 26 |
+| D9 proofs and stored answers | 16 |
+| Plugging in files and stores | 67 |
+| Forecasts and eligible bags | 51 |
+| Direct and unshared sums | 66 |
+| Closed observations | 15 |
+| Format damage | 51 |
+| Bytes, versions and publication | 47 |
+| Limits and arithmetic | 37 |
+| Stale inputs and parameters | 37 |
+| Relinking, imports and aliases | 40 |
+| Write, reopen and compare | 118 |
+| Extension of log to login | 4 |
+| Total | 575 |
+
+Repeat the 3504 checks in a fresh index export. Also use a separate
+guest with the sanitizers in [PIN](../PIN). Use fresh paths and
+compare status, both streams, bytes and database contents. The S3
+bulk and fan databases store the source path. Compare all tables
+in both directions after substituting just the run prefix in that
+column. Check each raw digest against its own database first.
+
+Separately run the full unshared `audit` for `chosen txt:log 5 0
+3/1 none` on the base fixture. It reconstructs 68383 prompts.
+Require [login.step](../test/gguf/login.step) exactly. A timeout
+is a failed test.
+
 ## S6, 2026-12-19
 
 Use [PIN](../PIN) and [the memory guide](MEMORY.md). Build the

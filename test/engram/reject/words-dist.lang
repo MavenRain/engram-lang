@@ -1,0 +1,5 @@
+def sentinel : Bool := true
+def bad : Unit -> Prod Bool (Prod (Counts 1) (Fin 1 -> Unit)) :=
+  fun (u : Unit) => pair false (pair (fun (a : A (Fin 1)) => rat 0 1)
+    (fun (i : Fin 1) => unit))
+def s : Series (Fin 1) 0 := words bad unit

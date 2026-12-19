@@ -1,6 +1,6 @@
 # engram-lang plan
 
-Slice S6, 2026-12-19. USER marks a requirement or a user choice.
+Slice S7, 2026-12-19. USER marks a requirement or a user choice.
 Section 1 records the answers. The other design choices are proposals.
 
 ## 1. Requirements and fixed choices
@@ -210,8 +210,15 @@ its own frozen C predictor. Keep the declared body header and observed
 history in order. Check the signed Gram triple, boundary ties and
 rational votes. The memory has its own schema. Retain the S5 index
 and model bytes. Reopen and reproduce every row before publication.
-Only the whole program check decides membership. S7 still owes
-the complete decoding law, including the D9 example.
+Only the whole program check decides membership.
+
+S7 builds the [reference decoder](DECODE.md) into the guest. The
+[D9 laws](../test/engram/d9.lang) check all 31 toy words. Two words
+pass. The exact result on f, g and log is (1/4, 3/4, 0). On generated
+models keep up to two further tokens. Include end at every depth.
+Recheck each file or store filling. Keep legality separate from mass.
+Compare every total and branch with a direct bounded word sum.
+Replay the versioned decoder fields and retain closed observations.
 
 These are target contracts. [The S1 probe](../probe/CAPABILITY.md)
 found that stock llama.cpp build 12774 accepted extra metadata but
@@ -252,7 +259,7 @@ the unused key tensor. Never silently downgrade an exact target.
 | S4 | [Checked finite observational quotients, cell presentations and duals](CELLS.md). |
 | S5 | [GGUF reader, writer, validation and semantic index](GGUF.md). |
 | S6 | [Memory, frozen C forward evaluation, integer keys and the Gram law](MEMORY.md). |
-| S7 | Decoding specification and the exact reference decoder. First test: the worked example of the design, result (1/4, 3/4, 0). |
+| S7 | [Exact reference decoder](DECODE.md), typed admissibility and D9. |
 | S8 | llama.cpp native target and sidecar target. |
 | S9 | Ollama bundle and stock-runtime target. |
 | S10 | Compile, decode and fixture forward proofs with a FRI STARK. |

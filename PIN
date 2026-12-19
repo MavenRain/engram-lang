@@ -70,3 +70,13 @@ Exact replay checks the binary64 observations on this host.
 Key I32[32], scale 256, halves away from zero, magnitude <= 8191.
 See docs/MEMORY.md for the complete feature identity and policy.
 See docs/VALIDATION.md for the independent checks and limits.
+
+S7 exact reference decoder on 2026-12-19
+Base fdf78ad7a6595f2a68ad40f31841049c54019fbe
+Keep the S6 profile, host flags, libraries and forward evaluation.
+Decode schema 1 uses exact-complete-words-v1. No new dependency.
+Keep the definition, index and memory encodings at version 1.
+Use the S6 ring, policy and separate end. Bind B, k and reduced alpha.
+Limit the fixture to two remaining tokens and 256 positions with BOS.
+Check rational limbs up to 1024 bits. Guest Q still has Nat limbs.
+See docs/DECODE.md and docs/VALIDATION.md.

@@ -1,0 +1,28 @@
+-- With no letters, only end is possible at any finite budget.
+def Only : Type 0 := A Empty
+def chooseEnd : Only -> Q := fun (a : Only) => rat 1 1
+def only : Unit -> Prod Bool (Prod (Only -> Q) (Empty -> Unit)) :=
+  fun (u : Unit) => pair true (pair chooseEnd absurd)
+def root : Series Empty 4096 := words only unit
+def answer : Type 0 := Prod (Only -> E) (Sum Unit (Sum Unit (Only -> Q)))
+def oracle : Path (Prod E (Prod answer (Series Empty 4096)))
+  (pair (tot root) (pair (step root) (emit root)))
+  (pair (gate true)
+    (pair (pair (fun (a : Only) => gate true) (inr (inr chooseEnd))) root)) := refl
+
+-- There are 63 legal words. Every end factor is zero.
+def Act : Type 0 := A Unit
+def keepGoing : Act -> Q := fun (a : Act) =>
+  either (fun (t : Unit) => rat 1 1) (fun (u : Unit) => rat 0 1) a
+def neverEnd : Unit -> Prod Bool (Prod (Act -> Q) (Unit -> Unit)) :=
+  fun (u : Unit) => pair true (pair keepGoing (fun (t : Unit) => t))
+def limit : Series Unit 62 := words neverEnd unit
+def zero : E := score (rat 0 1)
+def Report : Type 0 := Prod (Act -> E) (Sum Unit (Sum Unit (Act -> Q)))
+def atLimit : Path (Prod E Report) (pair (tot limit) (step limit))
+  (pair zero (pair (fun (a : Act) => zero) (inr (inl unit)))) := refl
+def maximum : Fin 62 -> Unit := fun (i : Fin 62) => unit
+def beyond : Fin 63 -> Unit := fun (i : Fin 63) => unit
+def edges : Path (Prod E E)
+  (pair (Series.at limit maximum) (Series.at limit beyond))
+  (pair zero (gate false)) := refl

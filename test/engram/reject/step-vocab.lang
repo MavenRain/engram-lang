@@ -1,0 +1,5 @@
+def sentinel : Bool := true
+def closeHere : Unit -> Prod E (Fin 64 -> Unit) :=
+  fun (u : Unit) => pair (gate true) (fun (t : Fin 64) => unit)
+def s : Series (Fin 64) 0 := unfold closeHere unit
+def wrong : E := (first (step s)) end

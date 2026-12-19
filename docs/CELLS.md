@@ -3,6 +3,9 @@
 S4, 2026-12-18. See [SPEC section 4](../SPEC.md#4-structures-and-finite-observations)
 and the [finite kernel](KERNEL.md). All examples use `build/engram`.
 The kit driver has a different language.
+The [exact decoder](DECODE.md#guest-observations) uses this series
+representation for the guest. The separate model search uses the same
+coefficient rules with a larger bounded table.
 
 ## Observe a quotient
 
