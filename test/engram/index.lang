@@ -1,0 +1,40 @@
+-- Distinct symbols can share content. A local can hide a global.
+def choice : Bool := true
+def twin : Bool := true
+def use : Prod Bool Bool := pair choice twin
+def shadow : Bool -> Bool := fun (choice : Bool) => choice
+def retain : Bool -> Bool := fun (choice : Bool) => twin
+def sibling : Prod (Bool -> Bool) (Bool -> Bool) :=
+  pair (fun (t : Bool) => t) (fun (t : Bool) => boolIf t false true)
+def observed : Prod (Prod Bool Bool) (Prod Bool Bool) :=
+  pair (pair (shadow false) (retain false))
+    (pair ((first sibling) true) ((second sibling) true))
+def localLaw : Path (Prod (Prod Bool Bool) (Prod Bool Bool)) observed
+  (pair (pair false true) (pair true false)) := refl
+def witnessLaw : Path (Prod Bool Bool) use (pair choice choice) := refl
+def evidence : Sigma (p : Prod Bool Bool) (Path (Prod Bool Bool) p use) :=
+  pack use witnessLaw
+def duplicate : Sigma (p : Prod Bool Bool) (Path (Prod Bool Bool) p use) :=
+  pack use refl
+def repeated : Path (Prod Bool Bool) (witness evidence) (witness duplicate) := refl
+def Slot : Type 0 := Fin 3
+def cell : Slot := 2
+def guarded : Sigma (i : Slot) (Path Slot i cell) := pack cell refl
+def whole : Prod Nat (Prod Slot Unit) :=
+  pair 18446744073709551615 (pair (witness guarded) unit)
+def exact : Q := rat 21 63
+def zero : E := score (rat 0 3)
+def dead : E := gate false
+def token : A Bool := inl false
+def stop : A Bool := end
+def flags : Prod E (Prod E E) := pair (score exact) (pair zero dead)
+def weights : Path (Prod E (Prod E E)) flags
+  (pair (score (rat 1 3)) (pair (score (rat 0 1)) (gate false))) := refl
+def leftProof : Sum (Trunc Bool) (Path Bool choice true) := inl (squash false)
+def rightProof : Sum (Trunc Bool) (Path Bool choice true) := inr refl
+def kept : Prod Bool (Trunc Bool) := pair true (squash false)
+def hidden : Trunc Bool := squash true
+def higher : Sum Unit (Bool -> Bool) := inl unit
+def transportId : Path (Type 0) Bool Bool := refl
+def guardedCode : Prod Bool (Path (Type 0) Bool Bool) := pair true transportId
+def trace : Exec 0 0 := close

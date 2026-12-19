@@ -1,0 +1,2 @@
+def sentinel : Bool := true
+def invalid : Sigma (bit : Bool) (Path Bool bit false) := pack sentinel refl

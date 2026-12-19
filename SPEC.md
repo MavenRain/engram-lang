@@ -1,10 +1,11 @@
 # engram-lang specification
 
-S4, 2026-12-18. This is the language contract. The [kernel](docs/KERNEL.md)
+S5, 2026-12-18. This is the language contract. The [kernel](docs/KERNEL.md)
 and [cell rules](docs/CELLS.md) implement a finite fragment of sections
 2-6. The [store](docs/STORE.md) implements the database rules in section 8.
-Model compilation and decoding are planned. The kit sample and stock
-llama.cpp probes remain independent.
+The [GGUF implementation](docs/GGUF.md) covers a base and its semantic
+index in sections 7 and 8. Memory and decoding are planned. The kit
+sample and stock llama.cpp probes remain independent.
 
 ## 1. Purpose
 
@@ -397,7 +398,29 @@ obligations, relations and proof identities in the index. Erase checked
 proof witnesses from values. Retain all observable tags and weights.
 Functions and universe codes have no instance bytes.
 
-The following is the proposed S5-S9 file contract. All memory-bearing
+S5 implements the [file, index, value, identity and validation
+judgments](docs/GGUF.md). The input is a checked source sequence or a
+frozen store snapshot. The output is a combined file for the generated
+F32 model. Require the base and the expected world for each use.
+No open site or prediction is certified by this step.
+
+Keep binding IDs and live links distinct from content keys. Use source
+order in a file and binding ID order in a store. Visit dependencies
+before their users. Compare every occurrence in type and body order.
+Resolve a local by its enclosing binders and its location in that
+declaration. Record its display name separately from the canonical term.
+A pin supplies checked content without a live binding for each child.
+A path's signature states its obligation. The full declaration key
+identifies the evidence. Reconstruct the caller relation from the slots.
+Check presentations, descent, series and their laws on replay.
+
+Only data in the [value fragment](docs/GGUF.md#v-instance-bytes)
+has bytes. Check all alternatives and fibers. Preserve finite bounds,
+sum tags, legality and exact reduced weights. A bare proof, class,
+series, state, pointer or private rank has no instance representation.
+Erasure cannot exempt a witness from checking.
+
+The following contract covers S5 through S9. All memory-bearing
 targets store vector components in extra tensors. All other additions
 use versioned GGUF metadata. Base tensor names, types, shapes and bytes
 are invariant. Their offsets may move in a combined file.
@@ -411,10 +434,11 @@ are invariant. Their offsets may move in a combined file.
 | `engram.decode.*` | Record the ring and dimension, kernel, prior, k, ties, eligibility, admissibility, budget and law. Use exact rational parameters. |
 | Sidecar | Bind to the digest of every byte of the base file. Refuse an absent or mismatched base. |
 
-For a first encoding use GGUF v3, little-endian fixed-width fields and
-length-delimited byte arrays for structured records. Use signed I32
-only when all components fit. Reject unsupported widths. Final byte
-schemas and numeric conventions need S5-S7 round trips (O3).
+Index schema 1 uses little-endian GGUF v3. Require fixed-width fields
+and length-delimited records in U8 arrays. Keep the inner definition
+frame at version 1. For memory keys use signed I32 only when all
+components fit. Reject unsupported widths. The memory and decoding
+fields need their own S6 and S7 round trips (O3).
 
 | Target | Package and contract |
 |---|---|
@@ -439,8 +463,8 @@ A failed exact target build must not silently produce a stock target.
 
 [PIN](PIN) identifies the host and the tested loader.
 [CAPABILITY.md](probe/CAPABILITY.md) sections 1-10 describe the kit.
-Sections 11-12 give the GGUF results. The kit writes Wasm. The planned
-compiler must write GGUF. Before release, reopen each package, check
+Sections 11-12 give the GGUF results. The kit writes Wasm. The guest
+writer emits GGUF. Before release, reopen each package, check
 its schema, offsets, alignment, counts, identity and base bytes, then
 compare its observations with the reference on fixtures. Verify the
 stock warning and grammar bound separately. Publish only a complete,
@@ -452,9 +476,18 @@ arithmetic bound, select a total representation or refuse. Require
 successful results from evaluation and emission, including proof
 computations. A process exit code alone cannot certify safety.
 
-The guest kernel has no lowering command. Its evaluator uses
-a checked finite result and a bounded arithmetic plan. The kit
-evaluator and Wasm writer remain available only for kit input.
+The guest evaluator uses a checked finite result and a bounded
+arithmetic plan. The kit evaluator and Wasm writer take only kit input.
+
+For S5 validate metadata, descriptors, alignment, finite values and
+bounds before using a base. Reject unsupported models. Reserve
+`engram.*`. Require exactly the index entries of schema 1 in the
+result. Check both data starts and every tensor byte. Recompute each
+identity. Validate against the checked world. Reparse the restored
+terms and rerun the rules in dependency order. Compare signatures,
+scopes, links, keys, instances and observations. A file that is valid
+GGUF alone may still fail. Finish and reopen a private output before
+publishing a new name. Never overwrite an input or a previous result.
 
 Keep typed, resolved, checked definitions in one portable SQLite file.
 Use all 64 bytes of SHA3-512 over a domain tag, schema version and
@@ -498,7 +531,7 @@ details remain open.
 |---|---|
 | O1 | S2 and S4 check finite cubical paths, directed budgets and indexed descent for the stated presentations. General higher quotients, arbitrary varying presentations and a mechanized soundness proof remain open. |
 | O2 | S2 checks termination, coverage and bounds in its fragment. Recheck those obligations for each extension and before any lowering. The kit has runtime tree and closure limits. |
-| O3 | S5-S7 must pin layouts, supported model families, resource caps, feature extraction, scale, rounding ties and exact arithmetic. Probe-forced. A 64 MiB success gives no general size limit. |
+| O3 | S5 fixes one F32 profile, file limits and the index layout. S6 and S7 must pin memory and decoder fields, feature extraction, scale, rounding ties and exact arithmetic. A 64 MiB probe gives no general size limit. |
 | O4 | S8-S9 must test a checked base view, direct native use, sidecar identity, the proxy and stock grammar coverage. Probe-forced. Extra tensors fail on the measured loader. |
 | O5 | S10 must specify the proof relation, parameters, leakage and security argument for the exact construction. |
 
@@ -511,7 +544,7 @@ details remain open.
 | S2 | Cubical kernel and refusal of unsafe programs. |
 | S3 | Hashed definitions, transactions, queries and imports. |
 | S4 | [Checked finite observational quotients and their duals](docs/CELLS.md). |
-| S5 | GGUF input and output, validation and semantic index. |
+| S5 | [GGUF input and output, validation and semantic index](docs/GGUF.md). |
 | S6 | Memory, frozen C forward evaluation, keys and Gram law. |
 | S7 | Exact decoder, admissibility and D9 oracle. |
 | S8 | Native sampler and sidecar. |
@@ -521,5 +554,6 @@ details remain open.
 | S12 | Discovery and paid service, subject to separate approval. |
 
 2026-12-18. S1 specifies the work. S2 checks the finite fragment.
-S3 stores and updates its definitions. See [STATUS](docs/STATUS.md) and [VALIDATION](docs/VALIDATION.md) for the
-boundary of the measurements.
+S3 stores and updates its definitions. S4 checks finite cells. S5
+replays them from an index. See [STATUS](docs/STATUS.md) and
+[VALIDATION](docs/VALIDATION.md) for the boundary of the measurements.

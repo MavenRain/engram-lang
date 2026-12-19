@@ -1,5 +1,6 @@
 #include "kernel.h"
 #include "canon.h"
+#include "gguf.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -102,13 +103,19 @@ int main(int argc, char **argv)
     int eval = argc >= 4 && is(argv[1], "eval");
     int hash = argc == 3 && is(argv[1], "hash");
     int db = argc >= 4 && is(argv[1], "--db");
-    if (!check && !eval && !hash && !db)
-        problem("USAGE", "expected check FILE, hash FILE, eval FILE NAME [ARGS...] or --db DB COMMAND");
+    int gguf = argc >= 2 && is(argv[1], "gguf");
+    if (!check && !eval && !hash && !db && !gguf)
+        problem("USAGE", "expected check FILE, hash FILE, eval FILE NAME [ARGS...], "
+                "gguf COMMAND or --db DB COMMAND");
     file_name = argv[2];
     arena = calloc(1, ARENA_BYTES);
     if (!arena)
         unknown("cannot allocate checker arena");
-    if (db) {
+    if (gguf) {
+        gguf_command(NULL, argc - 2, argv + 2);
+    } else if (db && is(argv[3], "gguf")) {
+        gguf_command(argv[2], argc - 4, argv + 4);
+    } else if (db) {
         store_command(argv[2], argc - 3, argv + 3);
     } else {
         parse(read_source());

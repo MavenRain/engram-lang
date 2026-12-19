@@ -1,0 +1,326 @@
+#define _POSIX_C_SOURCE 200809L
+#include "gguf.h"
+#include <errno.h>
+#include <fcntl.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#define STRING_LIMIT 65536u
+#define ARRAY_LIMIT 65536u
+#define ARRAY_WORK 131072u
+
+static Slice read_regular(const char *path)
+{
+    struct stat st;
+    unsigned char *buf, extra;
+    ssize_t n;
+    size_t size, done = 0;
+    int fd = open(path, O_RDONLY | O_NONBLOCK);
+    if (fd < 0 || fstat(fd, &st) || !S_ISREG(st.st_mode))
+        problem("GGUF_IO", "expected a readable regular file");
+    if (st.st_size < 0 || (uint64_t)st.st_size > GG_FILE_LIMIT)
+        problem("GGUF_SIZE", "file exceeds %u bytes", GG_FILE_LIMIT);
+    size = (size_t)st.st_size;
+    buf = allocate(size + 1, 1);
+    while (done < size) {
+        n = read(fd, buf + done, size - done);
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) problem("GGUF_IO", "incomplete read at byte %zu", done);
+        done += (size_t)n;
+    }
+    do {
+        n = read(fd, &extra, 1);
+    } while (n < 0 && errno == EINTR);
+    if (close(fd) || n != 0) problem("GGUF_IO", "read error or file grew");
+    return (Slice){buf, size};
+}
+
+Slice take(Reader *r, size_t n)
+{
+    Slice result;
+    if (n > r->bytes.size - r->pos)
+        problem(r->code, "need %zu bytes at byte %zu, have %zu",
+                n, r->pos, r->bytes.size - r->pos);
+    result.data = r->bytes.data + r->pos;
+    result.size = n;
+    r->pos += n;
+    return result;
+}
+
+uint32_t little32(const unsigned char *p)
+{
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) |
+           ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+}
+
+uint32_t read32(Reader *r)
+{
+    return little32(take(r, 4).data);
+}
+
+uint64_t read64(Reader *r)
+{
+    const unsigned char *p = take(r, 8).data;
+    return (uint64_t)little32(p) | ((uint64_t)little32(p + 4) << 32);
+}
+
+int same_bytes(Slice a, Slice b)
+{
+    return a.size == b.size && (!a.size || !memcmp(a.data, b.data, a.size));
+}
+
+int is_text(Slice a, const char *s)
+{
+    return same_bytes(a, (Slice){(const unsigned char *)s, strlen(s)});
+}
+
+size_t aligned_size(size_t n, size_t alignment)
+{
+    size_t mask = alignment - 1;
+    if (n > GG_FILE_LIMIT || mask > SIZE_MAX - n)
+        problem("GGUF_SIZE", "cannot align byte %zu", n);
+    return (n + mask) & ~mask;
+}
+
+static void padding(Reader *r, size_t alignment)
+{
+    size_t i;
+    Slice pad = take(r, aligned_size(r->pos, alignment) - r->pos);
+    for (i = 0; i < pad.size; ++i)
+        if (pad.data[i])
+            problem("GGUF_PADDING", "nonzero padding at byte %zu", r->pos - pad.size + i);
+}
+
+/* Canonical UTF-8. Check the second byte against the leading byte
+   before consuming the rest of a multibyte scalar. */
+static int utf8(Slice s)
+{
+    size_t i = 0;
+    while (i < s.size) {
+        unsigned a = s.data[i++], b;
+        size_t more_bytes;
+        if (!a || a > 0xf4) return 0;
+        if (a < 0x80) continue;
+        if (a < 0xc2) return 0;
+        more_bytes = a < 0xe0 ? 1u : a < 0xf0 ? 2u : 3u;
+        if (more_bytes > s.size - i) return 0;
+        b = s.data[i];
+        if ((a == 0xe0 && b < 0xa0) || (a == 0xed && b >= 0xa0) ||
+            (a == 0xf0 && b < 0x90) || (a == 0xf4 && b >= 0x90)) return 0;
+        while (more_bytes) {
+            if ((s.data[i++] & 0xc0) != 0x80) return 0;
+            --more_bytes;
+        }
+    }
+    return 1;
+}
+
+static Slice string_field(Reader *r, size_t limit)
+{
+    uint64_t n = read64(r);
+    Slice s;
+    if (n > limit)
+        problem("GGUF_STRING", "string length at byte %zu exceeds %zu", r->pos - 8, limit);
+    s = take(r, (size_t)n);
+    if (!utf8(s)) problem("GGUF_STRING", "invalid UTF-8 or NUL at byte %zu", r->pos - s.size);
+    return s;
+}
+
+static void read_name(Reader *r, char *out, size_t capacity, int reserved)
+{
+    Slice s = string_field(r, capacity - 1);
+    size_t i;
+    int empty = 1;
+    for (i = 0; i < s.size; ++i) {
+        unsigned c = s.data[i];
+        if (c == '.') {
+            if (empty) problem("GGUF_NAME", "empty name component at byte %zu", r->pos - s.size + i);
+            empty = 1;
+            continue;
+        }
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+              (c >= '0' && c <= '9') || c == '_' || c == '-'))
+            problem("GGUF_NAME", "invalid name byte at %zu", r->pos - s.size + i);
+        empty = 0;
+    }
+    if (empty) problem("GGUF_NAME", "empty name component ending at byte %zu", r->pos);
+    memcpy(out, s.data, s.size);
+    out[s.size] = 0;
+    if (reserved && (is(out, "engram") || !strncmp(out, "engram.", 7)))
+        problem("GGUF_RESERVED", "reserved name '%s'", out);
+}
+
+static void finite_f32(Slice s, const char *name)
+{
+    size_t i;
+    for (i = 0; i < s.size; i += 4)
+        if ((little32(s.data + i) & 0x7f800000u) == 0x7f800000u)
+            problem("GGUF_FLOAT", "nonfinite F32 at '%s' element %zu", name, i / 4);
+}
+
+static Slice values(Reader *r, uint32_t tag, size_t n, const char *name)
+{
+    static const unsigned widths[] = {1, 1, 2, 2, 4, 4, 4, 1, 8, 0, 8, 8, 8};
+    size_t i, start = r->pos;
+    Slice v;
+    if (tag > GG_F64 || tag == GG_ARRAY)
+        problem("GGUF_TAG", "unsupported element tag %u for '%s'", (unsigned)tag, name);
+    if (n > (r->bytes.size - start) / widths[tag])
+        problem(r->code, "truncated '%s' at byte %zu", name, start);
+    if (tag == GG_STRING) {
+        for (i = 0; i < n; ++i) (void)string_field(r, STRING_LIMIT);
+        return (Slice){r->bytes.data + start, r->pos - start};
+    }
+    v = take(r, n * widths[tag]);
+    if (tag == GG_BOOL) {
+        for (i = 0; i < n; ++i)
+            if (v.data[i] > 1)
+                problem("GGUF_BOOL", "invalid boolean at '%s' element %zu", name, i);
+    } else if (tag == GG_F32) {
+        finite_f32(v, name);
+    } else if (tag == GG_F64) {
+        for (i = 0; i < n; ++i)
+            if ((little32(v.data + 8*i + 4) & 0x7ff00000u) == 0x7ff00000u)
+                problem("GGUF_FLOAT", "nonfinite F64 at '%s' element %zu", name, i);
+    }
+    return v;
+}
+
+static void metadata(Reader *r, GGUF *f, size_t i, size_t base_count)
+{
+    Metadata *m = &f->meta[i];
+    size_t j, start = r->pos;
+    read_name(r, m->name, sizeof m->name, i < base_count);
+    for (j = 0; j < i; ++j)
+        if (is(f->meta[j].name, m->name))
+            problem("GGUF_DUPLICATE", "duplicate key '%s'", m->name);
+    m->tag = read32(r);
+    if (m->tag == GG_STRING) {
+        m->value = string_field(r, STRING_LIMIT);
+    } else if (m->tag == GG_ARRAY) {
+        uint64_t count;
+        m->element = read32(r);
+        count = read64(r);
+        if (m->element == GG_U8 || m->element == GG_I8) {
+            if (count > GG_TABLE_LIMIT)
+                problem("GGUF_COUNT", "byte array '%s' exceeds %u", m->name, GG_TABLE_LIMIT);
+        } else {
+            if (count > ARRAY_LIMIT || count > ARRAY_WORK - f->array_work)
+                problem("GGUF_WORK", "array budget exceeded at '%s'", m->name);
+            f->array_work += (size_t)count;
+        }
+        m->count = (size_t)count;
+        m->value = values(r, m->element, m->count, m->name);
+    } else {
+        m->value = values(r, m->tag, 1, m->name);
+    }
+    m->raw = (Slice){r->bytes.data + start, r->pos - start};
+    if (is(m->name, "general.alignment")) {
+        if (i >= base_count || m->tag != GG_U32)
+            problem("GGUF_ALIGNMENT", "alignment must be a base U32");
+        f->alignment = little32(m->value.data);
+        if (f->alignment < 8 || f->alignment > 128 || (f->alignment & (f->alignment - 1)))
+            problem("GGUF_ALIGNMENT", "expected a power of two from 8 through 128");
+    }
+}
+
+const Metadata *require_meta(const GGUF *f, const char *name, uint32_t tag)
+{
+    size_t i;
+    for (i = 0; i < f->nmeta; ++i) {
+        const Metadata *m = &f->meta[i];
+        if (!is(name, m->name)) continue;
+        if (m->tag != tag)
+            problem("GGUF_TYPE", "key '%s' must have tag %u", name, (unsigned)tag);
+        return m;
+    }
+    problem("GGUF_MISSING", "missing '%s'", name);
+    return NULL;
+}
+
+static void descriptor(Reader *r, GGUF *f, size_t i)
+{
+    Tensor *t = &f->tensor[i];
+    size_t j, elements = 1;
+    uint64_t offset;
+    read_name(r, t->name, sizeof t->name, 1);
+    for (j = 0; j < i; ++j)
+        if (is(f->tensor[j].name, t->name))
+            problem("GGUF_DUPLICATE", "duplicate tensor '%s'", t->name);
+    t->rank = read32(r);
+    if (!t->rank || t->rank > 4)
+        problem("GGUF_RANK", "invalid rank for '%s'", t->name);
+    for (j = 0; j < t->rank; ++j) {
+        t->axis[j] = read64(r);
+        if (!t->axis[j] || t->axis[j] > GG_FILE_LIMIT / elements)
+            problem("GGUF_EXTENT", "invalid extent %zu for '%s'", j, t->name);
+        elements *= (size_t)t->axis[j];
+    }
+    if (read32(r) != 0)
+        problem("GGUF_BLOCK", "only one-element F32 blocks supported for '%s'", t->name);
+    if (elements > GG_FILE_LIMIT / 4)
+        problem("GGUF_EXTENT", "F32 byte count too large for '%s'", t->name);
+    t->size = elements * 4;
+    offset = read64(r);
+    /* An offset is relative to the data section. Validate the actual
+       range there, after the entire directory and padding are present. */
+    if (offset > GG_FILE_LIMIT || offset % f->alignment)
+        problem("GGUF_OFFSET", "out of range or unaligned offset for '%s'", t->name);
+    t->offset = (size_t)offset;
+}
+
+static void tensor_bytes(Reader *r, GGUF *f)
+{
+    size_t start, i;
+    padding(r, f->alignment);
+    start = r->pos;
+    for (i = 0; i < f->ntensor; ++i) {
+        const Tensor *t = &f->tensor[i];
+        size_t expected = r->pos - start;
+        if (t->offset < expected)
+            problem("GGUF_OVERLAP", "overlap at tensor '%s'", t->name);
+        if (t->offset != expected)
+            problem("GGUF_OFFSET", "expected offset %zu for '%s'", expected, t->name);
+        if (t->size > r->bytes.size - r->pos)
+            problem("GGUF_TRUNCATED", "incomplete tensor '%s' at byte %zu", t->name, r->pos);
+        finite_f32(take(r, t->size), t->name);
+        padding(r, f->alignment);
+    }
+    if (r->pos != r->bytes.size)
+        problem("GGUF_TRAILING", "unexpected bytes after offset %zu", r->pos);
+    f->data = (Slice){r->bytes.data + start, r->pos - start};
+}
+
+GGUF *read_gguf(const char *path, int indexed)
+{
+    GGUF *f = allocate(1, sizeof(GGUF));
+    uint64_t tensors, entries;
+    size_t i, start, base_count, extra = indexed ? GG_INDEX_KEYS : 0;
+    Reader r;
+    file_name = path;
+    def_name = NULL;
+    location = NULL;
+    f->file = read_regular(path);
+    r = (Reader){f->file, 0, "GGUF_TRUNCATED"};
+    if (!is_text(take(&r, 4), "GGUF")) problem("GGUF_MAGIC", "expected GGUF");
+    if (read32(&r) != 3) problem("GGUF_VERSION", "expected little-endian version 3");
+    tensors = read64(&r);
+    entries = read64(&r);
+    if (!tensors || tensors > GG_TENSOR_LIMIT)
+        problem("GGUF_COUNT", "expected 1 to %u tensors", GG_TENSOR_LIMIT);
+    if (entries <= extra || entries > GG_META_LIMIT + extra)
+        problem("GGUF_COUNT", "expected 1 to %u base keys and %zu additions",
+                GG_META_LIMIT, extra);
+    f->ntensor = (size_t)tensors;
+    f->nmeta = (size_t)entries;
+    f->alignment = 32;
+    base_count = f->nmeta - extra;
+    for (i = 0; i < f->nmeta; ++i) metadata(&r, f, i, base_count);
+    start = r.pos;
+    for (i = 0; i < f->ntensor; ++i) descriptor(&r, f, i);
+    f->descriptors = (Slice){r.bytes.data + start, r.pos - start};
+    check_model(f, base_count);
+    tensor_bytes(&r, f);
+    return f;
+}

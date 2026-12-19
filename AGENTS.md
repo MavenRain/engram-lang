@@ -5,10 +5,10 @@ work that is planned.
 
 ## State
 
-S4 checks cell presentations, descent and bounded series in the finite
-kernel. Use `build/engram` for guest programs and the SQLite store.
-The separate `build/langc` runs the kit sample.
-It accepts a function that can trap. Neither tool emits GGUF yet.
+S5 writes a checked semantic index to a GGUF fixture. Use
+`build/engram` for the finite kernel, SQLite store and GGUF commands.
+The separate `build/langc` runs the kit sample. It accepts a function
+that can trap. Keep its overflow probe separate from guest checks.
 
 ## Commands that work now
 
@@ -22,6 +22,10 @@ It accepts a function that can trap. Neither tool emits GGUF yet.
 | `build/engram --db DB add FILE` | Commits one checked update. |
 | `build/engram --db DB check` | Rechecks current bindings and their dependencies. |
 | `build/engram --db DB query name NAME` | Returns a full SHA3-512 key. |
+| `build/engram gguf check BASE` | Validates the small F32 base profile. |
+| `build/engram gguf write BASE FILE NEW` | Reopens and checks a new package before publication. |
+| `build/engram gguf verify BASE FILE PACK` | Rechecks the frozen file and compares the whole package. |
+| `build/engram --db DB gguf facts BASE PACK NAME` | Reads the checked scope, slots and evidence of a binding. |
 | `make check` | Runs the kit gate. Exit 0 is a pass. |
 
 Use tcc, cc, SQLite 3.37 or newer with headers, node, wasm-validate
@@ -30,8 +34,8 @@ and wasm-objdump. `PIN` gives the versions.
 ## Commands that do not exist yet
 
 `langc fmt`, `langc check --json` and `langc mcp` for engram-lang are planned
-for slice S11. The standalone GGUF fixture writer in `probe/` is for
-loader measurements only.
+for slice S11. The fixture writer in `probe/` supplies the base for
+tests. Memory, inference, the decoder and target exports are pending.
 
 ## Where to read
 
@@ -41,6 +45,7 @@ loader measurements only.
 - `docs/KERNEL.md` gives the S2 rules, limits and command outcomes.
 - `docs/STORE.md` gives the S3 commands, checks and replay steps.
 - `docs/CELLS.md` gives the S4 rules, limits and proofs of descent.
+- `docs/GGUF.md` gives the S5 file profile, index and replay commands.
 - `probe/CAPABILITY.md`: measured host limits and GGUF loader results.
 - `docs/STATUS.md` and `docs/VALIDATION.md`: what works and the gate results.
 - `docs/host/README.md`: how to build and test the host kit.
@@ -48,7 +53,9 @@ loader measurements only.
 ## Rules for a change
 
 - Run `make check` before you propose a change.
-- Run `make check-engram` and check both guest manifests in `test/engram/`.
+- Run `make check-engram`. Check `expect.txt`, `s4.txt` and `s5.txt`
+  in `test/engram/`. The S5 manifest tests emission.
+- Generate fresh GGUF fixtures. Replay `test/gguf/` as in `docs/VALIDATION.md`.
 - Replay store edits and imports on fresh databases for store changes.
 - Check both streams and the status. Never count a crash or a timeout.
 - Write tests in the guest language.
@@ -57,9 +64,9 @@ loader measurements only.
 
 ## Planned slices
 
-`docs/PLAN.md` section 10 has the list. S5 covers GGUF reading, writing,
-validation and the semantic index. Keep the kit overflow case in
-`probe/CAPABILITY.md` section 4 separate from the guest checks.
+See `docs/PLAN.md` section 10. S6 adds memory, the project's frozen C
+forward pass, integer keys and the Gram law. S7 adds the exact oracle.
+Keep the four target contracts in `SPEC.md` section 7.
 
 ## Funding
 

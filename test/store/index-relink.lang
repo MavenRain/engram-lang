@@ -1,0 +1,2 @@
+-- Same keys in both slots. Both now follow the second binding.
+def use : Prod Bool Bool := pair twin twin

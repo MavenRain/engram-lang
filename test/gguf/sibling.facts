@@ -1,0 +1,8 @@
+binding	6	sibling	5	live	1	7	5	5
+checked	Prod	9c599eefa8571259ef47d46b6658aa8b9762219e50c4bef695cd03763860f99a858dae00a9538d1b35cc50b0af3072b50c18b14d0d3f0a7240c255c2e275d5b4
+type	Prod (Bool -> Bool) (Bool -> Bool)
+body	pair (fun (v0 : Bool) => v0) (fun (v0 : Bool) => boolIf v0 false true)
+local	1	12	0	8	14	t
+local	6	14	12	8	27	-
+local	1	16	0	8	36	t
+local	6	20	16	8	56	-

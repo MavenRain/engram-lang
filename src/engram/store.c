@@ -67,6 +67,14 @@ static void usage(void)
             "import SOURCE HASH NAME [FILE], check, eval NAME [ARGS...] or query FORM [ARG]");
 }
 
+void begin_world(const char *path, int writing, int create)
+{
+    sha3_test();
+    if (atexit(abandon_stores)) problem("DB_IO", "cannot install transaction cleanup");
+    diagnostic_context = explain;
+    open_store(&world.local, path, writing, create);
+}
+
 void store_command(const char *path, int argc, char **argv)
 {
     const char *verb;
@@ -87,10 +95,7 @@ void store_command(const char *path, int argc, char **argv)
         (is(verb, "eval") && argc >= 2) ||
         (is(verb, "query") && (argc == 2 || argc == 3))))) usage();
 
-    sha3_test();
-    if (atexit(abandon_stores)) problem("DB_IO", "cannot install transaction cleanup");
-    diagnostic_context = explain;
-    open_store(&world.local, path, writing, add || importing);
+    begin_world(path, writing, add || importing);
     if (rename_op) {
         rename_binding(argv[1], argv[2]);
     } else {

@@ -1,8 +1,9 @@
 # engram-lang status
 
-S4, 2026-12-18. TinyCC builds the [finite kernel](KERNEL.md)
-and its [SQLite store](STORE.md). The sample kit remains separate.
-There is no knowledge-augmented model yet.
+S5, 2026-12-18. TinyCC builds the [finite kernel](KERNEL.md),
+its [SQLite store](STORE.md) and the [GGUF index](GGUF.md).
+The sample kit remains separate. The guest can package compiler
+facts for a small F32 model. It cannot run a predictor yet.
 
 ## Available
 
@@ -26,6 +27,11 @@ There is no knowledge-augmented model yet.
   checked edits, rename, queries and import by hash. It copies the
   verified closure. A closed file works without its source database.
   Affected tests, contracts and proofs are ordinary guest terms.
+- `gguf check` validates a base. `gguf write` takes a whole guest
+  file or a store snapshot. It checks the dependency closure and
+  publishes a new file after replay. `verify` compares the package
+  with the expected base and world. `list`, `facts`, `value` and
+  `eval` expose the restored index and guest observations.
 - [CAPABILITY](../probe/CAPABILITY.md) records the host checks and
   reproduction steps for the standalone GGUF probes. The fixture
   writer creates tiny synthetic models for those measurements.
@@ -47,6 +53,10 @@ There is no knowledge-augmented model yet.
   process. A rename reads only the selected binding and its forward
   closure. Equality of hashes assumes collision resistance. History
   records changes. It has no signature or external trust anchor.
+- Index schema 1 accepts little-endian GGUF v3 with 12 F32 tensors
+  and the specified 264-token vocabulary. Files have at most 16 MiB.
+  Index tables have at most 8 MiB total. The file tests compare
+  independent bytes and guest results. No model server is required.
 - Stock llama.cpp build 12774 loaded the three extra metadata keys.
   A 64 MiB byte array worked. The same model with an extra I32 or F32
   tensor failed to load. The generic GGUF reader listed those tensors.
@@ -56,9 +66,10 @@ There is no knowledge-augmented model yet.
 
 ## Next
 
-S5 covers GGUF reading, writing, validation and the semantic index.
-Later slices cover memory, forward evaluation, decoding,
-packages, proofs and agent tools.
+S6 adds typed memory, the project's frozen C forward pass, fixed-point
+keys in extra tensors, exact scan and the Gram law. S7 adds the
+always-built exact decoder. S8 and S9 test the four target contracts.
+Later slices cover proofs and agent tools.
 The design equations have no machine-checked proof here.
 There is no deployed service, registry listing, price or payment.
 Discovery and paid service wait for S12 and separate approval.

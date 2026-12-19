@@ -1,0 +1,2 @@
+def sentinel : A Unit := inl unit
+def bad : Path (A Unit) sentinel end := refl

@@ -46,3 +46,15 @@ No new library. The guest limit remains 64 rows and 4000000 charges.
 Keep schema and engram.definition version 1. New terms use reserved
 heads or qualified spellings that had no valid parse before S4.
 See docs/CELLS.md and docs/VALIDATION.md.
+
+S5 GGUF and semantic index on 2026-12-18
+Base 0c925804507bfb6d838fbdfe37b1f8c8350c82b0
+Same TinyCC, Clang diagnostics, sanitizers, SQLite and OpenSSL.
+The guest still links only SQLite in addition to the system C library.
+See ggml/include/gguf.h at llama.cpp 171527522 and probe/fixture.c.
+Read little-endian GGUF v3. Index schema 1. Keep definition version 1.
+Profile llama-f32-32x1-v1 has 12 F32 tensors and 264 tokens.
+Cap files at 16 MiB and combined index tables at 8 MiB.
+Use llama-gguf only as an independent file reader in these tests.
+See docs/GGUF.md for exact wire types, settings and limits.
+See docs/VALIDATION.md for checks and fixture identities.

@@ -285,5 +285,13 @@ coalgebras, an arbitrary dependent substitution principle and a
 mechanized soundness and resource proof remain open. The finite
 observations alone give no correctness result for a complete decoder.
 
+[GGUF replay](GGUF.md) checks the presentation and every use again.
+The right action check visits every state and pair of classes. It
+computes a product row once per left operand. It computes the first
+action once per state and left operand. This lets both checks of the
+full table fit the same work budget. No rank or table enters the
+instance bytes. A checked observation can expose a Boolean, a weight
+or another first-order result.
+
 See [storage](STORE.md#s4-compatibility) for canonical identity and
 [validation](VALIDATION.md) for the cases and measured results.

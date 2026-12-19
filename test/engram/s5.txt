@@ -1,0 +1,11 @@
+index.lang OK
+reject/index-proof.lang PATH_END
+reject/index-assumption.lang NAME_UNKNOWN
+reject/index-tag.lang PATH_END
+reject/index-observation.lang PATH_END
+reject/hidden.lang ARITH_MUL
+reject/unused.lang ARITH_MUL
+reject/proof-trap.lang ARITH_ADD
+reject/cell-erase.lang REFUSE_DESCENT
+reject/proof-cell.lang ARITH_ADD
+reject/cell-cutoff.lang INCONCLUSIVE

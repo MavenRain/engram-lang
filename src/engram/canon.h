@@ -17,6 +17,13 @@ typedef struct { size_t bytes; int tokens; } ContentSize;
 void measure(ContentSize *size, const Canon *c);
 Canon canonical(Definition *d);
 Hash identify(const Canon *c, const Hash *dependencies);
+typedef struct {
+    Canon form;
+    Hash key, *dep;
+    int *target;
+} Resolved;
+
+Resolved *resolve_file(void);
 void hash_program(void);
 
 #endif

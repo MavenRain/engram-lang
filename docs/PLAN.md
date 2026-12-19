@@ -1,6 +1,6 @@
 # engram-lang plan
 
-Slice S4, 2026-12-18. USER marks a requirement or a user choice.
+Slice S5, 2026-12-18. USER marks a requirement or a user choice.
 Section 1 records the answers. The other design choices are proposals.
 
 ## 1. Requirements and fixed choices
@@ -198,6 +198,14 @@ The exact reference decoder is always built. It is the test oracle for all
 targets on small fixture models. A closed `Target` type selects the targets
 of a build.
 
+S5 implements the [checked index](GGUF.md) for the generated F32 base.
+A file or one store snapshot fixes a closed program. Keep every binding
+in predictor order. Check each dependency and proof before writing.
+Recompute the index from the requested world. Check the file again
+and replay its declarations before publishing it under a new name.
+Only closed first-order data has instance bytes. This stage supplies
+no memory, forward scores or target law.
+
 These are target contracts. [The S1 probe](../probe/CAPABILITY.md)
 found that stock llama.cpp build 12774 accepted extra metadata but
 refused an extra key tensor. Keep the tensor in memory-bearing packages.
@@ -235,8 +243,8 @@ the unused key tensor. Never silently downgrade an exact target.
 | S2 | Kernel and refusal of unsafe programs. Finite fragment in [KERNEL](KERNEL.md). |
 | S3 | [Store](STORE.md), checked transactions, queries and imports. |
 | S4 | [Checked finite observational quotients, cell presentations and duals](CELLS.md). |
-| S5 | GGUF reader and writer. Semantic index. |
-| S6 | Memory, keys and the Gram law. |
+| S5 | [GGUF reader, writer, validation and semantic index](GGUF.md). |
+| S6 | Memory, frozen C forward evaluation, integer keys and the Gram law. |
 | S7 | Decoding specification and the exact reference decoder. First test: the worked example of the design, result (1/4, 3/4, 0). |
 | S8 | llama.cpp native target and sidecar target. |
 | S9 | Ollama bundle and stock-runtime target. |
@@ -253,7 +261,8 @@ the unused key tensor. Never silently downgrade an exact target.
 3. The design says that its equations are not machine checked.
 4. A proof of a real forward pass remains outside the initial scope.
 5. A univalent cubical kernel in C is a large task.
-6. The kit writes WebAssembly. A GGUF writer must replace that writer.
+6. The kit writes WebAssembly. The guest GGUF writer accepts one small
+   model profile. More families need their own checks and replay cases.
 7. The market claims in the agent brief are not verified.
 
 ## 12. S1 question record

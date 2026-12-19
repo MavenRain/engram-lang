@@ -1,5 +1,196 @@
 # Validation
 
+## S5, 2026-12-18
+
+Use [PIN](../PIN) and the [file and index judgments](GGUF.md).
+Use new paths for tests. Keep generated bases, packages and databases
+outside the source tree or in an ignored build directory. The kit
+and the guest have separate entry points.
+
+### Before and after
+
+The first run on the S4 baseline generated the base but missed all
+17 requested guest outcomes with `USAGE`. After the first round trip,
+rechecking the largest history table exceeded the work limit. Reusing
+the state-independent products and the first action kept every triple
+check. Both passes now fit. The existing cutoff still gives no evidence.
+A full-size base exposed an unclear output error. The writer now
+measures the exact layout first and reports `GGUF_SIZE` at the output.
+
+### Gates
+
+`make build check-engram check` checked 27 positive files, ten hash
+files and strict C diagnostics. The kit passed 813 differential cases
+with zero mismatches, the review regressions and domain tests.
+The separate overflow probe still prints `trap` with exit zero on
+the bad call. The safe neighbor gives 18446744073709551615. This
+test demonstrates the kit limit. It confers no guest judgment.
+
+TinyCC and a separate Clang build with the S2 sanitizers each passed
+284 S2, 677 S3, 441 S4 and 804 S5 checks. No sanitizer diagnostic
+appeared. S3 includes the deliberate interruption. Only the subsequent
+reopen and retry check guest state. Compare exit status, stdout and
+stderr. A crash, timeout or exhausted check certifies nothing.
+
+| S5 group | Checks | Required evidence |
+|---|---:|---|
+| Emission and mutations | 145 | Fixture, [guest manifest](../test/engram/s5.txt), 126 byte rows, a short header declaring 64 tensors and direct package queries. |
+| Checked worlds | 359 | All 27 positives as files and stores. Compare 49 observations in four ways. |
+| Store changes | 121 | Rename, edits, relinks, old data, rollback, offline import, stale proof and history. |
+| Independent bytes | 65 | Directory, weights, digests, root order, repeatability, failure paths and 43 instance results. |
+| Metadata | 58 | All scalar tags, array tags and alignment. Reopen each accepted variant. |
+| Counts and work | 18 | Exact and excess key, text, entry and array limits. |
+| File and table sizes | 17 | Maximum base, maximum package and excess bytes. |
+| Restored facts | 21 | Exact closed scope and slot answers. Compare program and revision. Confirm no file after cutoff. |
+
+The S5 runs include 66 unchanged-file checks each. Their 267 GGUF
+files and 33 closed databases per build matched byte for byte. This
+includes deliberately invalid inputs. Three S3 databases record
+different generated source names. Both directions of a row comparison
+on all five tables agreed after substituting the run prefix in the
+file column. The two renamed 512-caller stores produced identical
+packages. Cross-reading one gave 515 for `caller512`.
+
+### Build and reopen
+
+Follow the [README example](../README.md#commands) with the base mode
+of [fixture.c](../probe/fixture.c). The first file below is the base.
+The second uses the exact [index source](../test/engram/index.lang).
+The third uses a new store after adding that same source once.
+
+| Input | SHA-256 of complete file |
+|---|---|
+| Base | `bcd0585f93cd9e34e33f0a1256d99566aa7e4de923a32612d15d919a80ce3f5d` |
+| File package | `b458f394b140f2d8b9660e41de72f0a261f5994d5c8f48140d21a69d53bb649f` |
+| Store package | `7e0e9fe18ca1aa5b3dbed029c18638388bb439571c3394751ef53d8b079eef2b` |
+
+```
+build/engram --db build/fresh.db add test/engram/index.lang
+build/engram --db build/fresh.db gguf write build/base.gguf build/store.gguf
+build/engram --db build/fresh.db gguf verify build/base.gguf build/store.gguf
+build/engram --db build/fresh.db gguf facts build/base.gguf build/store.gguf shadow
+build/engram --db build/fresh.db gguf eval build/base.gguf build/store.gguf observed
+```
+
+The store exposes 31 globals at this binding. File binding 4 sees
+only the first three. The binder named `choice` becomes `v0` on store
+replay. Its use still refers to location 5 in binding 4. Expect
+`((false, true), (true, false))` from both packages. Compare files
+and stores directly and after `gguf eval`. Include `full-table.lang`
+on `visit 61`. All four answers must give `(true, 61/64)`.
+
+Run `gguf write` on every row of [s5.txt](../test/engram/s5.txt).
+Use `test/engram/` as the prefix. Require exit 0 and `ok` only on
+the first row. The nine guest errors require exit 1 and their code.
+The cutoff requires exit 3 and `INCONCLUSIVE`. Require empty stdout
+on each refusal. Retest the cutoff with an absent output. It must
+stay absent. Never publish on an unused, hidden or proof failure.
+
+### Check the wire without the writer
+
+Use zero-based byte offsets with an exclusive end. The generated base
+is 116192 bytes. The file package is 130688 bytes. The generic reader
+reports GGUF v3, alignment 32, 29 keys and 12 tensors in the package.
+
+```
+llama-gguf build/example.gguf r n
+cmp build/base.gguf build/example.gguf 7264 21760
+```
+
+Compare the first 16 bytes, the new count 29 at 16, all 6549 bytes of
+base metadata at 24 and the 689 descriptor bytes moved from 6573 to
+21045. The last command checks all 108928 bytes after the two data
+starts. Re-emit to a new path and compare the entire files.
+
+Compute each SHA3-512 independently, for example with OpenSSL. Read
+64 bytes at the package offset in the left column.
+
+| Offset | Input to the hash |
+|---:|---|
+| 6706 | Every byte of the base |
+| 6816 | Base bytes from 477 to 6573 |
+| 7101 | Little-endian U32 31 and the 31 raw keys from `hash` in order |
+| 7210 | One zero byte, the raw source digest, then package bytes 13882 to 20401 and 20444 to 21045 |
+
+Compare every name and key in `gguf list` to `hash`. File and store
+have identical program bytes and different revisions.
+Compare `gguf facts` to the five `.facts` files in [test/gguf](../test/gguf).
+For [values.txt](../test/gguf/values.txt) the first field selects the
+index source or [store cells](../test/store/cells.lang) as a source
+file. The second names the binding. Require the last field as exact
+hex or the exit 2 diagnostic `NO_INSTANCE`. In particular the two
+proofs inside `evidence` and `duplicate` give the same instance. Their
+declaration keys differ. The left and right proof alternatives keep
+tags 08 and 09. A legal zero retains a one bit.
+
+### Refusals and boundaries
+
+Use a fresh copy for every row. [base.txt](../test/gguf/base.txt)
+and [tensors.txt](../test/gguf/tensors.txt) apply to the base.
+[pack.txt](../test/gguf/pack.txt) applies to the file package.
+Each row gives a label, decimal offset, hex bytes or `cut`, and
+expected result. Overwrite at that offset, append at EOF or keep
+only the bytes before a cut. Run `gguf check` on bases. Run
+`gguf verify` against the unchanged base and source on packages.
+Expect exit 2 with the stated code and empty stdout, or exit 0 with
+`ok` and empty stderr for `OK`. A 24-byte header claiming 64 tensors
+gives `GGUF_TRUNCATED` without following a tensor offset.
+
+The `pkg-twin-link` row assigns slot 0 of `use` to the other binding
+with the same key. The generic reader accepted the directory and
+read all tensors. Verification gave `INDEX_SLOT`. The same structural
+test alone cannot check a legal zero, a local use or a proof key.
+Verification against a different valid world also fails.
+
+For [extra.txt](../test/gguf/extra.txt), set the metadata count to
+19. Insert the third field as raw hex at 6573. Follow it with the
+689 descriptor bytes and the number of zero bytes in the second
+field. Append the unmodified tensor area. Require the fourth field
+as above. Write and verify the accepted bases.
+
+- Try 110 more U32 keys named `user.aa` through `user.jk` with first
+  letter a through j and second a through k. Accept 128 total keys.
+  Refuse 129. Try key sizes 127 and 128 and string sizes 65536 and 65537.
+- Add two Bool arrays with 65536 and 64744 elements. With the three
+  token arrays this fills the 131072 element budget. One more element
+  gives `GGUF_WORK`. An oversized byte array gives `GGUF_COUNT`.
+- Insert two byte arrays named `user.a` and `user.b`. Use 8388608
+  U8 zeros then 8257860 I8 zeros. The new package fills 16 MiB.
+  With 8272356 I8 zeros the base fills 16 MiB. Writing its index
+  gives `GGUF_SIZE`. Reject a file one byte over. In the file package
+  expand the object array to 8 MiB and realign. The other tables
+  then exceed the total limit. Require `INDEX_SIZE`.
+- Try a previous output, the base itself and a child of a regular
+  file as destinations. Require `GGUF_EXISTS` or `GGUF_IO` as
+  appropriate. Check the hashes of the input and previous output.
+  Inspect the directory after failure for leftover private links.
+
+### Store replay
+
+Add [base.lang](../test/store/base.lang), freeze and observe 6 for
+`quote`. A rejected edit keeps that result and package valid.
+[good.lang](../test/store/good.lang) changes the answer to 8.
+Renaming `rate` to `cost` keeps 8 and changes the revision.
+Use [index-relink.lang](../test/store/index-relink.lang) on the index
+store. The links of `use` change from 1,2 to 2,2. Refuse the old
+package. [index-edit.lang](../test/store/index-edit.lang) must
+fail at `localLaw` and preserve the new state.
+
+Import `selected` from the cell store as `transferred` with
+[cell-import.lang](../test/store/cell-import.lang). Move the
+closed donor offline. Verify and re-emit. Require identical package
+bytes and `(true, (true, 1/3))`. On separate disposable databases
+change the initial transaction number, delete a live link, remove a
+hidden reference and drop a proof dependency. Expect `DB_HISTORY`,
+`DB_LINK`, `DB_REFS` and `DB_REFS` respectively. Check rollback,
+integrity and foreign keys before deliberate damage. Reopen unmodified
+S3 and S4 data too. The checked results for `paid` and the scale
+example remain 7 and `((true, 1/8), ((true, 0/1), (false, 0/1)))`.
+
+These checks cover closed declarations, their relations and selected
+observations. They do not establish the open-site law, model behavior,
+Gram law, exact decoder or target compatibility.
+
 ## S4, 2026-12-18
 
 Use [PIN](../PIN), [the cell guide](CELLS.md) and the

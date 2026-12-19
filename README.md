@@ -11,20 +11,19 @@ positive probability only to continuations that the compiler can accept.
 
 ## State
 
-S4 checks [word and bag quotients](docs/CELLS.md), indexed folds and
-bounded series. It compares histories by future outputs or by all
-left and right contexts. It stores checked definitions in
-[one SQLite file](docs/STORE.md).
-The [finite kernel](docs/KERNEL.md) computes transport along paths
-and refuses arithmetic that could overflow. The checker runs affected
-proofs before an edit can commit. The kit and GGUF probes remain
-separate. The compiler cannot yet produce an augmented model. See
-[status](docs/STATUS.md) and [the specification](SPEC.md).
+S5 writes a [semantic index](docs/GGUF.md) to a small F32 GGUF.
+Use a source file or a checked [SQLite store](docs/STORE.md).
+The [finite kernel](docs/KERNEL.md) checks the whole program, including
+proofs, [quotients and bounded series](docs/CELLS.md). It rechecks the
+restored declarations before publishing a new file. The original tensor
+bytes are unchanged. Memory, inference and decoding are still planned.
+See [status](docs/STATUS.md) and [the specification](SPEC.md).
 
 ## When to use engram-lang
 
 | Task | Use |
 |---|---|
+| Inspect checked declarations in the generated GGUF fixture | `build/engram gguf facts` |
 | Add compiler facts and example memory to a frozen model, with no training | engram-lang (planned) |
 | Decode only well-typed completions, with an exact probability law | engram-lang (planned) |
 | Change the weights of a model | A training tool. engram-lang keeps the base tensors. |
@@ -82,6 +81,22 @@ build/engram --db build/shop.db eval quote
 
 See [the store guide](docs/STORE.md) for edits, rollback and imports.
 
+Try a fresh GGUF example. Use unused file names under `build/`.
+
+```
+tcc -std=c99 -Wall -Werror -o build/fixture probe/fixture.c
+build/fixture base build/base.gguf
+build/engram gguf check build/base.gguf
+build/engram gguf write build/base.gguf test/engram/index.lang build/example.gguf
+build/engram gguf verify build/base.gguf test/engram/index.lang build/example.gguf
+build/engram gguf facts build/base.gguf test/engram/index.lang build/example.gguf use
+build/engram gguf eval build/base.gguf test/engram/index.lang build/example.gguf flags
+```
+
+The two slots of `use` link to distinct bindings with the same content.
+The last line prints `((true, 1/3), ((true, 0/1), (false, 0/1)))`.
+The [GGUF guide](docs/GGUF.md) gives the profile and limits.
+
 ## Layout
 
 - `design/DESIGN.md`: the design, "Typed completion as a weighted language".
@@ -91,8 +106,9 @@ See [the store guide](docs/STORE.md) for edits, rollback and imports.
 - `SPEC.md`: the language contract and the mapping of the kit formers.
 - `formers/`: the host kit reference.
 - `probe/CAPABILITY.md`: host and GGUF measurements and reproduction steps.
-- `src/engram/` holds the guest checker and store.
+- `src/engram/` holds the guest checker, store and GGUF code.
 - `test/engram/` and `test/store/` hold guest cases.
+- `test/gguf/` holds file mutations and expected index observations.
 - The rest of `src/` and `test/`, plus `domain/` and `examples/`, hold the kit.
 
 ## Funding

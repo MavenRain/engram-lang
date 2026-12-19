@@ -125,6 +125,19 @@ The hash code also checks the empty message and 200 bytes of 0xa3
 against fixed vectors. The file format depends on the encoding
 version. A change to these judgments needs a version decision.
 
+### S5 snapshot
+
+Use `build/engram --db DB gguf write BASE NEW` with a fresh name.
+Use `build/engram --db DB gguf verify BASE NEW` to check it again.
+The writer takes one read transaction. It restores the live closure
+and checks every revision through the same traversal as the history
+query. It freezes binding order, explicit links, pin status and
+display positions. Logical file numbers preserve grouping without
+exporting local paths. A later rename or relink can change the revision
+while the ordered root keys stay fixed. The old output still describes
+the old snapshot. See [index identity](GGUF.md#h-identity-and-layout).
+The store schema and definition key format remain at version 1.
+
 ### S4 compatibility
 
 Keep the schema and definition encoding at version 1. The new forms

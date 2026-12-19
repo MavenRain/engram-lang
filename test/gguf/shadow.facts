@@ -1,0 +1,6 @@
+binding	4	shadow	3	live	1	5	5	3
+checked	Pi	1c8d1a4392dc1dbef3ba92dee6c20ebab90996c5120ca12bdcd61dd30c8e7f5993a0344863b1a46d282bc200fb77b663e317519c150d6b7fc2a110bac5317835
+type	Bool -> Bool
+body	fun (v0 : Bool) => v0
+local	1	5	0	5	35	choice
+local	6	7	5	5	53	-

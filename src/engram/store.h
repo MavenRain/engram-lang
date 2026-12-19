@@ -16,6 +16,7 @@ struct Object {
     Canon form;
     Hash *dep;
     int visiting, retained;
+    unsigned ordinal; /* Local to one frozen index. */
     Object **children;
 };
 
@@ -77,12 +78,16 @@ Object *restore(Store *s, Hash key);
 void save_object(Object *o);
 int same_signature(Object *a, Object *b);
 void bind_ref(Object *o, int i, Object *target);
+void begin_world(const char *path, int writing, int create);
 void read_world(void);
 Symbol *lookup_name(const char *name);
 Symbol *require_name(const char *name);
 void edit_world(const char *file, const char *imported);
 void import_object(const char *path, const char *key, const char *name);
 void rename_binding(const char *old, const char *name);
+typedef void (*RevisionVisitor)(uint64_t seq, uint64_t tx, unsigned binding,
+                                const char *action, const char *name, Hash key);
+void visit_revisions(const char *arg, RevisionVisitor visit);
 void query(const char *form, const char *arg);
 void answer(const char *fmt, ...);
 

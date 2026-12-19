@@ -91,13 +91,20 @@ static void check_actions(History *h)
         for (j = 0; j < p->size; ++j)
             if (h->right[product(p, i, j)] != act(h, h->right[i], j))
                 unknown("right projection disagrees with multiplication");
-    for (i = 0; i < h->states; ++i) {
+    for (i = 0; i < h->states; ++i)
         if (act(h, i, p->unit) != i)
             unknown("empty action changed a residual");
-        for (j = 0; j < p->size; ++j)
+    /* The product row is independent of the state. The first action
+       is independent of k. Still check every triple on both passes. */
+    for (j = 0; j < p->size; ++j) {
+        int row[ROWS];
+        for (k = 0; k < p->size; ++k) row[k] = product(p, j, k);
+        for (i = 0; i < h->states; ++i) {
+            int after = act(h, i, j);
             for (k = 0; k < p->size; ++k)
-                if (act(h, act(h, i, j), k) != act(h, i, product(p, j, k)))
+                if (act(h, after, k) != act(h, i, row[k]))
                     unknown("right action disagrees with composition");
+        }
     }
 }
 

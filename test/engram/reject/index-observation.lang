@@ -1,0 +1,2 @@
+def sentinel : E := score (rat 0 1)
+def bad : Path E sentinel (gate false) := refl

@@ -306,5 +306,7 @@ families are unavailable. Unchecked `pure`, `map` and `bind` give
 They require fixed coordinates for a presentation. To use a changing
 representation, transport it or eliminate Glue first.
 The finite examples do not prove D8 for a decoder. Each extension
-must preserve the storage and import checks. Model validation,
-emission and execution proofs still need their own checks.
+must preserve the storage and import checks.
+[GGUF replay](GGUF.md) repeats the guest judgment before publishing
+an index. A path witness can erase only after that check. Execution
+proofs and the forward pass still need their own checks.

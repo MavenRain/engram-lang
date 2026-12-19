@@ -207,33 +207,43 @@ Hash identify(const Canon *c, const Hash *dependencies)
     return sha3_finish(&s);
 }
 
-void hash_program(void)
+/* Both the text hash command and the index use the same ordered slots.
+   Keep the live target alongside the immutable content dependency. */
+Resolved *resolve_file(void)
 {
     ContentSize size = {0, 0};
-    Hash *keys = allocate((size_t)def_count, sizeof(Hash));
+    Resolved *rows = allocate((size_t)def_count, sizeof(Resolved));
     int i, j;
     sha3_test();
     for (i = 0; i < def_count; ++i) {
-        Canon c;
-        Hash *deps;
+        Resolved *r = &rows[i];
         def_name = defs[i].name->text;
         location = defs[i].name;
-        c = canonical(&defs[i]);
-        measure(&size, &c);
-        deps = allocate((size_t)c.nref, sizeof(Hash));
-        for (j = 0; j < c.nref; ++j) {
+        r->form = canonical(&defs[i]);
+        measure(&size, &r->form);
+        r->dep = allocate((size_t)r->form.nref, sizeof(Hash));
+        r->target = allocate((size_t)r->form.nref, sizeof(int));
+        for (j = 0; j < r->form.nref; ++j) {
             int k;
-            location = c.use[j]->at;
+            location = r->form.use[j]->at;
             k = definition(location->text);
             if (k < 0 || k >= i)
                 fail("NAME_UNKNOWN", "unresolved dependency '%s'", location->text);
-            deps[j] = keys[k];
+            r->target[j] = k;
+            r->dep[j] = rows[k].key;
         }
-        keys[i] = identify(&c, deps);
+        r->key = identify(&r->form, r->dep);
     }
+    return rows;
+}
+
+void hash_program(void)
+{
+    Resolved *rows = resolve_file();
+    int i;
     for (i = 0; i < def_count; ++i) {
         char text[HASH_HEX + 1];
-        hash_text(keys[i], text);
+        hash_text(rows[i].key, text);
         printf("%s %s\n", text, defs[i].name->text);
     }
 }

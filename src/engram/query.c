@@ -133,7 +133,7 @@ typedef struct {
     Hash key;
 } Revision;
 
-static void revisions(const char *arg)
+void visit_revisions(const char *arg, RevisionVisitor visit)
 {
     Statement *q;
     Revision *last = allocate((size_t)world.count, sizeof(Revision));
@@ -172,7 +172,9 @@ static void revisions(const char *arg)
                 named == is(name, v->name) || edit == hash_same(key, v->key))
                 problem("DB_HISTORY", "inconsistent transition");
         }
-        if (!arg || k == id || (by_hash && (hash_same(key, requested) ||
+        if (visit)
+            visit((uint64_t)seq, (uint64_t)number, (unsigned)k, action, name, key);
+        else if (!arg || k == id || (by_hash && (hash_same(key, requested) ||
             (v->name && hash_same(v->key, requested)))))
             answer("%lld %lld %s %s %s %s %s\n", (long long)seq, (long long)tx, action,
                    v->name ? v->name : "-", name, v->name ? show_hash(v->key) : "-",
@@ -193,7 +195,7 @@ void query(const char *form, const char *arg)
     for (i = 0; i < world.count; ++i) names[i] = &world.symbols[i];
     qsort(names, (size_t)world.count, sizeof(Symbol *), by_name);
     if (is(form, "history")) {
-        revisions(arg);
+        visit_revisions(arg, NULL);
     } else if (!arg) {
         problem("USAGE", "query requires an argument");
     } else if (is(form, "name")) {
