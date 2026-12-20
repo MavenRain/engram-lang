@@ -38,6 +38,7 @@ typedef struct {
 Oracle *decode(const Index *index, Memory *memory, Predictor *p, const Decode *d, int unshared);
 MemorySet chosen_memory(Memory *memory, const Decode *d);
 void show_mix(Memory *memory, Predictor *p, const Decode *d);
+void write_oracle(FILE *stream, const Oracle *result);
 void show_oracle(const Oracle *result);
 Slice decode_fields(const GGUF *base, const Index *index, Memory *memory,
                     Predictor *p, const Decode *d, const Metadata *expected,

@@ -55,7 +55,7 @@ static void examples(Memory *m, Predictor *p, Goal *goal)
     }
 }
 
-static void check_project(const char *project)
+void check_project(const char *project)
 {
     size_t i, length = strlen(project);
     if (!length || length > PROJECT_BYTES)

@@ -1,0 +1,33 @@
+-- The byte alphabet has a second ID for the same rendered letter.
+-- One legal spelling has no mass. A space is an extra grammar word.
+def TokenId : Type 0 := Fin 4
+def Byte : Type 0 := Fin 3
+def Action : Type 0 := A TokenId
+def Rendered : Type 0 := A Byte
+def render : TokenId -> Byte := fun (t : TokenId) =>
+  boolIf (natLe (index t) 1) 0 (boolIf (natEq (index t) 2) 1 2)
+def text : Action -> Rendered := fun (a : Action) =>
+  either (fun (t : TokenId) => inl (render t)) (fun (u : Unit) => end) a
+def legal : Action -> E := fun (a : Action) =>
+  either (fun (t : TokenId) =>
+    boolIf (natLe (index t) 1)
+      (score (boolIf (natEq (index t) 0) (rat 0 1) (rat 1 2)))
+      (gate false)) (fun (u : Unit) => score (rat 1 2)) a
+def upper : Rendered -> Bool := fun (r : Rendered) =>
+  either (fun (b : Byte) => natLe (index b) 1) (fun (u : Unit) => true) r
+def word : Action -> Bool := fun (a : Action) => upper (text a)
+def covers : Action -> Bool := fun (a : Action) =>
+  boolIf (ok (legal a)) (word a) true
+def admitted : Action -> Bool := fun (a : Action) =>
+  boolIf (word a) (ok (legal a)) false
+def extra : Action -> Bool := fun (a : Action) =>
+  boolIf (word a) (boolIf (ok (legal a)) false true) false
+def observations : Action -> Prod Bool (Prod Bool Bool) :=
+  fun (a : Action) => pair (covers a) (pair (admitted a) (extra a))
+def expected : Action -> Prod Bool (Prod Bool Bool) :=
+  fun (a : Action) => pair true (pair (ok (legal a))
+    (either (fun (t : TokenId) => natEq (index t) 2) (fun (u : Unit) => false) a))
+def coverageLaw : Path (Action -> Prod Bool (Prod Bool Bool))
+  observations expected := refl
+def view : Prod E (Prod E (Prod Bool (Prod Bool Bool))) :=
+  pair (legal end) (pair (add (legal (inl 0)) (legal (inl 1))) (observations (inl 2)))

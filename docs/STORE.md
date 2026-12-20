@@ -372,3 +372,13 @@ content needed to return 7.
 build/engram --db build/b.db check
 build/engram --db build/b.db eval paid
 ```
+
+## Directory snapshots
+
+For [either directory target](BUNDLES.md), put `--db DB` before
+`gguf` and omit FILE. Replay restores stored objects, bindings,
+pinned imports, live links, evidence and caller scopes from the
+frozen data. Verify against the current store to detect a stale
+revision, including a rename followed by its inverse. Direct use
+needs only the directory, receipt and trusted consumer. Publication
+and verification do not edit the store.

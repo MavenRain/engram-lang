@@ -1,9 +1,9 @@
 # engram-lang status
 
-S8, 2026-12-19. TinyCC builds the [finite kernel](KERNEL.md),
+S9, 2026-12-19. TinyCC builds the [finite kernel](KERNEL.md),
 its [SQLite store](STORE.md), the [GGUF index](GGUF.md),
-[typed memory](MEMORY.md), [exact decoder](DECODE.md) and
-[llama.cpp sampler](TARGETS.md).
+[typed memory](MEMORY.md), [exact decoder](DECODE.md),
+[llama.cpp sampler](TARGETS.md) and [directory targets](BUNDLES.md).
 The sample kit remains separate.
 
 ## Available
@@ -90,13 +90,21 @@ The sample kit remains separate.
   request the isolated native and sidecar runs agree on all 768 output
   bytes. The bounded replay reaches 68383 histories on a two-ID suffix.
   A 4096-bit tape can be insufficient. This gives no D7 verdict.
-- The stock export will skip memory and use a different law.
-  Ollama integration and stock grammar checks remain open.
+- The local proxy reads one nonstreaming generate request. Stdin
+  and private Unix sockets are supported. Replay checks the entire
+  framed reply against an unshared computation. The tested Ollama
+  service imported the Modelfile but failed on the extra tensor.
+- The stock CLI loads the exported base tensors and uses compiler
+  facts and GBNF. The grammar audit covered all 88 legal ID words
+  in 13 cases. The empty-language approximation admitted one extra
+  word. Its whole-program check refused it. The stock law skips
+  memory. The audit covers the pinned ASCII fixture profile.
 
 ## Next
 
-S9 tests the Ollama bundle and the separate stock law.
-Later slices cover proofs and agent tools.
+S10 owes compile and decode proofs and a forward proof for generated
+fixtures. Other models remain conditional on committed observations
+bound to the base. Agent tools follow in S11.
 A proof of the full design and a proof of execution remain open.
 There is no deployed service, registry listing, price or payment.
 Discovery and paid service wait for S12 and separate approval.

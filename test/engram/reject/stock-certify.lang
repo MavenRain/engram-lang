@@ -1,0 +1,6 @@
+def sentinel : Bool := true
+def Suffix : Type 0 := A Unit
+def allowed : Suffix -> Bool := fun (s : Suffix) => true
+def whole : Suffix -> Bool := fun (s : Suffix) =>
+  either (fun (t : Unit) => false) (fun (u : Unit) => true) s
+def wrong : Path (Suffix -> Bool) allowed whole := refl

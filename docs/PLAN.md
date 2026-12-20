@@ -1,6 +1,6 @@
 # engram-lang plan
 
-Slice S8, 2026-12-19. USER marks a requirement or a user choice.
+Slice S9, 2026-12-19. USER marks a requirement or a user choice.
 Section 1 records the answers. The other design choices are proposals.
 
 ## 1. Requirements and fixed choices
@@ -196,8 +196,8 @@ The kit sample keeps its old behavior for comparison.
 
 From S7 every build must include the exact reference decoder.
 It is the test oracle for all targets on small fixture models.
-The guest selects the package by a closed file kind. The two
-remaining integrations belong to S9.
+The guest selects the package by a closed file kind. The consumer
+checks the corresponding receipt before replay.
 
 S5 implements the [checked index](GGUF.md) for the generated F32 base.
 A file or one store snapshot fixes a closed program. Keep every binding
@@ -229,8 +229,14 @@ the program and law from a pinned member. The sidecar needs the
 matching base. Both sample whole words and check the final filling.
 Compare the complete trace with the unshared oracle on fixed bits.
 
-S9 must test Ollama separately. The stock export omits the unused
-key tensor. Never silently downgrade an exact target.
+S9 adds [two directory targets](BUNDLES.md). The proxy serves one
+local generate request for the pinned native law. The measured
+Ollama service imports the Modelfile but rejects direct generation
+with the extra tensor. The stock CLI uses compiler facts, the base
+tensors and a GBNF upper bound. Compare actual token masks and EOS
+to whole-program membership, including legal words of mass zero.
+Check each proposed suffix before certification. Omit all memory
+from this separate target. Never silently downgrade an exact target.
 
 ## 8. Execution proofs
 
@@ -266,7 +272,7 @@ key tensor. Never silently downgrade an exact target.
 | S6 | [Memory, frozen C forward evaluation, integer keys and the Gram law](MEMORY.md). |
 | S7 | [Exact reference decoder](DECODE.md), typed admissibility and D9. |
 | S8 | [llama.cpp native sampler and sidecar](TARGETS.md). |
-| S9 | Ollama bundle and stock-runtime target. |
+| S9 | [Ollama bundle and stock-runtime target](BUNDLES.md). |
 | S10 | Compile, decode and fixture forward proofs with a FRI STARK. |
 | S11 | Agent tools (section 9). |
 | S12 | Discovery, pricing, funding, endpoint, measurement. |

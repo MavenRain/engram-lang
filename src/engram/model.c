@@ -135,6 +135,14 @@ void check_model(GGUF *f, size_t base_count, PackageKind kind)
         int target = i >= base_count + GG_INDEX_KEYS + GG_MEMORY_KEYS + GG_DECODE_KEYS;
         const char *prefix = target ? "engram.target." : decoder ? "engram.decode." :
                              memory ? "engram.memory." : "engram.index.";
+        if (kind == WITH_STOCK && memory) {
+            if (i == base_count + GG_INDEX_KEYS) {
+                if (!is(f->meta[i].name, "engram.decode.law"))
+                    problem("STOCK_SCHEMA", "missing stock law");
+            } else if (strncmp(f->meta[i].name, "engram.stock.", 13))
+                problem("STOCK_SCHEMA", "unexpected stock field");
+            continue;
+        }
         if (strncmp(f->meta[i].name, prefix, strlen(prefix)))
             problem(target ? "TARGET_SCHEMA" : decoder ? "DECODE_SCHEMA" :
                     memory ? "MEMORY_SCHEMA" : "INDEX_SCHEMA",

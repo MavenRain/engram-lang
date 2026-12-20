@@ -1,0 +1,5 @@
+def sentinel : Bool := true
+def Delivery : Type 0 := Sum Unit (Prod (A Bool) E)
+def interrupted : Delivery := inl unit
+def completed : Delivery := inr (pair end (score (rat 1 1)))
+def wrong : Path Delivery interrupted completed := refl

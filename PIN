@@ -110,3 +110,15 @@ c01534e752ddd91c9b61ebefff89fe6db2ca19be0a2255ee6ee88e6e43c51a95  libggml.1.1.1.
 135900d9ff644b50a055d880f8de6403469e99737ea4cb67a0e82822b962662e  libggml-cpu-apple_m2_m3.so
 52d5762712ea774291ac0b4e3b27512aac7343f1bbf34cab0be0140eca4c7f65  libggml-blas.so
 e28a5834bfd796fd181ddcea0c36205f0bc4140397ce825539d81365b8321559  libggml-metal.so
+
+S9, 2026-12-19. Directory roles engram.ollama.1 and engram.stock.1.
+Use the S8 API and pinned CPU libraries above. The bundled proxy
+reports engram.ollama.http.generate.1.runtime. The stock law marker
+is stock-upper-bound. Stock compiler engram.finite.s9.ascii.suffix.1.
+Use the flags and limits in docs/BUNDLES.md. No downloaded models.
+llama-completion 1.1.0 build 12774 commit 171527522
+Ollama 0.40.9 with a Q8_0 cache on the tested local service.
+SHA-256 of the observed binaries and generated base
+814e0376fe09ada1b3ff1f76832c94fab9b6a5265028b789d995196c9bf2a089  llama-completion
+cfdb6d8b42841d4a9ff8210c852216effbc505ce021ba704038dc8597ed84b2c  ollama
+bcd0585f93cd9e34e33f0a1256d99566aa7e4de923a32612d15d919a80ce3f5d  base.gguf

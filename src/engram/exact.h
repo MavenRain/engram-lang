@@ -3,6 +3,7 @@
 
 #include "similarity.h"
 #include "sha3.h"
+#include <stdio.h>
 
 /* A reduced nonnegative number. The large representation is immutable
    and used only when a reduced limb does not fit a Nat. */
@@ -20,6 +21,7 @@ Exact times_q(Exact x, Exact y);
 Exact over_q(Exact x, Exact positive_divisor);
 void keep_probabilities(size_t mark, Exact *p, unsigned count);
 int below_q(Exact boundary, const char *bits, unsigned available, unsigned *used);
+void write_q(FILE *stream, Exact x);
 void print_q(Exact x);
 void commit_q(Sha3 *trace, Exact x);
 

@@ -1,5 +1,112 @@
 # Validation
 
+## S9, 2026-12-19
+
+Use [PIN](../PIN) and the [bundle guide](BUNDLES.md). Use new
+outputs throughout. Run the large scans one at a time. The
+[S8 checks below](#s8-2026-12-19) still apply to the exact member.
+
+### Guest laws
+
+Check every row of [s9.txt](../test/engram/s9.txt). On the first
+attempt the [bundle example](../test/engram/bundle.lang) used a
+state the guest could not recognize as a closed finite domain.
+After fixing that input, the initial implementation failed
+`exchangeLaw` with PATH_END. The [stock example](../test/engram/stock.lang)
+failed `coverageLaw` with PATH_END. S8 rejected the two new writers
+and the two consumers with USAGE.
+
+```
+build/engram eval test/engram/bundle.lang answer
+build/engram eval test/engram/stock.lang view
+```
+
+Expect `inr ((0, (1, inr unit)), (true, 1/4))` and
+`((true, 1/2), ((true, 1/2), (true, (false, true))))`.
+The laws cover all frames and all actions of the two finite
+examples. The five refusal programs claim a partial answer, reuse
+a choice, prune a legal zero, certify an extra or equate the laws.
+Require PATH_END on check and on evaluation of the earlier sentinel.
+
+### Exact package and API
+
+Use the S7 oracle inputs with the [requests](../test/gguf/generate.txt).
+Each line gives a report name, the exact prompt, the history length
+and the expected outcome. Publish all 16 cases. Compare the entire
+model member with the S8 native bytes. Compare `step` and `audit`
+and test each row of [draws.txt](../test/gguf/draws.txt). Use
+`POST /api/generate` with the packaged receipt and the same tape.
+Check the entire HTTP frame against the expected trace, including
+the explicit end, suffix, complete body and both probabilities.
+Then pass the request and saved reply to `verify-reply`. It must
+recompute the unshared result. Successful negative judgments have
+status 422 and no draw. Check all 30 cases.
+
+Keep both spellings of a byte, exact ties, the selected union and
+zero-mass legal actions. Check normalized live actions, words and
+texts by integer cross multiplication. Require `Z*q = m` and unit
+total for each positive distribution. Verify the first deciding
+prefix of the supplied bits. For entropy, replay only the bits
+actually used. Repeat the login and digit examples below. For
+digits use `000000000111`. The first choice takes nine bits, the
+second takes three. The emitted IDs are 12 and 55. Nine bits alone
+give no completed word. Require exit 3 and HTTP 503.
+
+Test request framing, headers, duplicate keys, escapes, lengths,
+model names, actual IDs, invalid tapes and short bodies. Mutate
+status, headers, end, bytes, weights and termination in saved replies.
+Test a private socket, collision and idle timeout. Interrupt both
+generation and verification. A cutoff has no D7 answer. Check for
+empty output on the forced process timeouts. Require a fresh
+successful request after interruption. See the
+[local service probe](../probe/CAPABILITY.md#13-local-generation-and-grammar)
+for the direct Ollama results. The service is outside the exact path.
+
+### Unmodified stock runtime
+
+Use [stock.txt](../test/gguf/stock.txt). Read the first 12 fields as
+tag, base fixture, source stem, goal, history, B, word count, legal
+ID count, legal text count, extra count, test suffix and expected
+judgment. The rest of each line is literal GBNF, including any
+alternation bars. Compare the entire grammar and all fields, then
+run `coverage`. Across the 13 requests there were 138604 ID words,
+88 legal words and 71 distinct legal texts counted per request.
+There were zero misses and zero text actions beyond the limit.
+The empty-language control admitted exactly one extra, the empty
+suffix. The complete program rejected it with PARSE_EXPECT. The
+two-digit example alone has 68383 words, 60 legal ID words and
+50 legal texts.
+
+Run the [pinned CLI](BUNDLES.md#stock-export) on all 13 exports.
+Strip exactly the CLI end display and its three LFs. Preserve
+all suffix bytes. Require EOS, no stderr and exit 0. Check each
+output in the pinned world. Only the empty-language control fails
+the whole-program check. Also force EOS alone, a double quote and
+backslash, tab and digit, space and LF with small independent
+grammars on the stock model. Reject oversized prompts, unknown
+IDs and legal byte words outside the supported text profile.
+
+### Replay and publication
+
+For the base and `chosen` with empty history and B = 1, stock has
+12 tensors and 39 metadata entries. Compare bytes 6573..7261 of
+the base with 11889..12577 in stock. Compare the entire original
+data area starting at 7264 with the stock data starting at 12608.
+The first eleven added fields agree with the native index. Check
+the marker and every following field. Use
+[export.txt](../test/gguf/export.txt) for named byte changes.
+Supply a new digest after mutations to reach the inner checks.
+Keep the old digest tests as well.
+
+Repeat file and store cases after edits, imports, rename, relink
+and rejected updates. Compare immutable snapshots before and after
+each refusal. Compare the closed observations. Remove all authoring
+paths from the consumer's view. Run the shipped proxy in its new
+directory. Run the stock CLI with just the relocated inputs.
+Check the wrong role, extra and missing names, bad file kinds,
+limits at and above the caps, an occupied destination and cleanup.
+A failed write must preserve prior outputs and the user's base.
+
 ## S8, 2026-12-19
 
 Use [PIN](../PIN) and [the consumer guide](TARGETS.md). These are

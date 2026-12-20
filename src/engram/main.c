@@ -1,6 +1,9 @@
 #include "kernel.h"
 #include "canon.h"
 #include "gguf.h"
+#ifdef ENGRAM_SAMPLER
+#include "native.h"
+#endif
 #include <setjmp.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -29,6 +32,9 @@ static void diagnostic(int rc, const char *code, const char *fmt, va_list ap)
     vfprintf(stderr, fmt, ap);
     fputc('\n', stderr);
     if (diagnostic_context) diagnostic_context();
+#ifdef ENGRAM_SAMPLER
+    proxy_failure(rc, code);
+#endif
     exit(rc);
 }
 
@@ -62,6 +68,9 @@ void unknown(const char *why)
             def_name ? def_name : "-", file_name ? file_name : "-",
             location ? location->line : 1, location ? location->column : 1, why);
     if (diagnostic_context) diagnostic_context();
+#ifdef ENGRAM_SAMPLER
+    proxy_failure(3, "INCONCLUSIVE");
+#endif
     exit(3);
 }
 
@@ -146,9 +155,7 @@ char *read_source(void)
     return source;
 }
 
-#ifdef ENGRAM_SAMPLER
-#include "native.h"
-#else
+#ifndef ENGRAM_SAMPLER
 static void commands(int argc, char **argv)
 {
     int check = argc == 3 && is(argv[1], "check");

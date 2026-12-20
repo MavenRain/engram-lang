@@ -76,7 +76,8 @@ static bool progress(float value, void *data)
     return true;
 }
 
-void load_base(const GGUF *base, const Predictor *predict, Hash expected)
+static void load_model(const GGUF *base, const Predictor *predict, Slice input,
+                       Hash expected, const Stock *stock)
 {
     struct llama_model_params args = llama_model_default_params();
     ggml_backend_dev_t none[] = {NULL};
@@ -84,8 +85,9 @@ void load_base(const GGUF *base, const Predictor *predict, Hash expected)
     FILE *file = tmpfile();
     Hash actual;
     int ok, loaded;
+    const char *report = NULL;
     if (!file) problem("VIEW_IO", "cannot open private model view");
-    if (!copy_base(file, base->file, &actual)) {
+    if (!copy_base(file, input, &actual)) {
         (void)fclose(file);
         problem("VIEW_IO", "incomplete private model view");
     }
@@ -111,9 +113,22 @@ void load_base(const GGUF *base, const Predictor *predict, Hash expected)
     model = llama_model_load_from_file_ptr(file, args);
     loaded = model != NULL;
     ok = loaded && same_model(model, base, predict);
+    if (ok && stock) report = measure_grammar(stock, llama_model_get_vocab(model));
     if (model) llama_model_free(model);
     llama_backend_free();
     if (fclose(file)) problem("VIEW_IO", "cannot close private model view");
     if (!loaded) problem("LOADER_MODEL", "llama.cpp refused the checked base");
     if (!ok) problem("LOADER_IDENTITY", "llama.cpp model or vocabulary differs");
+    if (report) fputs(report, stdout);
+}
+
+void load_base(const GGUF *base, const Predictor *predict, Hash expected)
+{
+    load_model(base, predict, base->file, expected, NULL);
+}
+
+void coverage(const Stock *s, Slice model)
+{
+    /* Present the published stock bytes to the unmodified loader. */
+    load_model(s->base, s->predict, model, digest_bytes(model), s);
 }

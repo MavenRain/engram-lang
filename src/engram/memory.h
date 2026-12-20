@@ -65,6 +65,7 @@ Hash observation(const Forecast *f);
 MemorySet memory_set(Memory **bags, unsigned count);
 Neighborhood neighborhood(const MemorySet *set, const Goal *goal, const Site *site,
                           const IntegerKey *key, Nat k);
+void check_project(const char *project);
 void render_goals(Memory *m, const Index *index);
 Goal *named_goal(const Memory *m, const char *name);
 Site describe(const Goal *goal, const unsigned char *prefix, unsigned length);

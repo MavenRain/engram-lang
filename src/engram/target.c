@@ -57,7 +57,12 @@ static void read_request(Decode *d, const GGUF *pack)
 Target *open_target(PackageKind kind, const GGUF *base, const char *path,
                     Hash receipt, int unshared)
 {
-    GGUF *pack = read_gguf(path, kind);
+    return replay_target(read_gguf(path, kind), kind, base, receipt, unshared);
+}
+
+Target *replay_target(const GGUF *pack, PackageKind kind, const GGUF *base,
+                      Hash receipt, int unshared)
+{
     const Metadata *fields = pack->meta + pack->nmeta - GG_TARGET_KEYS - GG_DECODE_KEYS;
     Target *t = allocate(1, sizeof(Target));
     Slice raw;
@@ -67,7 +72,7 @@ Target *open_target(PackageKind kind, const GGUF *base, const char *path,
         problem("TARGET_RECEIPT", "member differs from the checked request");
     t->kind = kind;
     if (kind == WITH_NATIVE) {
-        t->base = base_view(pack);
+        t->base = base_view(pack, GG_ADDITIONS);
         if (base && !same_bytes(base->file, t->base->file))
             problem("TARGET_BASE", "model view differs from the original file");
     } else {
@@ -100,8 +105,8 @@ Target *open_target(PackageKind kind, const GGUF *base, const char *path,
     return t;
 }
 
-static Slice compile_target(const GGUF *base, const char *db, PackageKind kind,
-                            int argc, char **argv)
+Slice compile_target(const GGUF *base, const char *db, PackageKind kind,
+                     int argc, char **argv)
 {
     Target t = {0};
     int project = db ? 2 : 3;

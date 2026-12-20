@@ -1,3 +1,4 @@
+#define _DARWIN_C_SOURCE 1
 #define _POSIX_C_SOURCE 200809L
 #include "gguf.h"
 #include <errno.h>
@@ -10,23 +11,29 @@
 #define ARRAY_LIMIT 65536u
 #define ARRAY_WORK 131072u
 
-static Slice read_regular(const char *path)
+Slice read_fd_limited(int fd, size_t limit)
 {
     struct stat st;
     unsigned char *buf, extra;
     ssize_t n;
     size_t size, done = 0;
-    int fd = open(path, O_RDONLY | O_NONBLOCK);
-    if (fd < 0 || fstat(fd, &st) || !S_ISREG(st.st_mode))
+    if (fd < 0 || fstat(fd, &st) || !S_ISREG(st.st_mode)) {
+        if (fd >= 0) (void)close(fd);
         problem("GGUF_IO", "expected a readable regular file");
-    if (st.st_size < 0 || (uint64_t)st.st_size > GG_FILE_LIMIT)
-        problem("GGUF_SIZE", "file exceeds %u bytes", GG_FILE_LIMIT);
+    }
+    if (st.st_size < 0 || (uint64_t)st.st_size > limit) {
+        (void)close(fd);
+        problem("GGUF_SIZE", "file exceeds %zu bytes", limit);
+    }
     size = (size_t)st.st_size;
     buf = allocate(size + 1, 1);
     while (done < size) {
         n = read(fd, buf + done, size - done);
         if (n < 0 && errno == EINTR) continue;
-        if (n <= 0) problem("GGUF_IO", "incomplete read at byte %zu", done);
+        if (n <= 0) {
+            (void)close(fd);
+            problem("GGUF_IO", "incomplete read at byte %zu", done);
+        }
         done += (size_t)n;
     }
     do {
@@ -34,6 +41,13 @@ static Slice read_regular(const char *path)
     } while (n < 0 && errno == EINTR);
     if (close(fd) || n != 0) problem("GGUF_IO", "read error or file grew");
     return (Slice){buf, size};
+}
+
+Slice read_limited(const char *path, size_t limit, int nofollow)
+{
+    int fd = open(path, O_RDONLY | O_NONBLOCK | (nofollow ? O_NOFOLLOW : 0));
+    if (fd < 0) problem("GGUF_IO", "expected a readable regular file");
+    return read_fd_limited(fd, limit);
 }
 
 Slice take(Reader *r, size_t n)
@@ -301,7 +315,7 @@ GGUF *read_gguf(const char *path, PackageKind kind)
     file_name = path;
     def_name = NULL;
     location = NULL;
-    return parse_gguf(read_regular(path), kind);
+    return parse_gguf(read_limited(path, GG_FILE_LIMIT, 0), kind);
 }
 
 GGUF *parse_gguf(Slice bytes, PackageKind kind)
@@ -316,6 +330,7 @@ GGUF *parse_gguf(Slice bytes, PackageKind kind)
     if (kind == WITH_MEMORY || kind == WITH_DECODE) extra += GG_MEMORY_KEYS;
     if (kind == WITH_DECODE) extra += GG_DECODE_KEYS;
     if (target) extra = GG_ADDITIONS;
+    if (kind == WITH_STOCK) extra += GG_STOCK_KEYS;
     if (bytes.size > GG_FILE_LIMIT) problem("GGUF_SIZE", "oversized model view");
     f->file = bytes;
     r = (Reader){f->file, 0, "GGUF_TRUNCATED"};

@@ -1,0 +1,7 @@
+bundle.lang OK
+stock.lang OK
+reject/partial-reply.lang PATH_END
+reject/reused-choice.lang PATH_END
+reject/stock-prune.lang PATH_END
+reject/stock-certify.lang PATH_END
+reject/stock-law.lang PATH_END

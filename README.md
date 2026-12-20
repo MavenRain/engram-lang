@@ -7,7 +7,7 @@ exact probabilities for complete, well-typed fillings within a budget.
 
 ## State
 
-S8 builds a [semantic index](docs/GGUF.md) and [memory](docs/MEMORY.md)
+S9 builds a [semantic index](docs/GGUF.md) and [memory](docs/MEMORY.md)
 for a small F32 model. Use a file or a checked [SQLite store](docs/STORE.md).
 The [finite kernel](docs/KERNEL.md) checks the entire program, including
 proofs, [quotients and bounded series](docs/CELLS.md). A frozen C pass
@@ -17,7 +17,10 @@ model tensors intact. The reference decoder enumerates at most two
 remaining fixture tokens. The [C sampler](docs/TARGETS.md) loads
 a checked base stream through llama.cpp. A native file stands alone
 with its receipt. A sidecar needs its receipt and the unchanged base.
-See [status](docs/STATUS.md) and [the specification](SPEC.md).
+The [local HTTP proxy](docs/BUNDLES.md) serves an exact request.
+An alternative export supplies compiler facts and GBNF to the
+unmodified stock CLI. See [status](docs/STATUS.md) and [the
+specification](SPEC.md).
 
 ## When to use engram-lang
 
@@ -35,13 +38,16 @@ See [status](docs/STATUS.md) and [the specification](SPEC.md).
 | Target | Output |
 |---|---|
 | llama.cpp native | One augmented GGUF and a C sampler. Available for the fixture. |
-| Ollama bundle | Planned for S9. The GGUF file, a Modelfile and a local proxy. |
-| Stock runtime | Planned for S9. A GBNF grammar and prompt facts. The probability law is different. |
+| Ollama bundle | The same native GGUF, a Modelfile and an exact local proxy for `POST /api/generate`. |
+| Stock runtime | The original model tensors, compiler facts and a GBNF upper bound. The probability law is different. |
 | Sidecar GGUF | The base file stays identical. A second GGUF holds the additions. |
 
 **Stock runtime warning.** This target skips memory and has a different
-probability law. A grammar alone can admit ill-typed completions. The
-planned export marks this with `engram.decode.law = stock-upper-bound`.
+probability law. Its grammar can admit ill-typed words. Only an exact
+final check certifies a completion. Never label a raw stock sample as
+certified.
+
+The export marks this with `engram.decode.law = stock-upper-bound`.
 The [loader probe](probe/CAPABILITY.md#11-stock-gguf-loader) found that
 the tested llama.cpp build refuses an extra memory tensor.
 
@@ -148,6 +154,25 @@ The only positive choice needs no bits. Expect `take 104 1/1`,
 for sidecar use, store snapshots, verification and replay. A stored
 receipt commits to one request. Verify against the current inputs
 to detect changes since the build.
+
+For an Ollama client or the unmodified stock CLI, use the same
+fixture. Each command prints a different directory receipt. Use
+the corresponding receipt in place of EXACT or STOCK.
+
+```
+build/engram gguf ollama write build/engram-sampler build/angled.gguf test/gguf/pick.lang aa build/ollama pick txt:tru 4 2 3/1
+build/engram-sampler ollama build/ollama EXACT replay -
+build/engram gguf stock write build/angled.gguf test/gguf/pick.lang aa build/stock pick txt:tru 4
+build/engram-sampler stock build/stock STOCK coverage
+build/engram-sampler stock build/stock STOCK accept txt:e
+```
+
+The exact trace again ends with `true`. The stock grammar covers
+one legal suffix. The last command prints `accept`. Use the
+[bundle guide](docs/BUNDLES.md) for curl, llama-completion, reply
+verification and relocation. The tested Ollama service accepted
+the Modelfile but failed to generate with the extra tensor. Use
+the proxy for exact completion.
 
 ## Layout
 

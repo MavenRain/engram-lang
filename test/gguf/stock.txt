@@ -1,0 +1,13 @@
+chosen|base|hole|chosen|txt:|1|262|2|1|0|ids:100|accept|root ::= "\x61"
+none|angled|pick|pick|txt:|0|1|0|0|1|txt:|reject PARSE_EXPECT|root ::= ""
+unsupported|tilted|two-names|pick|txt:|1|262|2|1|0|ids:260|accept|root ::= "\x61"
+alias|asym|alternatives|pick|txt:|1|262|4|2|0|ids:101|accept|root ::= "\x61" | "\x62"
+zero|tilted|alternatives|pick|txt:|1|262|4|2|0|ids:100|accept|root ::= "\x61" | "\x62"
+end|tilted|two-names|pick|txt:a|1|1|1|1|0|txt:|accept|root ::= ""
+extend|base|hole|chosen|txt:a|2|262|6|5|0|ids:12|accept|root ::= "" | "\x09" | "\x0A" | "\x0D" | "\x20"
+spelling|asym|alternatives|pick|ids:100|1|1|1|1|0|txt:|accept|root ::= ""
+forced|angled|pick|pick|txt:tru|4|262|1|1|0|txt:e|accept|root ::= "\x65"
+limit|zero|digits|digit|txt:|1|262|5|5|0|txt:5|reject PATH_END|root ::= "\x30" | "\x31" | "\x32" | "\x33" | "\x34"
+quoted|base|hole|chosen|ids:260,259,48,48,37,95,12|7|1|1|1|0|txt:|accept|root ::= ""
+digits|zero|digits|digit|txt:|2|68383|60|50|0|ids:12,55|accept|root ::= "\x09" [\x30\x31\x32\x33\x34] | "\x0A" [\x30\x31\x32\x33\x34] | "\x0D" [\x30\x31\x32\x33\x34] | "\x20" [\x30\x31\x32\x33\x34] | "\x30" | "\x30" [\x09\x0A\x0D\x20\x30\x31\x32\x33\x34] | "\x31" | "\x31" [\x09\x0A\x0D\x20] | "\x32" | "\x32" [\x09\x0A\x0D\x20] | "\x33" | "\x33" [\x09\x0A\x0D\x20] | "\x34" | "\x34" [\x09\x0A\x0D\x20]
+login|base|hole|chosen|txt:log|5|68383|1|1|0|txt:in|accept|root ::= "\x69" [\x6E]

@@ -1,0 +1,39 @@
+-- A complete frame carries both choices. Closing is a separate action.
+def Id : Type 0 := Fin 2
+def Action : Type 0 := A Id
+def Tape : Type 0 := Prod Bool Bool
+def Frame : Type 0 := Sum Unit Tape
+def Trace : Type 0 := Prod Id (Prod Id Action)
+def Outcome : Type 0 := Sum Unit (Prod Trace E)
+def Depth : Type 0 := Fin 3
+def zero : Q := rat 0 1
+def one : Q := rat 1 1
+def binary : Counts 2 := fun (a : Action) =>
+  either (fun (t : Id) => rat 1 2) (fun (u : Unit) => zero) a
+def closing : Counts 2 := fun (a : Action) =>
+  either (fun (t : Id) => zero) (fun (u : Unit) => one) a
+def full : Depth -> Bool := fun (d : Depth) => natEq (index d) 2
+def advance : Depth -> Id -> Depth := fun (d : Depth) => fun (t : Id) =>
+  boolIf (natEq (index d) 0) 1 2
+def machine : Depth -> Prod Bool (Prod (Counts 2) (Id -> Depth)) :=
+  fun (d : Depth) => pair (full d)
+    (pair (boolIf (full d) closing binary) (advance d))
+def start : Depth := 0
+def source : Series Id 2 := words machine start
+def decoded : Series Id 2 := emit source
+def coefficient : Id -> Id -> E := fun (x : Id) => fun (y : Id) =>
+  first (out ((second (out ((second (out decoded)) x))) y))
+def bit : Bool -> Id := fun (b : Bool) => boolIf b 1 0
+def finish : Tape -> Outcome := fun (r : Tape) =>
+  inr (pair (pair (bit (first r)) (pair (bit (second r)) end))
+            (coefficient (bit (first r)) (bit (second r))))
+def exchange : Frame -> Outcome := fun (f : Frame) =>
+  either (fun (u : Unit) => inl unit) finish f
+def expected : Tape -> Outcome := fun (r : Tape) =>
+  inr (pair (pair (bit (first r)) (pair (bit (second r)) end)) (score (rat 1 4)))
+def reference : Frame -> Outcome := fun (f : Frame) =>
+  either (fun (u : Unit) => inl unit) expected f
+def exchangeLaw : Path (Prod (Frame -> Outcome) (Prod E E))
+  (pair exchange (pair (tot source) (tot decoded)))
+  (pair reference (pair (score one) (score one))) := refl
+def answer : Outcome := exchange (inr (pair false true))

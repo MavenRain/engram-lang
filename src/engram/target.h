@@ -16,7 +16,11 @@ typedef struct {
 } Target;
 
 Slice encode_target(const Target *t, Slice decode);
-GGUF *base_view(const GGUF *pack);
+GGUF *base_view(const GGUF *pack, size_t extra);
+Slice compile_target(const GGUF *base, const char *db, PackageKind kind,
+                     int argc, char **argv);
+Target *replay_target(const GGUF *pack, PackageKind kind, const GGUF *base,
+                      Hash receipt, int unshared);
 void replay_inputs(Target *t, const GGUF *pack);
 void target_command(const char *db, PackageKind kind, int argc, char **argv);
 Target *open_target(PackageKind kind, const GGUF *base, const char *path,

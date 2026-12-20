@@ -1,0 +1,4 @@
+def sentinel : Bool := true
+def Legal : Type 0 := Sigma (e : E) (Path Bool (ok e) true)
+def spelling : Legal := pack (score (rat 0 1)) refl
+def wrong : Path E (witness spelling) (gate false) := refl

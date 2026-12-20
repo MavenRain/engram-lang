@@ -217,6 +217,9 @@ Any resource cutoff during membership aborts the entire query.
 A refusal, signal, timeout or missing output gives no D7 answer.
 
 See [validation](VALIDATION.md) for the measured CPU fixture.
-S9 covers the Ollama bundle and the distinct stock-runtime law.
+The [Ollama bundle](BUNDLES.md) embeds the native member unchanged.
+Use a directory receipt for that role. A bare native receipt still
+works with the native command on that member. The separate stock
+export omits the memory, the exact law and every key tensor.
 S10 still owes a forward proof for the fixtures. Other model results
 remain conditional on committed observations bound to the base.

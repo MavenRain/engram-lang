@@ -128,9 +128,9 @@ Slice encode_target(const Target *t, Slice decode)
 
 /* Both descriptor endpoints are parser positions. The tensor reader
    already checked all offsets, aligned ends, padding and exact EOF. */
-GGUF *base_view(const GGUF *pack)
+GGUF *base_view(const GGUF *pack, size_t extra)
 {
-    size_t count = pack->nmeta - GG_ADDITIONS;
+    size_t count = pack->nmeta - extra;
     const Tensor *last = &pack->tensor[GG_WEIGHTS-1];
     size_t extent = aligned_size(last->offset + last->size, pack->alignment);
     size_t start = (size_t)(pack->meta[count].raw.data - pack->file.data);

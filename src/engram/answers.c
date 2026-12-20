@@ -1,30 +1,30 @@
 #include "decode.h"
 #include <stdio.h>
 
-static void masses(Exact mass, Exact q, int certified)
+static void masses(FILE *stream, Exact mass, Exact q, int certified)
 {
-    putchar(' ');
-    print_q(mass);
+    fputc(' ', stream);
+    write_q(stream, mass);
     if (certified) {
-        putchar(' ');
-        print_q(q);
+        fputc(' ', stream);
+        write_q(stream, q);
     }
-    putchar('\n');
+    fputc('\n', stream);
 }
 
-static void suffix(unsigned at, unsigned radix, int text)
+static void suffix(FILE *stream, unsigned at, unsigned radix, int text)
 {
-    if (!at) putchar('-');
+    if (!at) fputc('-', stream);
     else {
         unsigned parent = (at - 1) / radix;
         unsigned item = (at - 1) % radix;
-        if (parent) suffix(parent, radix, text);
-        if (text) printf("%02x", item);
-        else printf("%s%u", parent ? "," : "", item + FIRST_TEXT);
+        if (parent) suffix(stream, parent, radix, text);
+        if (text) fprintf(stream, "%02x", item);
+        else fprintf(stream, "%s%u", parent ? "," : "", item + FIRST_TEXT);
     }
 }
 
-void show_oracle(const Oracle *r)
+void write_oracle(FILE *stream, const Oracle *r)
 {
     Vertex *v = r->tree.v;
     Verdict answer = verdict(v->total);
@@ -32,43 +32,48 @@ void show_oracle(const Oracle *r)
     unsigned i;
     char hex[HASH_HEX + 1];
     switch (answer) {
-    case NO_COMPLETION: puts("no legal completion"); break;
-    case UNSUPPORTED: puts("legal but unsupported"); break;
-    case CERTIFIED: puts("certified"); break;
+    case NO_COMPLETION: fputs("no legal completion\n", stream); break;
+    case UNSUPPORTED: fputs("legal but unsupported\n", stream); break;
+    case CERTIFIED: fputs("certified\n", stream); break;
     }
-    printf("nodes %u words %u texts %u\nrho ", r->tree.count, r->legal, r->texts);
-    print_q(r->rho);
-    fputs(" derivative ", stdout);
-    print_q(r->derivative.mass);
-    fputs(" Z ", stdout);
-    print_q(v->total.mass);
-    putchar('\n');
+    fprintf(stream, "nodes %u words %u texts %u\nrho ", r->tree.count, r->legal, r->texts);
+    write_q(stream, r->rho);
+    fputs(" derivative ", stream);
+    write_q(stream, r->derivative.mass);
+    fputs(" Z ", stream);
+    write_q(stream, v->total.mass);
+    fputc('\n', stream);
     if (v->close.legal) {
-        fputs("live end", stdout);
-        masses(v->close.mass, v->end_choice, certified);
+        fputs("live end", stream);
+        masses(stream, v->close.mass, v->end_choice, certified);
     }
     if (r->tree.count > 1) {
         for (i = 1; i <= TEXT_IDS; ++i) {
             if (!v[i].branch.legal) continue;
-            printf("live %u", i + EOS_ID);
-            masses(v[i].branch.mass, v[i].choice, certified);
+            fprintf(stream, "live %u", i + EOS_ID);
+            masses(stream, v[i].branch.mass, v[i].choice, certified);
         }
     }
     for (i = 0; i < r->tree.count; ++i) {
         if (!v[i].word.legal) continue;
-        fputs("word ", stdout);
-        suffix(i, TEXT_IDS, 0);
-        masses(v[i].word.mass, v[i].emitted, certified);
+        fputs("word ", stream);
+        suffix(stream, i, TEXT_IDS, 0);
+        masses(stream, v[i].word.mass, v[i].emitted, certified);
     }
     for (i = 0; i < r->extent; ++i) {
         if (!r->text[i].count) continue;
-        fputs("text ", stdout);
-        suffix(i, 256, 1);
-        printf(" %u", r->text[i].count);
-        masses(r->text[i].word.mass, r->text[i].emitted, certified);
+        fputs("text ", stream);
+        suffix(stream, i, 256, 1);
+        fprintf(stream, " %u", r->text[i].count);
+        masses(stream, r->text[i].word.mass, r->text[i].emitted, certified);
     }
     hash_text(r->observations, hex);
-    printf("observations %s\n", hex);
+    fprintf(stream, "observations %s\n", hex);
     hash_text(r->law, hex);
-    printf("law %s\n", hex);
+    fprintf(stream, "law %s\n", hex);
+}
+
+void show_oracle(const Oracle *r)
+{
+    write_oracle(stdout, r);
 }

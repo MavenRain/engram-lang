@@ -283,7 +283,10 @@ add nine fields and carry the additional key tables. Native restores
 the exact base bytes. The sidecar contains no base model tensors.
 Keep the four [target contracts](../SPEC.md#7-targets-and-instance-encoding).
 The measured stock loader refuses the extra tensor. Keep a checked
-base view for that consumer. The stock export skips memory and
-must set `engram.decode.law` to `stock-upper-bound` with the README
-warning. The sidecar must leave the base byte-identical. No implicit
+base view for that consumer. The [exact bundle](BUNDLES.md) keeps
+the entire native member. The stock export retains this index and
+the original model tensors. It adds ten fields, including
+`engram.decode.law` set to `stock-upper-bound`. Its README warns
+that the law differs and that checking the completed word is still
+required. The sidecar leaves the base byte-identical. No implicit
 fallback to a stock package is allowed.

@@ -442,3 +442,9 @@ The stock loader rejected extra tensors. Keep the four
 [target contracts](../SPEC.md#7-targets-and-instance-encoding), the
 mandatory stock warning and law marker, and a byte-identical sidecar
 base. Never silently downgrade an exact request.
+
+The [Ollama bundle](BUNDLES.md) preserves the native tensor bytes
+and the observation commitments for every input. HTTP transport
+does not change the forecast. The stock compiler
+renders headers and visible kinds from the index alone. It never
+constructs rows or consults key tensors.

@@ -1,0 +1,16 @@
+live-zero.step|pick ids:|0|OK
+forced.step|pick ids:260|1|OK
+unsupported.step|pick ids:|0|legal but unsupported
+no-completion.step|pick ids:|0|no legal completion
+digits.step|digit ids:|0|OK
+aliases.step|pick ids:|0|OK
+close.step|chosen ids:260|1|OK
+over-budget.step|chosen ids:260|1|no legal completion
+partial.step|pick ids:119,117,120|3|OK
+prefix.step|chosen ids:260|1|OK
+chosen.step|chosen ids:|0|OK
+no-memory.step|chosen ids:|0|OK
+large.step|chosen ids:260|1|OK
+variant.step|pick ids:100|1|OK
+canonical.step|pick ids:260|1|OK
+type.step|Impossible ids:69,114,114|3|OK

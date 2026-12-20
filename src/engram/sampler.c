@@ -199,7 +199,7 @@ static unsigned tape(const char *source, int replay, char *bits)
     return (unsigned)size;
 }
 
-static void show_draw(const Draw *d)
+static unsigned write_draw(FILE *stream, const Draw *d, unsigned char *suffix)
 {
     const Target *t = d->target;
     const Vertex *leaf = &t->result->tree.v[d->node];
@@ -225,28 +225,33 @@ static void show_draw(const Draw *d)
         !equal_q(emitted, leaf->emitted) || group >= t->result->extent ||
         !t->result->text[group].count || refusal(&hole, body, ids.count))
         unknown("completed trace did not pass whole-program replay");
-    show_oracle(t->result);
-    printf("bits %.*s\n", d->used ? (int)d->used : 1, d->used ? d->bits : "-");
+    write_oracle(stream, t->result);
+    fprintf(stream, "bits %.*s\n", d->used ? (int)d->used : 1, d->used ? d->bits : "-");
     for (i = 0; i < d->count; ++i) {
-        if (d->path[i].id == EOS_ID) fputs("take end ", stdout);
-        else printf("take %u ", d->path[i].id);
-        print_q(d->path[i].probability);
-        putchar('\n');
+        if (d->path[i].id == EOS_ID) fputs("take end ", stream);
+        else fprintf(stream, "take %u ", d->path[i].id);
+        write_q(stream, d->path[i].probability);
+        fputc('\n', stream);
     }
-    fputs("ids ", stdout);
-    if (!ids.count) putchar('-');
-    for (i = 0; i < ids.count; ++i) printf("%s%u", i ? "," : "", ids.id[i]);
-    fputs("\nbody ", stdout);
-    if (!ids.count) putchar('-');
-    for (i = 0; i < ids.count; ++i) printf("%02x", (unsigned)body[i]);
-    fputs("\nemitted ", stdout);
-    print_q(emitted);
-    fputs(" rendered ", stdout);
-    print_q(t->result->text[group].emitted);
-    putchar('\n');
+    fputs("ids ", stream);
+    if (!ids.count) fputc('-', stream);
+    for (i = 0; i < ids.count; ++i) fprintf(stream, "%s%u", i ? "," : "", ids.id[i]);
+    fputs("\nbody ", stream);
+    if (!ids.count) fputc('-', stream);
+    for (i = 0; i < ids.count; ++i) fprintf(stream, "%02x", (unsigned)body[i]);
+    fputs("\nemitted ", stream);
+    write_q(stream, emitted);
+    fputs(" rendered ", stream);
+    write_q(stream, t->result->text[group].emitted);
+    fputc('\n', stream);
+    i = ids.count - t->request.history.count;
+    if (i > RESIDUAL_LIMIT) unknown("trace exceeded suffix bound");
+    if (suffix) memcpy(suffix, body + t->request.history.count, i);
+    return i;
 }
 
-void sample_target(const Target *t, const char *source, int replay)
+unsigned write_sample(FILE *stream, const Target *t, const char *source,
+                      int replay, unsigned char *suffix)
 {
     char bits[TAPE_LIMIT];
     Draw d = {0};
@@ -254,9 +259,14 @@ void sample_target(const Target *t, const char *source, int replay)
     d.bits = bits;
     d.size = tape(source, replay, bits);
     if (verdict(t->result->tree.v->total) != CERTIFIED) {
-        show_oracle(t->result);
-        return;
+        write_oracle(stream, t->result);
+        return 0;
     }
     sample(&d);
-    show_draw(&d);
+    return write_draw(stream, &d, suffix);
+}
+
+void sample_target(const Target *t, const char *source, int replay)
+{
+    (void)write_sample(stdout, t, source, replay, NULL);
 }

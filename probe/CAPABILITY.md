@@ -240,3 +240,41 @@ Plan for parser memory in addition to file size. These observations
 cover this file shape, architecture and build. They do not establish
 metadata preservation after rewriting, use of the added facts, the
 accuracy of a decoder, or compatibility with Ollama or other versions.
+
+## 13. Local generation and grammar
+
+S9 used [the pinned builds](../PIN) on 2026-12-19. All inputs came
+from the fixture writer. The shared Ollama service used a Q8_0 key
+cache. We checked that the service was idle and that no model worker
+remained before each run. We used fresh temporary model names. We
+checked the registered digests and removed only those test names.
+
+The [generated Modelfile](../docs/BUNDLES.md#exact-bundle) supplied
+a relative model path, the identity template and context 256. Create
+and show succeeded. Each POST to `/api/generate` used prompt `a`,
+stream false, keep_alive 0, num_ctx 256, num_gpu 0, num_predict 1,
+temperature 0 and seed 1. We observed these results.
+
+| Input | HTTP | Result |
+|---|---|---|
+| Native with one key tensor | 500 | Loader expected 13 tensors and consumed 12 |
+| Original base | 500 | Key cache block size 32 did not divide head width 8 |
+| Wider head control | 200 | Response `b`, context 259,260,261 and length stop |
+
+The control changed only offsets 332, 377 and 419 from 4, 4 and 8
+to 1, 1 and 32. Offsets are zero based. The model fails the Engram
+profile with GGUF_MODEL. It tests the local interface only. Model
+SHA-256 values in table order follow.
+
+```
+b61d5f6a851050e4c2cc8c295246612092a8000fb37b1f962e7607d5732d627a
+bcd0585f93cd9e34e33f0a1256d99566aa7e4de923a32612d15d919a80ce3f5d
+49b370c3e59bd451532659f360843fad93fcacb9bfcd449c152e7f61b240cd9f
+```
+
+Registration does not establish generation. Keep the complete native
+member and run the exact decoder in the proxy. The separate stock
+consumer was unmodified llama.cpp. The
+[mask audit](../docs/BUNDLES.md#grammar-judgment) checks the real
+grammar sampler including EOS. See [validation](../docs/VALIDATION.md)
+for its results and the standalone CLI checks.

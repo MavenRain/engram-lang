@@ -1,12 +1,13 @@
 # engram-lang specification
 
-S8, 2026-12-19. This is the language contract. The [kernel](docs/KERNEL.md)
+S9, 2026-12-19. This is the language contract. The [kernel](docs/KERNEL.md)
 and [cell rules](docs/CELLS.md) implement a finite fragment of sections
 2-6. The [store](docs/STORE.md) implements section 8. The guest can
 package the [index](docs/GGUF.md) and [typed memory](docs/MEMORY.md).
 Every guest build includes the [exact reference decoder](docs/DECODE.md).
-The [native and sidecar targets](docs/TARGETS.md) use the same
-checked law. The kit sample and stock loader probes remain separate.
+The [native and sidecar targets](docs/TARGETS.md) and the
+[local proxy](docs/BUNDLES.md) use the same checked law.
+The stock export has a separate law. Keep the kit sample separate.
 
 ## 1. Purpose
 
@@ -66,7 +67,7 @@ input, unsupported architecture or exhausted checker yields a diagnostic
 and no partial artifact. Never turn a timeout into a negative judgment.
 Check evidence before erasure. Erasure cannot hide a computation that
 can trap. The guarantee concerns accepted guest programs. The host,
-sampler and proxy still need independent testing.
+sampler and proxy need independent tests for each release.
 
 `build/engram check` validates a closed file. It checks all
 definitions, branches, bounds and proofs before success. `eval` repeats
@@ -505,7 +506,7 @@ must preserve the original weights and keep key access in the adapter.
 A failed exact target build must not silently produce a stock target.
 
 S8 implements [native and sidecar schema 1](docs/TARGETS.md).
-The adapter accepts only those roles. Append nine ordered target
+For these two roles append nine ordered target
 fields to the 58 index, memory and decode fields. Include replayable
 inputs for the primary and up to three further bags. Bind the exact
 decoder field bytes even if two settings give the same law. Use
@@ -529,6 +530,34 @@ the end, the whole word and its text group. Independent fair bits
 give the ideal law. Runtime tapes have at most 4096 bits. An
 undecided comparison gives no answer. A filtered finite draw has
 no asserted exact distribution.
+
+S9 implements [two directory contracts](docs/BUNDLES.md). Require
+one complete role-specific receipt over ordered names, lengths and
+data. Rebuild the underlying snapshot and all derived members before
+use. Check the current authoring inputs before claiming freshness.
+Direct replay requires a trusted receipt and executable.
+
+For Ollama, keep the identical native GGUF, canonical Modelfile and
+local proxy. Bind one nonstreaming generate request to the whole
+receipt, goal and actual history IDs. The proxy uses the same exact
+decoder, forward pass and bit consumption as native. Require the
+complete framed response and trace. Only positive support followed
+by explicit end and the final whole-program check gives a certified
+completion. The unshared replay also checks negative outcomes.
+A malformed frame, interrupted computation or resource cutoff gives
+no D7 answer. A successful Modelfile import proves no sampling law.
+
+For stock, keep the index, compiler facts and original model tensors.
+Omit memory and its key tensors. Bind the stock label, settings,
+history, prompt and grammar. Require a suffix language containing
+every legal bounded ID word after the actual history, including
+zero-mass words, rendered aliases and legal immediate end. The
+fixture profile admits printable ASCII, HT, LF and CR. Refuse an
+export that would omit even one legal word. The empty-language
+approximation admits the empty suffix. Compare every mask and EOS
+against independent complete-program checks. Certify a proposed
+suffix only after checking the full replacement. The check makes
+no D7 probability claim.
 
 ## 8. Host, storage and output checks
 
@@ -620,7 +649,7 @@ details remain open.
 | O1 | S2 and S4 check finite cubical paths, directed budgets and indexed descent for the stated presentations. General higher quotients, arbitrary varying presentations and a mechanized soundness proof remain open. |
 | O2 | S2 checks termination, coverage and bounds in its fragment. Recheck those obligations for each extension and before any lowering. The kit has runtime tree and closure limits. |
 | O3 | S5 fixes one base and index profile. S6 fixes its forecast, memory and exact lookup. S7 pins and rechecks the finite decoder fields, admissibility and probability laws. General proofs remain open. A 64 MiB probe gives no general file limit. |
-| O4 | S8 checks the base view, native use and sidecar identity on the pinned fixture. S9 must test the proxy and stock grammar coverage. Extra tensors fail on the measured stock loader. |
+| O4 | All four targets have bounded fixture checks. Recheck proxy transport, loader behavior, tokenizer and grammar coverage for other consumers. The measured stock loaders refuse extra tensors. |
 | O5 | S10 must specify the proof relation, parameters, leakage and security argument for the exact construction. |
 
 ## 10. Milestones
@@ -636,7 +665,7 @@ details remain open.
 | S6 | [Typed memory, frozen C forward evaluation, keys and Gram law](docs/MEMORY.md). |
 | S7 | [Exact decoder, admissibility and D9 oracle](docs/DECODE.md). |
 | S8 | Native sampler and sidecar. See [TARGETS](docs/TARGETS.md). |
-| S9 | Ollama bundle and labeled stock export. |
+| S9 | [Ollama bundle and labeled stock export](docs/BUNDLES.md). |
 | S10 | Execution proofs. |
 | S11 | Canonical printer, JSON checks, agent tools and token counts. |
 | S12 | Discovery and paid service, subject to separate approval. |

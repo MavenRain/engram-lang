@@ -1,7 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include "index.h"
 #include "memory.h"
-#include "target.h"
+#include "bundle.h"
 #include <errno.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -221,6 +221,10 @@ void gguf_command(const char *db, int argc, char **argv)
     const char *op = argc ? argv[0] : "";
     GGUF *base;
     Index *index;
+    if (is(op, "ollama") || is(op, "stock")) {
+        bundle_command(db, is(op, "stock") ? STOCK_EXPORT : OLLAMA_BUNDLE, argc - 1, argv + 1);
+        return;
+    }
     if (is(op, "native") || is(op, "sidecar")) {
         target_command(db, is(op, "sidecar") ? WITH_SIDECAR : WITH_NATIVE, argc - 1, argv + 1);
         return;

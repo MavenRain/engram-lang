@@ -351,24 +351,29 @@ void keep_probabilities(size_t mark, Exact *p, unsigned count)
         if (p[i].large) p[i] = reduced(&saved[i].n, &saved[i].d);
 }
 
-static void print_big(Big x)
+static void print_big(FILE *stream, Big x)
 {
     char digits[10 * LIMBS + 1];
     unsigned n = 0;
     do {
         digits[n++] = (char)('0' + div_digit(&x, 10));
     } while (x.size);
-    while (n) putchar(digits[--n]);
+    while (n) fputc(digits[--n], stream);
+}
+
+void write_q(FILE *stream, Exact x)
+{
+    if (!x.large) fprintf(stream, "%" PRIu64 "/%" PRIu64, x.n, x.d);
+    else {
+        print_big(stream, x.large->n);
+        fputc('/', stream);
+        print_big(stream, x.large->d);
+    }
 }
 
 void print_q(Exact x)
 {
-    if (!x.large) printf("%" PRIu64 "/%" PRIu64, x.n, x.d);
-    else {
-        print_big(x.large->n);
-        putchar('/');
-        print_big(x.large->d);
-    }
+    write_q(stdout, x);
 }
 
 static void commit_big(Sha3 *trace, const Big *x)

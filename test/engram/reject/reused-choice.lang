@@ -1,0 +1,7 @@
+def sentinel : Bool := true
+def Tape : Type 0 := Prod Bool Bool
+def Actions : Type 0 := Prod (A Bool) (A Bool)
+def replay : Tape -> Actions := fun (r : Tape) =>
+  pair (inl (first r)) (inl (second r))
+def wrong : Path (Tape -> Actions) replay
+  (fun (r : Tape) => pair (inl (first r)) (inl (first r))) := refl

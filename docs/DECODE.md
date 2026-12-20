@@ -372,8 +372,11 @@ kernel limit. Counting it as an illegal branch could change Z.
 
 The [native adapter and sidecar](TARGETS.md) retain this oracle.
 They check the request digest even when changing k would select the
-same rows. The sampler consumes exact binary choices. S9 covers the
-bundle and the distinct stock law. Keep the
+same rows. The sampler consumes exact binary choices. The
+[proxy](BUNDLES.md) returns the entire report with the suffix.
+The stock grammar reuses whole-program membership. It ignores mass,
+including zero likelihood for the supplied history. The stock law
+makes no assertion about the exact distribution. Keep the
 [target contracts](../SPEC.md#7-targets-and-instance-encoding).
 The stock loader probe refused an extra key tensor. S10 still owes
 the fixture forward proof. For other models keep the statement

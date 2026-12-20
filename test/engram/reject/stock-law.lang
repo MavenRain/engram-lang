@@ -1,0 +1,7 @@
+def sentinel : Bool := true
+def Exact : Type 0 := Counts 1
+def law : Q -> Q -> Exact := fun (p : Q) => fun (q : Q) =>
+  fun (a : A (Fin 1)) => either (fun (t : Fin 1) => p) (fun (u : Unit) => q) a
+def base : Exact := law (rat 1 2) (rat 1 2)
+def votes : Exact := law (rat 1 1) (rat 0 1)
+def wrong : Path Exact (mix (rat 1 1) base votes) base := refl
