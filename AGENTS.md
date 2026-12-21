@@ -5,7 +5,8 @@ work that is planned.
 
 ## State
 
-S10 adds public execution proofs. Use `build/engram` for the finite
+S11 adds [source tools](docs/TOOLS.md). Try the [examples](SKILL.md).
+Use `build/engram` or its alias `build/guest/langc` for the finite
 kernel, SQLite store, GGUF commands and proofs. Use
 `build/engram-sampler` for llama.cpp, exact replay and the local
 Ollama API. Keep the separate stock law.
@@ -18,6 +19,10 @@ that can trap. Keep its overflow probe separate from guest checks.
 |---|---|
 | `make build` | Builds the kernel, sampler, kit and front tool with TinyCC. |
 | `make check-engram` | Checks the positive guest files, hashes and C diagnostics. |
+| `build/guest/langc check --json FILE` | Gives one report. Inspect the exit code, counts and first diagnostic. |
+| `build/guest/langc fmt FILE` | Checks, then prints canonical source. Omits comments. |
+| `build/guest/langc fmt --check FILE` | Exits 0 only for checked canonical input. |
+| `build/guest/langc mcp` | Serves inline check and fmt tools over stdio. |
 | `build/engram check FILE` | Checks the whole file. |
 | `build/engram eval FILE NAME [ARGS...]` | Checks first. Evaluates an observable definition. |
 | `build/engram hash FILE` | Checks the whole file and lists content hashes. |
@@ -58,9 +63,9 @@ Use `txt:` for empty history and a fresh path for every output.
 
 ## Commands that do not exist yet
 
-`langc fmt`, `langc check --json` and `langc mcp` for engram-lang are planned
-for slice S11. The fixture writer in `probe/` supplies the base for
-tests. No runtime is deployed.
+Discovery, registry listings, paid endpoints and a deployed runtime wait
+for slice S12 and separate approval. The fixture writer in `probe/`
+supplies the base for tests. No runtime is deployed.
 
 ## Where to read
 
@@ -76,6 +81,8 @@ tests. No runtime is deployed.
 - `docs/TARGETS.md` gives the portable format, trusted inputs and sampler.
 - `docs/BUNDLES.md` gives the HTTP, stock grammar and receipt contracts.
 - `docs/PROOFS.md` gives the proof roles, transcript and assumptions.
+- `docs/TOOLS.md` gives the S11 formatter, JSON check report and local MCP contracts.
+- `SKILL.md` gives four runnable examples.
 - `probe/CAPABILITY.md`: measured host limits and GGUF loader results.
 - `docs/STATUS.md` and `docs/VALIDATION.md`: what works and the gate results.
 - `docs/host/README.md`: how to build and test the host kit.
@@ -84,8 +91,10 @@ tests. No runtime is deployed.
 
 - Run `make check` before you propose a change.
 - Run `make check-engram`. Check `expect.txt`, `s4.txt`, `s5.txt` and
-  `s6.txt` plus `s7.txt`, `s8.txt`, `s9.txt` and `s10.txt` in `test/engram/`.
+  `s6.txt` plus `s7.txt`, `s8.txt`, `s9.txt`, `s10.txt` and `s11.txt` in `test/engram/`.
   The S5 manifest tests emission.
+- Compare full records in `reports.txt` and the MCP frames in
+  `mcp.in` and `mcp.expected`. Check formatter fixed points and hashes.
 - Generate fresh GGUF fixtures. Replay `test/gguf/` as in `docs/VALIDATION.md`.
 - Replay store edits and imports on fresh databases for store changes.
 - Check both streams and the status. Never count a crash or a timeout.
@@ -95,7 +104,7 @@ tests. No runtime is deployed.
 
 ## Planned slices
 
-See `docs/PLAN.md` section 10. Agent tooling follows in S11.
+See `docs/PLAN.md` section 10. S12 needs separate approval.
 Include the exact reference decoder in every guest build. Keep
 the four target contracts in `SPEC.md` section 7.
 

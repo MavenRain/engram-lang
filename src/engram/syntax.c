@@ -1,4 +1,5 @@
 #include "kernel.h"
+#include "report.h"
 #include <string.h>
 
 Definition defs[MAX_DEFS];
@@ -121,8 +122,10 @@ static void lex(const char *s)
             continue;
         }
         if (s[0] == '-' && s[1] == '-') {
-            while (*s && *s != '\n')
+            while (*s && *s != '\n') {
                 ++s;
+                ++column;
+            }
             continue;
         }
         location = &tokens[n];
@@ -365,7 +368,7 @@ void parse(const char *source)
         d = &defs[def_count];
         *d = (Definition){0};
         d->start = offsets[pos-1];
-        def_name = tokens[pos].text;
+        if (initial(*tokens[pos].text)) def_name = tokens[pos].text;
         d->name = name();
         if (definition(def_name) >= 0)
             fail("REFUSE_NAME", "duplicate definition '%s'", def_name);
@@ -376,7 +379,10 @@ void parse(const char *source)
         d->body = parse_expr(1);
         d->body_end = offsets[pos-1] + (unsigned)strlen(tokens[pos-1].text);
         ++def_count;
+        if (progress && (sees("def") || sees(""))) ++progress->parsed;
     }
-    if (!def_count)
+    if (!def_count) {
+        if (progress) location = &tokens[pos];
         fail("PARSE_EXPECT", "expected a definition");
+    }
 }

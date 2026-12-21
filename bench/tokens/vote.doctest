@@ -1,0 +1,8 @@
+>>> from fractions import Fraction
+>>> def vote(a: bool, b: bool) -> tuple[bool, Fraction]:
+...     return a or b, Fraction(a + b, 2)
+
+>>> assert vote(False, False) == (False, Fraction(0, 1))
+>>> assert vote(False, True) == (True, Fraction(1, 2))
+>>> assert vote(True, False) == (True, Fraction(1, 2))
+>>> assert vote(True, True) == (True, Fraction(1, 1))

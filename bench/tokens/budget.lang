@@ -1,0 +1,10 @@
+def Result : Type 0 := Prod Bool Nat
+def remaining : Nat -> Nat -> Result :=
+  fun (budget : Nat) => fun (used : Nat) =>
+    pair (natLe used budget) (natSub budget used)
+
+def examples : Path (Prod (Prod Result Result) (Prod Result Result))
+  (pair (pair (remaining 2 3) (remaining 3 3))
+    (pair (remaining 9 4) (remaining 18446744073709551615 0)))
+  (pair (pair (pair false 0) (pair true 0))
+    (pair (pair true 5) (pair true 18446744073709551615))) := refl

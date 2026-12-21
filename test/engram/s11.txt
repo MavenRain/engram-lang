@@ -1,0 +1,10 @@
+format.lang OK
+progress.lang OK
+session.lang OK
+reject/format-capture.lang PATH_END
+reject/partial-law.lang PATH_END
+reject/partial-parse.lang PARSE_EXPECT
+reject/partial-lex.lang LEX_BYTE
+reject/partial-cutoff.lang INCONCLUSIVE
+reject/session-leak.lang NAME_UNKNOWN
+reject/def-non-ident.lang PARSE_EXPECT

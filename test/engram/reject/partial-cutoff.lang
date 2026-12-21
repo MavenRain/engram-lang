@@ -1,0 +1,5 @@
+def sentinel : Nat := 7
+def priorLaw : Path Nat sentinel 7 := refl
+def hugeLaw : (x : Fin 64) -> (y : Fin 64) -> (z : Fin 64) -> Path (Fin 64) z z :=
+  fun (x : Fin 64) => fun (y : Fin 64) => fun (z : Fin 64) => refl
+def after : Path Bool true false := refl

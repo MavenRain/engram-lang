@@ -1,6 +1,6 @@
 # engram-lang plan
 
-Slice S10, 2026-12-20. USER marks a requirement or a user choice.
+Slice S11, 2026-12-21 UTC. USER marks a requirement or a user choice.
 Section 1 records the answers. The other design choices are proposals.
 
 ## 1. Requirements and fixed choices
@@ -260,8 +260,11 @@ assumptions. No program secrecy or quantum theorem is claimed.
 
 ## 9. Agent adoption, discovery and funding
 
-- S11: `langc fmt`, `langc check --json`, SKILL.md, `langc mcp`, and the
-  token-count comparison against Python and Rust.
+- S11 exposes guest `langc fmt`, `langc check --json` and `langc mcp`
+  in [build/guest](TOOLS.md). The kit stays at `build/langc`.
+  Use the [skill](../SKILL.md) and the [comparison with Python
+  and Rust](../bench/tokens/README.md). The measurement counts
+  source tokens for the same finite tasks and outcomes.
 - S12: discovery files, an OpenAPI description, funding files, a price
   proposal, one paid endpoint and a measurement of traffic and payments.
 - A registry entry or a paid endpoint must wait for S12 and a new
@@ -283,7 +286,7 @@ assumptions. No program secrecy or quantum theorem is claimed.
 | S8 | [llama.cpp native sampler and sidecar](TARGETS.md). |
 | S9 | [Ollama bundle and stock-runtime target](BUNDLES.md). |
 | S10 | [Compile, decode and fixture forward proofs with a FRI STARK](PROOFS.md). |
-| S11 | Agent tools (section 9). |
+| S11 | [Agent tools](TOOLS.md) and local token measurements (section 9). |
 | S12 | Discovery, pricing, funding, endpoint, measurement. |
 
 ## 11. Risks

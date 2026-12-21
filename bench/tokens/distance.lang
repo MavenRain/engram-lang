@@ -1,0 +1,8 @@
+def distance : Nat -> Nat -> Nat :=
+  fun (a : Nat) => fun (b : Nat) =>
+    boolIf (natLe a b) (natSub b a) (natSub a b)
+
+def examples : Path (Prod (Prod Nat Nat) (Prod Nat Nat))
+  (pair (pair (distance 0 0) (distance 2 7))
+    (pair (distance 7 2) (distance 18446744073709551615 0)))
+  (pair (pair 0 5) (pair 5 18446744073709551615)) := refl

@@ -1,6 +1,6 @@
 # engram-lang specification
 
-S10, 2026-12-20. This is the language contract. The [kernel](docs/KERNEL.md)
+S11, 2026-12-21 UTC. This is the language contract. The [kernel](docs/KERNEL.md)
 and [cell rules](docs/CELLS.md) implement a finite fragment of sections
 2-6. The [store](docs/STORE.md) implements section 8. The guest can
 package the [index](docs/GGUF.md) and [typed memory](docs/MEMORY.md).
@@ -564,7 +564,7 @@ no D7 probability claim.
 
 [PIN](PIN) identifies the host and the tested loader.
 [CAPABILITY.md](probe/CAPABILITY.md) sections 1-10 describe the kit.
-Sections 11-12 give the GGUF results. The kit writes Wasm. The guest
+Sections 11-13 give the GGUF results. The kit writes Wasm. The guest
 writer emits GGUF. Before release, reopen each package, check
 its schema, offsets, alignment, counts, identity and base bytes, then
 compare its observations with the reference on fixtures. Verify the
@@ -664,6 +664,33 @@ public. Verification repeats work. No lattice assumption or quantum
 soundness claim is made. A cutoff, timeout, signal or incomplete
 argument gives no execution judgment.
 
+### 8.2. Source commands
+
+The guest names are `build/engram` and `build/guest/langc`.
+Keep the separate kit command at `build/langc`. The [tool
+contract](docs/TOOLS.md) fixes command arguments, streams and errors.
+
+Check a complete file before `fmt`. Emit its ordered syntax with
+one spelling per operation. Keep the exact names, scope, calls,
+proof terms and every dependency slot. Rechecking must yield the
+same bindings and keys. Reprinting must yield the same bytes.
+Canonical source omits comments. A file revision still binds its
+original bytes. Check a revision separately from content identity.
+
+With `check --json` emit one engram-check-v1 record. A failed
+operation contributes no completion. Count parses after full lexing,
+typed declarations after the final check and discharged paths only
+at a completed signature and body. Include path families under
+function binders. A product of observations under one path gives
+one law. Do not count an input proof, a type alias or a product of
+proofs as a discharged law. Report the first diagnostic with a
+location and a repair hint. No partial result implies acceptance.
+
+Run `mcp` locally over stdio. The inline check and fmt tools use
+the same source rules and resource limits. Start each call in a
+fresh world. Do not execute an incomplete frame. No tool opens a
+client path, changes a database or starts a network service.
+
 ## 9. Decisions and open items
 
 RULED 2026-12-18 (USER). [PLAN section 1](docs/PLAN.md#1-requirements-and-fixed-choices)
@@ -694,11 +721,13 @@ details remain open.
 | S8 | Native sampler and sidecar. See [TARGETS](docs/TARGETS.md). |
 | S9 | [Ollama bundle and labeled stock export](docs/BUNDLES.md). |
 | S10 | [Execution proofs](docs/PROOFS.md). |
-| S11 | Canonical printer, JSON checks, agent tools and token counts. |
+| S11 | [Source tools](docs/TOOLS.md) and [matched token counts](bench/tokens/README.md). |
 | S12 | Discovery and paid service, subject to separate approval. |
 
-2026-12-19. S1 specifies the work. S2 checks the finite fragment.
+2026-12-21 UTC. S1 specifies the work. S2 checks the finite fragment.
 S3 stores and updates its definitions. S4 checks finite cells. S5
 replays them from an index. S6 builds memory and checks its votes.
-See [STATUS](docs/STATUS.md) and [VALIDATION](docs/VALIDATION.md)
-for the boundary of the measurements.
+S7 checks exact completion laws. S8 adds native and sidecar targets.
+S9 adds Ollama and stock bundles. S10 adds execution proofs. S11 adds
+source tools and token counts. See [STATUS](docs/STATUS.md) and
+[VALIDATION](docs/VALIDATION.md) for the boundary of the measurements.

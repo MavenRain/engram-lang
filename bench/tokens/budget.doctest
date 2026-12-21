@@ -1,0 +1,10 @@
+>>> from typing import NewType
+>>> Budget = NewType("Budget", int)
+>>> Used = NewType("Used", int)
+>>> def remaining(budget: Budget, used: Used) -> tuple[bool, int]:
+...     return used <= budget, max(0, budget - used)
+
+>>> assert remaining(Budget(2), Used(3)) == (False, 0)
+>>> assert remaining(Budget(3), Used(3)) == (True, 0)
+>>> assert remaining(Budget(9), Used(4)) == (True, 5)
+>>> assert remaining(Budget(18446744073709551615), Used(0)) == (True, 18446744073709551615)

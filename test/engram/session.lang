@@ -1,0 +1,8 @@
+def Answer : Type 0 := Sum Unit (Prod E E)
+def reply : Bool -> Answer :=
+  fun (accepted : Bool) =>
+    boolIf accepted (inr (pair (score (rat 0 3)) (multiply (gate false) (gate true)))) (inl unit)
+def sessionLaw : Path (Bool -> Answer) reply
+  (fun (accepted : Bool) =>
+    boolIf accepted (inr (pair (score (rat 0 1)) (gate false))) (inl unit)) := refl
+def view : Prod Answer Answer := pair (reply false) (reply true)

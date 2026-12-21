@@ -10,6 +10,7 @@ typedef struct {
     size_t bytes;
     char *dst;
     const Display *display;
+    int source;
 } Printer;
 
 static void put(Printer *p, const char *s)
@@ -18,7 +19,8 @@ static void put(Printer *p, const char *s)
     if (p->display && len >= p->display->capacity - p->bytes)
         problem("CONTEXT_LIMIT", "rendered field exceeds context");
     if (len > SOURCE_BYTES - p->bytes)
-        unknown("canonical field exceeds byte limit");
+        unknown(p->source ? "formatted source exceeds byte limit" :
+                "canonical field exceeds byte limit");
     if (p->dst) {
         /* Each fragment is a single lexical token with optional
            padding, or just the separator between operands. */
@@ -57,7 +59,8 @@ static void push_name(Printer *p, Token *t)
 
 static void local_name(Printer *p, const Token *t, int level)
 {
-    if (!p->display) numeric_text(p, "v", (Nat)level);
+    if (p->source) put(p, t->text);
+    else if (!p->display) numeric_text(p, "v", (Nat)level);
     else if (p->display->locals) {
         if (level >= SYNTAX_DEPTH + MAX_ARGS) unknown("display binder depth");
         put(p, p->display->locals[level]);
@@ -75,6 +78,10 @@ static void name(Printer *p, Expr *e)
 {
     const char *s = e->at->text;
     int i;
+    if (p->source) {
+        put(p, s);
+        return;
+    }
     for (i = p->level; i > 0; --i) {
         if (is(s, p->scope[i-1])) {
             local_name(p, e->at, i-1);
@@ -154,6 +161,31 @@ static void render(Printer *p, Expr *e, int atom)
     }
     p->level = level;
     if (parens) put(p, ")");
+}
+
+/* A checked file already has the right lexical names. Replacing them
+   by slots would lose live links between globals with the same key. */
+const char *format_source(void)
+{
+    static char text[SOURCE_BYTES + 1];
+    Printer p = {0};
+    int i;
+    p.source = 1;
+    p.dst = text;
+    for (i = 0; i < def_count; ++i) {
+        Definition *d = &defs[i];
+        location = d->name;
+        def_name = d->name->text;
+        put(&p, "def ");
+        put(&p, def_name);
+        put(&p, " : ");
+        render(&p, d->type, 0);
+        put(&p, " := ");
+        render(&p, d->body, 0);
+        put(&p, "\n");
+    }
+    text[p.bytes] = 0;
+    return text;
 }
 
 Canon canonical(Definition *d)

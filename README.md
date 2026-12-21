@@ -7,7 +7,9 @@ exact probabilities for complete, well-typed fillings within a budget.
 
 ## State
 
-S10 builds a [semantic index](docs/GGUF.md) and [memory](docs/MEMORY.md)
+S11 adds a [formatter, JSON diagnostics and local MCP tools](docs/TOOLS.md).
+Start with the [four runnable examples](SKILL.md).
+Engram builds a [semantic index](docs/GGUF.md) and [memory](docs/MEMORY.md)
 for a small F32 model. Use a file or a checked [SQLite store](docs/STORE.md).
 The [finite kernel](docs/KERNEL.md) checks the entire program, including
 proofs, [quotients and bounded series](docs/CELLS.md). A frozen C pass
@@ -33,6 +35,10 @@ The program and model are public. No quantum soundness claim is made.
 
 | Task | Use |
 |---|---|
+| Check a finite claim and locate its first failure | `build/guest/langc check --json FILE` |
+| Produce canonical source for a checked program | `build/guest/langc fmt FILE` |
+| Check or format inline text from a local client | [`build/guest/langc mcp`](docs/TOOLS.md#local-mcp) |
+| Choose a notation for a small finite calculation | [Compare the same tasks and inputs](bench/tokens/README.md) |
 | Inspect checked declarations in the generated GGUF fixture | `build/engram gguf facts` |
 | Add examples to a checked fixture without training | `build/engram gguf memory write` |
 | Enumerate legal completions of a fixture body and check their exact law | `build/engram gguf decode step` |
@@ -64,7 +70,9 @@ the tested llama.cpp build refuses an extra memory tensor.
 Build with TinyCC, the system math library and SQLite 3.37 or newer.
 Install the SQLite headers. The adapter also needs pkg-config and
 the llama and ggml headers and libraries in [PIN](PIN). The guest
-alone builds with `make build/engram`.
+alone builds with `make build/engram`. Use `make build/guest/langc` for
+the same binary under the short guest tool name. The two guest
+paths accept the same commands. Keep `build/langc` for the Wasm kit.
 Try the guest kernel.
 
 ```
@@ -188,6 +196,8 @@ the proxy for exact completion.
 - `docs/PLAN.md`: requirements, decisions and slices.
 - `docs/STATUS.md` and `docs/VALIDATION.md`: what works and the gate results.
 - `AGENTS.md`: commands and rules for coding agents.
+- `SKILL.md` gives four examples from weights to exact completion.
+- `bench/tokens/` holds matched Engram, Python and Rust inputs.
 - `SPEC.md`: the language contract and the mapping of the kit formers.
 - `formers/`: the host kit reference.
 - `probe/CAPABILITY.md`: host and GGUF measurements and reproduction steps.

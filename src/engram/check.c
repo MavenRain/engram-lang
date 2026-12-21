@@ -1,6 +1,7 @@
 #include "check.h"
 #include "evidence.h"
 #include "law.h"
+#include "report.h"
 #include "similarity.h"
 #include <inttypes.h>
 #include <stdio.h>
@@ -303,6 +304,12 @@ void check_definition(Definition *d, Box *signature)
 
 void check_program(void)
 {
-    for (current = 0; current < def_count; ++current)
-        check_definition(&defs[current], NULL);
+    for (current = 0; current < def_count; ++current) {
+        Definition *d = &defs[current];
+        check_definition(d, NULL);
+        if (progress) {
+            ++progress->typed;
+            if (d->signature && ROOT(d->signature)->path_result) ++progress->laws;
+        }
+    }
 }

@@ -67,6 +67,7 @@ extern int def_count;
 extern Definition defs[MAX_DEFS];
 
 void *allocate(size_t count, size_t width);
+void reset_values(void);
 void charge(void);
 size_t arena_mark(void);
 void release_since(size_t mark);
@@ -106,6 +107,8 @@ struct Type {
     Map *across;
     Models *models;
     History *history;
+    /* A checked path, possibly under function binders. */
+    int path_result;
 };
 
 typedef enum {

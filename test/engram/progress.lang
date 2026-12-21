@@ -1,0 +1,12 @@
+def ready : Bool := true
+def GoalType : Type 0 := Path Bool ready true
+def done : GoalType := refl
+def pairOfProofs : Prod GoalType GoalType := pair done done
+def evidenceInput : GoalType -> Bool := fun (p : GoalType) => ready
+def LawType : Type 0 := (b : Bool) -> Path Bool (boolIf b true false) b
+def cases : LawType := fun (b : Bool) => refl
+def valueLaw : Path (Prod Bool Bool) (pair ready (evidenceInput done)) (pair true true) := refl
+def dependent : PathP (line i => Bool) ready true := line i => ready
+def budget : Exec 1 0 := exec t => branch t 1 0
+def notALaw : Bool := evidenceInput done
+def finish : Path Bool notALaw true := refl

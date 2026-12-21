@@ -1,5 +1,85 @@
 # Validation
 
+## S11, 2026-12-21 UTC
+
+Run every [S10 gate](#s10-2026-12-20) on fresh paths. Include both
+the original C pass and the exact decoder in the guest and sampler.
+Preserve all four target checks, the independent public statements
+and the separate proof arguments. Use the checked fixture profile
+only for its listed bases. Keep the conditional roles separate.
+Repeat the source gates below with TinyCC, Clang with ASan and
+UBSan, and TinyCC on a clean index export.
+
+### Source judgments
+
+The [tool contract](TOOLS.md) and expected records precede the
+commands. The earlier guest refused fmt, check --json and mcp with
+USAGE. The placeholder declarations in [format](../test/engram/format.lang),
+[progress](../test/engram/progress.lang) and
+[session](../test/engram/session.lang) failed with PATH_END.
+The first format attempt also needed an equivalence annotation.
+Keep the guest laws and the seven unrelated negative inputs.
+Check every [S11 row](../test/engram/s11.txt). On refusal also try
+evaluation. Require the stated failure with no partial value.
+
+- Check every accepted file in the guest manifests through S11
+  and the ten hash examples from the store. Recheck the printed
+  text, compare a second print byte for byte, run fmt --check and
+  compare the full ordered hash listing. Require 56 fixed points.
+  For the 240 refused and 4 inconclusive rows compare fmt with the
+  expected status and code. Check empty stdout.
+- Compare [format.expected](../test/engram/format.expected) directly.
+  Expect the same nested product before and after printing.
+  Exercise a global shadow, equal global contents, a function head,
+  Sigma, transport and a directed square. Require FMT_DIFF on the
+  original and silent success on the printed form.
+- Use the generated base and [index.lang](../test/engram/index.lang).
+  Write and verify both versions independently. Compare the full
+  slot listings and all 64 program bytes. Require distinct revisions.
+  Both crossed checks must fail with INDEX_WORLD.
+- Each [report row](../test/engram/reports.txt) gives a path under
+  test/engram, an exit status and the complete JSON line. Parse each
+  result independently. Compare every byte including LF. Require
+  empty stderr. Check the missing file, usage errors, quoting and an
+  invalid path byte. Include failures in the lexer, parser, type
+  checker, bounds, entry preparation and the checker work limit.
+  Check both completed counts and the absent verdict for a later
+  obligation. The cutoff retains 4 parsed, 2 typed and 1 discharged.
+- Parse reports for all 290 guest manifest rows through S11. Require
+  46 accepted, 240 refused and 4 inconclusive. Accepted files contain
+  1005 typed definitions and 233 discharged laws. Keep the partial
+  counts from the other files separate. Require a matching exit and
+  verdict, a location and hint on failure, and no diagnostic on
+  success. Discharged cannot exceed typed. Typed cannot exceed parsed.
+
+### Local transport
+
+Send [the frames](../test/engram/mcp.in) to a single mcp process.
+Append a complete ping without its final LF and close the stream.
+Require the [37 exact replies](../test/engram/mcp.expected) for
+40 complete frames. Check IDs, protocol version, capability, both
+schemas, tool payloads, errors and notification silence. Parse each
+reply independently. Require exit 0 and empty stderr. Include escaped
+duplicates, invalid Unicode, a NUL in the source, a missing name
+from an earlier call, a cutoff and the successful retry. Run the
+[guide exchange](TOOLS.md#local-mcp) separately.
+
+Use a frame of exactly 8388608 bytes, then one extra byte. Check
+bad UTF-8, an embedded zero, a malformed number and recovery at the
+following ping. Separately exceed the decoded 1048576-byte source
+limit and require IO_SIZE inside the tool result. Check another ping.
+
+### Examples and token counts
+
+Use the [skill](../SKILL.md), README and tool guide on the clean
+export. Use only synthetic inputs. Check the statuses, complete
+streams and expected answers. Keep the rejected examples. Repeat
+the [benchmark procedure](../bench/tokens/README.md). Match all
+12 observations in each language before counting. Compare all
+42 rows including the Python prompt controls. Recheck the input
+and ID digests. Decode the token sequences and compare every byte.
+Use the pinned counts only for those samples.
+
 ## S10, 2026-12-20
 
 Use [PIN](../PIN) and the [proof guide](PROOFS.md). Keep every

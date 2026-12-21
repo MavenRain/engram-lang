@@ -23,6 +23,7 @@ typedef struct {
     size_t capacity;
 } Display;
 void render_binding(const Definition *d, const Display *display, char *sig, char *body);
+const char *format_source(void);
 Hash identify(const Canon *c, const Hash *dependencies);
 typedef struct {
     Canon form;

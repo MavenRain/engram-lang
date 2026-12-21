@@ -1,0 +1,13 @@
+def Slot : Type 0 := Fin 2
+def r0 : Slot := 0
+def v0 : Slot := 0
+def mirror : (r0 : Slot) -> Slot := fun (r0 : Slot) => r0
+def select : (Slot -> Slot) -> Slot -> Slot := fun (f : Slot -> Slot) => fun (v0 : Slot) => f v0
+def flip : Bool -> Bool := fun (b : Bool) => boolIf b false true
+def swap : Equiv Bool Bool := equiv flip flip
+def turn : Path (Type 0) Bool Bool := ua swap
+def moved : PathP (line i => at turn i) false true := line i => coe (line j => at turn j) i0 i false
+def slotProof : Sigma (x : Slot) Path Slot x v0 := pack r0 refl
+def seen : Prod (Prod Slot Slot) (Prod Bool Bool) := pair (pair ((select mirror) 1) (mirror (witness slotProof))) (pair (at moved i0) (at moved i1))
+def printLaw : Path (Prod (Prod Slot Slot) (Prod Bool Bool)) seen (pair (pair 1 0) (pair false true)) := refl
+def walk : Exec 3 0 := exec i j => branch j (branch i 2 3) (branch i 1 0)

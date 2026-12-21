@@ -1,0 +1,40 @@
+{"jsonrpc":"2.0","id":0,"method":"ping"}
+{"jsonrpc":"2.0","id":1,"method":"tools/list"}
+{"jsonrpc":"2.0","id":101,"method":"tools/list","params":[]}
+{"jsonrpc":"2.0","id":2,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{}}}
+{"jsonrpc":"2.0","id":"start","method":"initialize","params":{"protocolVersion":"2099-02-03","capabilities":{"experimental":{"x":1.2e-5}},"clientInfo":{"name":"fixture","version":"1"}}}
+{"jsonrpc":"2.0","id":3,"method":"tools/list","params":{}}
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+{"jsonrpc":"2.0","id":4,"method":"tools/list","params":{}}
+{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"check","arguments":{"source":"def Answer : Type 0 := Sum Unit Nat\ndef reply : Bool -> Answer := fun (b : Bool) => inl unit"}}}
+{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"check","arguments":{"source":"def sentinel : Nat := 7\ndef stale : Path Answer (reply false) (inl unit) := refl\n"}}}
+{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"fmt","arguments":{"source":"def sentinel : Nat := 7\ndef firstLaw : Path Nat sentinel 7 := refl\ndef finalLaw : (b : Bool) -> Path Bool b false := fun (b : Bool) => refl\ndef after : Path Unit unit unit := refl\n"}}}
+{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"check","arguments":{"source":"def sentinel : Nat := 7\ndef priorLaw : Path Nat sentinel 7 := refl\ndef hugeLaw : (x : Fin 64) -> (y : Fin 64) -> (z : Fin 64) -> Path (Fin 64) z z :=\n  fun (x : Fin 64) => fun (y : Fin 64) => fun (z : Fin 64) => refl\ndef after : Path Bool true false := refl\n"}}}
+{"jsonrpc":"2.0","id":"quote\"\\\n","method":"tools/call","params":{"name":"\u0066mt","arguments":{"sour\u0063e":"-- \ud83d\udd11\ndef value:Nat:=0007\ndef proof : Path Nat value 7 := refl\n"}}}
+{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"check","arguments":{"source":"def ok : Path Nat 0 0 := refl\n \u0000"}}}
+{"params":{"arguments":{"source":"def ok : Path Nat 0 0 := refl"},"name":"check"},"method":"tools/call","id":27,"jsonrpc":"2.0"}
+{"params":{"arguments":{"source":"def zeroLaw : Path Nat 0 0 := refl"},"name":"check"},"method":"tools/call","id":11,"jsonrpc":"2.0"}
+{"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"name":"shell","arguments":{"source":""}}}
+{"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"fmt","arguments":{"source":"","file":"sample.lang"}}}
+{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"check","arguments":{"source":null}}}
+{"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"check","arguments":{"source":"x","sour\u0063e":"y"}}}
+{"jsonrpc":"2.0","id":16,"method":"tools/call","params":{"name":"check","arguments":{"file":"test.lang"}}}
+{"jsonrpc":"2.0","method":"unknown"}
+{"jsonrpc":"2.0","method":"tools/call","params":{"name":"fmt","arguments":{"source":"def mustNotRun : Nat := 0"}}}
+{"jsonrpc":"2.0","id":17,"method":"tools/unknown"}
+{"jsonrpc":"2.0","id":1.1,"method":"ping"}
+{"jsonrpc":"2.0","id":null,"method":"ping"}
+[{"jsonrpc":"2.0","id":18,"method":"ping"}]
+{"jsonrpc":"2.0","id":19,"method":"ping"} {}
+{"jsonrpc":"2.0","id":20,"method":"ping",}
+{"jsonrpc":"2.0","id":21,"method":"ping","params":{"unpaired":"\ud800"}}
+{"jsonrpc":"2.0","id":22,"method":"ping","params":{"unpaired":"\udc00"}}
+{"jsonrpc":"2.0","id":23,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"fixture","version":"1"}}}
+{"jsonrpc":"2.0","id":26,"method":"tools/call","params":{"name":"check","arguments":{"source":"def x : Nat := -- test"}}}
+{"jsonrpc":"2.0","id":102,"method":"ping","params":"bad"}
+{"jsonrpc":"2.0","method":"ping","params":"bad"}
+{"jsonrpc":"2.0","id":103,"method":"tools/unknown","params":[]}
+{"jsonrpc":"2.0","id":104,"method":"initialize","params":[]}
+{"jsonrpc":"2.0","id":105,"method":"ping","params":[]}
+{"jsonrpc":"2.0","id":106,"method":"tools/list","params":[]}
+{"jsonrpc":"2.0","id":-24,"method":"ping"}

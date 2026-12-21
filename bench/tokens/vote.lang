@@ -1,0 +1,10 @@
+def half : Bool -> E :=
+  fun (a : Bool) => multiply (gate a) (score (rat 1 2))
+def vote : Bool -> Bool -> E :=
+  fun (a : Bool) => fun (b : Bool) => add (half a) (half b)
+
+def examples : Path (Prod (Prod E E) (Prod E E))
+  (pair (pair (vote false false) (vote false true))
+    (pair (vote true false) (vote true true)))
+  (pair (pair (gate false) (score (rat 1 2)))
+    (pair (score (rat 1 2)) (score (rat 1 1)))) := refl

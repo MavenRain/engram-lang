@@ -1,6 +1,6 @@
 # engram-lang status
 
-S10, 2026-12-20. TinyCC builds the [finite kernel](KERNEL.md),
+S11, 2026-12-21 UTC. TinyCC builds the [finite kernel](KERNEL.md),
 its [SQLite store](STORE.md), the [GGUF index](GGUF.md),
 [typed memory](MEMORY.md), [exact decoder](DECODE.md),
 [llama.cpp sampler](TARGETS.md) and [directory targets](BUNDLES.md).
@@ -15,6 +15,11 @@ The sample kit remains separate.
   runs the positive files, hashes and C diagnostics. `make check`
   runs the kit gate. See [validation](VALIDATION.md) for the refusal
   checks, value observations and independent probes.
+- [Guest source tools](TOOLS.md) use `build/guest/langc`, an alias
+  of `build/engram`. Print checked source with `fmt`. Use
+  `check --json` for completed counts and a first diagnostic.
+  The local `mcp` command accepts inline check and format requests.
+  Start with [four graded examples](../SKILL.md).
 - `build/engram` checks ordered definitions. It computes finite
   transport, Glue and univalence, local truncation and directed
   budget checks. It checks bounds even in proof bodies. It evaluates
@@ -59,6 +64,12 @@ The sample kit remains separate.
 
 ## Measured limits
 
+- Across [three source comparisons](../bench/tokens/README.md),
+  o200k_base counts 425 Engram, 324 Python and 394 Rust tokens
+  with checks. The implementation totals are 156, 112 and 150.
+  On the budget task, Python and Rust wrap both input roles in
+  `Budget` and `Used` types while Engram takes plain `Nat` inputs.
+  These figures cover the pinned tasks only.
 - A checked kit function traps at the largest Nat input. The evaluator
   and Wasm harness both print `trap` with exit 0. This kit alone cannot
   enforce the required safety rule.
@@ -112,7 +123,7 @@ The sample kit remains separate.
 
 ## Next
 
-S11 covers agent tools and token measurements. Support for general
-models, private programs and the full design remains open.
+Support for general models, private programs and the full design
+remains open.
 There is no deployed service, registry listing, price or payment.
 Discovery and paid service wait for S12 and separate approval.

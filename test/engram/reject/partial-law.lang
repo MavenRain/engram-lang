@@ -1,0 +1,4 @@
+def sentinel : Nat := 7
+def firstLaw : Path Nat sentinel 7 := refl
+def finalLaw : (b : Bool) -> Path Bool b false := fun (b : Bool) => refl
+def after : Path Unit unit unit := refl

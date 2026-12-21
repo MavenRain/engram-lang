@@ -1,0 +1,7 @@
+>>> def distance(a: int, b: int) -> int:
+...     return abs(a - b)
+
+>>> assert distance(0, 0) == 0
+>>> assert distance(2, 7) == 5
+>>> assert distance(7, 2) == 5
+>>> assert distance(18446744073709551615, 0) == 18446744073709551615

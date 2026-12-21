@@ -1,0 +1,4 @@
+def sentinel : Nat := 7
+def v0 : Bool := true
+def copy : Bool -> Bool := fun (v0 : Bool) => v0
+def captured : Path Bool (copy false) true := refl

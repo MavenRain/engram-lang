@@ -138,3 +138,15 @@ c610b74c979513d9a7423bf7204b04ffd0f3ef742b8e7fd5c395ed2dd6b9c9bf83d7a47f49f36eaf
 aeae54e2afc944f76c20b94547f386a4c2ae15b0c9191342de6389debecb50740b5c128a9442559ab3889ba6eacc2e490b11d5a7435051406164e8cf7e860e42  zero.gguf
 8562030cfbc2b8281872ab110a3cede5aee715b85190cae54e5c8ac3b6a60f4b9c6ea28610bef83ed42d76a6c30c5fbb6a3aaaa13df8cade0adc54867dc34adc  tilted.gguf
 01591184351c1a063dd5920c054f888eb75e11ce2dbd84153608c480e4397df85aba88e108455627a684d32481dc864ec0a7097fd11f994f52ea4666d809c594  aligned.gguf
+
+S11, 2026-12-21 UTC. Same guest, host and four target contracts.
+Guest aliases build/engram and build/guest/langc. Kit build/langc.
+Source report engram-check-v1. MCP 2025-11-25 over local stdio.
+See docs/TOOLS.md for the transport and progress rules.
+Token samples only. CPython 3.13.2. rustc 1.96.0-nightly cf7da0b72.
+ttok 1.0. tiktoken 0.12.0. See bench/tokens/requirements.txt.
+Rank file SHA-256
+446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d  o200k_base
+223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7  cl100k_base
+Source and dependency pins in bench/tokens/inputs.sha256.
+Sample and token ID digests in bench/tokens/counts.tsv.

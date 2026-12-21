@@ -1,6 +1,6 @@
 # The finite kernel
 
-S7, 2026-12-19. See [SPEC](../SPEC.md) sections 2-6 for the full
+S11, 2026-12-21 UTC. See [SPEC](../SPEC.md) sections 2-6 for the full
 contract. This guide describes the rules in [src/engram](../src/engram).
 The [guest cases](../test/engram) give complete input files.
 See [cells and bounded series](CELLS.md) for the S4 judgments.
@@ -31,10 +31,17 @@ shows why a kit check cannot establish this judgment.
 | 2 | Bad command, file, entry or external arguments, or I/O failure. |
 | 3 | `INCONCLUSIVE`. The checker cannot finish the judgment. |
 
-A source refusal has empty stdout. The diagnostic on stderr gives
+A text check refusal has empty stdout. The diagnostic on stderr gives
 `engram: CODE: DEFINITION: FILE:LINE:COLUMN: reason`. A dash stands for
 an unknown definition or file. A signal, a timeout, a missing result
 or a printed trap cannot count as acceptance or as a checked refusal.
+
+For [check --json](TOOLS.md#check-report), use the single report on
+stdout and check the same exit. Typing finishes after body checking
+and entry preparation. Record a path result at type formation. A
+dependent function needs path results at every row, or a checked
+symbolic path result. A path in the domain alone gives no credit.
+Report a completed law only on return from checking its declaration.
 
 The trusted base is the C implementation, the host compilers, the C
 library and a host with adequate memory, stack and working I/O. The

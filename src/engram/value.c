@@ -2,6 +2,7 @@
 #include "similarity.h"
 #include <inttypes.h>
 #include <stdio.h>
+#include <string.h>
 
 static int deeper(int x, int y)
 {
@@ -17,11 +18,20 @@ Type *type(Kind k, Type *a, Type *b)
     t->kind = k;
     t->a = a;
     t->b = b;
+    t->path_result = k == PATH || k == TYPE_PATH ||
+                     (k == PI && (!b || b->path_result));
     t->depth = deeper(a ? a->depth : 0, b ? b->depth : 0);
     return t;
 }
 
 static Type *atoms[DIRECTED + 1];
+static Value *small[256];
+
+void reset_values(void)
+{
+    memset(atoms, 0, sizeof atoms);
+    memset(small, 0, sizeof small);
+}
 
 Type *scalar(Kind k)
 {
@@ -63,7 +73,6 @@ Value *value(Form k, Value *x, Value *y, Value *z)
 
 Value *number(Nat n)
 {
-    static Value *small[256];
     Value *v;
     if (n < 256 && small[n])
         return small[n];
@@ -103,6 +112,7 @@ void set_fiber(Type *t, int i, Type *b)
     if (!t->rows || i < 0 || i >= cardinal(t->a) || t->rows[i])
         unknown("inconsistent index in a family");
     t->rows[i] = b;
+    if (!b->path_result) t->path_result = 0;
     if (t->depth <= b->depth)
         t->depth = deeper(b->depth, 0);
 }

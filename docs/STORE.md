@@ -1,6 +1,6 @@
 # Checked definitions in SQLite
 
-S7, 2026-12-19. [SPEC](../SPEC.md) sections 2 and 8 give the contract.
+S11, 2026-12-21 UTC. [SPEC](../SPEC.md) sections 2 and 8 give the contract.
 Use [the finite kernel](KERNEL.md) for every type and term below.
 The kit has a separate driver. See [validation](VALIDATION.md) for
 the measured outcomes.
@@ -73,6 +73,12 @@ Its key commits to the declared type, the body and the complete
 ordered sequence of dependency keys. Equal checked syntax shares a
 key even when reached through different bindings. Syntax matters.
 For example, 2 and `natAdd 1 1` differ.
+
+[Source formatting](TOOLS.md#canonical-source) shares the expression
+grammar below. It keeps the original names. Only the identity
+encoding uses binder levels and numbered slots. Recheck each
+ordered link even when two global targets have equal content keys.
+File revisions also depend on source bytes and locations.
 
 A word is an unsigned 32-bit integer in big-endian order. A field
 is a word giving its byte length, then that many bytes. Concatenate
