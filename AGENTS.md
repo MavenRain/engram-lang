@@ -5,9 +5,10 @@ work that is planned.
 
 ## State
 
-S9 adds a local Ollama proxy and a separate stock export. Use
-`build/engram-sampler` for llama.cpp and exact replay. Use
-`build/engram` for the finite kernel, SQLite store and GGUF commands.
+S10 adds public execution proofs. Use `build/engram` for the finite
+kernel, SQLite store, GGUF commands and proofs. Use
+`build/engram-sampler` for llama.cpp, exact replay and the local
+Ollama API. Keep the separate stock law.
 The separate `build/langc` runs the kit sample. It accepts a function
 that can trap. Keep its overflow probe separate from guest checks.
 
@@ -45,6 +46,9 @@ that can trap. Keep its overflow probe separate from guest checks.
 | `build/engram gguf stock write BASE FILE ID DIR NAME HISTORY B` | Exports a grammar, prompt and stock model. |
 | `build/engram-sampler stock DIR RECEIPT coverage` | Audits actual masks and EOS against complete words. |
 | `build/engram-sampler stock DIR RECEIPT accept SUFFIX` | Checks the entire filled program. |
+| `build/engram proof claim native PIN BITS REPORT` | Computes the public statement digest. |
+| `build/engram proof prove native PACK PIN BITS REPORT CLAIM NEW` | Writes a new checked proof. |
+| `build/engram proof verify native PACK PIN BITS REPORT CLAIM PROOF` | Rebuilds the execution and checks the argument. |
 | `make check` | Runs the kit gate. Exit 0 is a pass. |
 
 Use tcc, cc, libm, SQLite 3.37 or newer with headers, node,
@@ -71,6 +75,7 @@ tests. No runtime is deployed.
 - `docs/DECODE.md` gives the decoder bounds, judgments and replay steps.
 - `docs/TARGETS.md` gives the portable format, trusted inputs and sampler.
 - `docs/BUNDLES.md` gives the HTTP, stock grammar and receipt contracts.
+- `docs/PROOFS.md` gives the proof roles, transcript and assumptions.
 - `probe/CAPABILITY.md`: measured host limits and GGUF loader results.
 - `docs/STATUS.md` and `docs/VALIDATION.md`: what works and the gate results.
 - `docs/host/README.md`: how to build and test the host kit.
@@ -79,7 +84,7 @@ tests. No runtime is deployed.
 
 - Run `make check` before you propose a change.
 - Run `make check-engram`. Check `expect.txt`, `s4.txt`, `s5.txt` and
-  `s6.txt` plus `s7.txt`, `s8.txt` and `s9.txt` in `test/engram/`.
+  `s6.txt` plus `s7.txt`, `s8.txt`, `s9.txt` and `s10.txt` in `test/engram/`.
   The S5 manifest tests emission.
 - Generate fresh GGUF fixtures. Replay `test/gguf/` as in `docs/VALIDATION.md`.
 - Replay store edits and imports on fresh databases for store changes.
@@ -90,7 +95,7 @@ tests. No runtime is deployed.
 
 ## Planned slices
 
-See `docs/PLAN.md` section 10. S10 covers execution proofs.
+See `docs/PLAN.md` section 10. Agent tooling follows in S11.
 Include the exact reference decoder in every guest build. Keep
 the four target contracts in `SPEC.md` section 7.
 

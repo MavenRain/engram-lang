@@ -1,0 +1,4 @@
+def sentinel : Unit := unit
+def legal : E := multiply (gate true) (score (rat 0 1))
+def illegal : E := gate false
+def collapse : Path E legal illegal := refl

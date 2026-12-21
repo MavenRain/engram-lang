@@ -1,0 +1,22 @@
+-- Bind occurrences. A dependency key alone does not identify a caller.
+def Binding : Type 0 := Fin 3
+def Slot : Type 0 := Fin 2
+def Revision : Type 0 := Fin 2
+def Flags : Type 0 := Prod Bool Bool
+def Use : Type 0 := Prod Binding (Prod Binding Flags)
+def Index : Type 0 := Prod Revision (Slot -> Use)
+def amount : Binding := 0
+def alias : Binding := 1
+def caller : Binding := 2
+def dependency : Slot -> Binding := fun (s : Slot) =>
+  boolIf (natEq (index s) 0) amount alias
+def imported : Binding -> Bool := fun (b : Binding) => natEq (index b) 1
+def obligation : Binding -> Bool := fun (b : Binding) => natEq (index b) 2
+def table : Slot -> Use := fun (s : Slot) =>
+  pair caller (pair (dependency s) (pair (imported (dependency s)) (obligation caller)))
+def frozen : Index := pair 1 table
+def compileLaw : Path Index frozen
+  (pair 1 (fun (s : Slot) => boolIf (natEq (index s) 0)
+    (pair caller (pair amount (pair false true)))
+    (pair caller (pair alias (pair true true))))) := refl
+def viewed : Prod Revision Use := pair (first frozen) ((second frozen) 1)

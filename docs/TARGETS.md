@@ -221,5 +221,7 @@ The [Ollama bundle](BUNDLES.md) embeds the native member unchanged.
 Use a directory receipt for that role. A bare native receipt still
 works with the native command on that member. The separate stock
 export omits the memory, the exact law and every key tensor.
-S10 still owes a forward proof for the fixtures. Other model results
-remain conditional on committed observations bound to the base.
+Use [execution proofs](PROOFS.md) for an independent statement,
+the complete report and the arithmetic proof. Listed fixtures
+include the C pass. Other model results remain conditional on
+committed observations bound to the base.

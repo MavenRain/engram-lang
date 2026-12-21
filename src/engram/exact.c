@@ -1,12 +1,6 @@
-#include "exact.h"
-#include "index.h"
+#include "limb_witness.h"
 #include <inttypes.h>
 #include <stdio.h>
-
-/* Base 2^32. The checker also bounds every intermediate. */
-#define LIMBS 32u
-typedef struct { unsigned size; uint32_t digit[LIMBS]; } Big;
-struct Large { Big n, d; };
 const Exact q_zero = {0, 1, NULL}, q_one = {1, 1, NULL};
 
 static void too_big(void)
@@ -175,9 +169,21 @@ int below_q(Exact boundary, const char *bits, unsigned available, unsigned *used
         subtract(&gap, &x.n);
         digit = compare(&x.n, &gap) >= 0;
         if (++i > *used) *used = i;
+        if (recording) {
+            Big remainder = x.n;
+            if (digit) subtract(&remainder, &gap);
+            else remainder = add(x.n, &x.n);
+            if (compare(&remainder, &x.d) >= 0) unknown("CDF remainder out of range");
+            boundary_gate(&x.n, &x.d, (unsigned)digit, &remainder);
+            event_word(EV_TAPE, (unsigned)(bits[i-1] - '0'));
+            x.n = remainder;
+        } else {
+            if (bits[i-1] - '0' != digit) return digit;
+            if (digit) subtract(&x.n, &gap);
+            else x.n = add(x.n, &x.n);
+            continue;
+        }
         if (bits[i-1] - '0' != digit) return digit;
-        if (digit) subtract(&x.n, &gap);
-        else x.n = add(x.n, &x.n);
     }
     return 0;
 }
@@ -270,7 +276,7 @@ Exact from_count(const Count *v)
     return reduced(&n, &d);
 }
 
-Exact plus_q(Exact x, Exact y)
+static Exact add_exact(Exact x, Exact y)
 {
     Large a, b;
     Big l, r, n, d;
@@ -327,14 +333,25 @@ static Exact combine(Exact x, Exact y, int invert)
     return reduced(&n, &d);
 }
 
+Exact plus_q(Exact x, Exact y)
+{
+    Exact z = add_exact(x, y);
+    if (recording) rational_gate(1, x, y, z);
+    return z;
+}
+
 Exact times_q(Exact x, Exact y)
 {
-    return combine(x, y, 0);
+    Exact z = combine(x, y, 0);
+    if (recording) rational_gate(0, x, y, z);
+    return z;
 }
 
 Exact over_q(Exact x, Exact y)
 {
-    return combine(x, y, 1);
+    Exact z = combine(x, y, 1);
+    if (recording) rational_gate(0, z, y, x);
+    return z;
 }
 
 /* Copy out only the probabilities. No scan temporaries may outlive

@@ -1,6 +1,6 @@
 # engram-lang status
 
-S9, 2026-12-19. TinyCC builds the [finite kernel](KERNEL.md),
+S10, 2026-12-20. TinyCC builds the [finite kernel](KERNEL.md),
 its [SQLite store](STORE.md), the [GGUF index](GGUF.md),
 [typed memory](MEMORY.md), [exact decoder](DECODE.md),
 [llama.cpp sampler](TARGETS.md) and [directory targets](BUNDLES.md).
@@ -48,6 +48,11 @@ The sample kit remains separate.
   receipt to replay the frozen world. It checks a private base stream
   through llama.h. The sidecar needs the exact base. Both formats
   support exact choices, complete trace replay and closed queries.
+- [Execution proofs](PROOFS.md) bind compilation and exact decoding,
+  including the C pass on listed fixtures. A separate stock proof
+  checks the compiler and final whole program. Use `proof verify`
+  to check a snapshot or `proof current` with the authoring inputs.
+  The verifier checks both public semantics and a masked FRI STARK.
 - [CAPABILITY](../probe/CAPABILITY.md) records the host checks and
   reproduction steps for the standalone GGUF probes. The fixture
   writer creates tiny synthetic models for those measurements.
@@ -100,11 +105,14 @@ The sample kit remains separate.
   word. Its whole-program check refused it. The stock law skips
   memory. The audit covers the pinned ASCII fixture profile.
 
+- Proofs use public programs, models, results and bit tapes.
+  The verifier repeats the bounded computation. For other models
+  the proof assumes committed observations bound to the base.
+  There is no quantum soundness claim.
+
 ## Next
 
-S10 owes compile and decode proofs and a forward proof for generated
-fixtures. Other models remain conditional on committed observations
-bound to the base. Agent tools follow in S11.
-A proof of the full design and a proof of execution remain open.
+S11 covers agent tools and token measurements. Support for general
+models, private programs and the full design remains open.
 There is no deployed service, registry listing, price or payment.
 Discovery and paid service wait for S12 and separate approval.

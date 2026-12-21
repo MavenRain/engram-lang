@@ -5,6 +5,10 @@ Use [the finite kernel](KERNEL.md) for every type and term below.
 The kit has a separate driver. See [validation](VALIDATION.md) for
 the measured outcomes.
 
+[Execution proofs](PROOFS.md) bind the revision, pinned imports and
+live links. Use `--db DB proof current` to recompile from this store.
+A portable proof alone cannot establish that the store is unchanged.
+
 ## Commands
 
 Run `make build` with the SQLite headers and C library available.

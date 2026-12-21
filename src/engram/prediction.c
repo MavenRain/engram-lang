@@ -1,4 +1,4 @@
-#include "predict.h"
+#include "evidence.h"
 #include <fenv.h>
 #include <float.h>
 #include <inttypes.h>
@@ -64,6 +64,7 @@ Predictor *predictor(const GGUF *base)
     p->down = weights(base, "blk.0.ffn_down.weight");
     p->final_norm = weights(base, "output_norm.weight");
     p->output = weights(base, "output.weight");
+    if (recording) record_base(base, p);
     return p;
 }
 
@@ -104,64 +105,75 @@ Tokens history_tokens(const Predictor *p, const char *arg)
     return tokens;
 }
 
-void print_key(const IntegerKey *key)
+static void write_key(FILE *out, const IntegerKey *key)
 {
     unsigned i;
     if (!key->norm) {
-        puts("key absent");
+        fputs("key absent\n", out);
         return;
     }
-    printf("key norm=%u", (unsigned)key->norm);
+    fprintf(out, "key norm=%u", (unsigned)key->norm);
     for (i = 0; i < key->dimension; ++i)
-        if (key->part[i]) printf(" %u=%d", i, (int)key->part[i]);
-    putchar('\n');
+        if (key->part[i]) fprintf(out, " %u=%d", i, (int)key->part[i]);
+    fputc('\n', out);
+}
+
+static void write_forecast(FILE *out, const Forecast *f)
+{
+    unsigned i, j;
+    write_key(out, &f->key);
+    fprintf(out, "total %" PRIu64 "\nend %u\n", f->total, (unsigned)f->mass[EOS_ID]);
+    for (i = FIRST_TEXT; i < GG_TOKEN_COUNT; i = j) {
+        j = i + 1;
+        while (j < GG_TOKEN_COUNT && f->mass[j] == f->mass[i]) ++j;
+        fprintf(out, "tokens %u..%u %u\n", i, j - 1, (unsigned)f->mass[i]);
+    }
+}
+
+static void vector(FILE *out, const char *name, const double *v, unsigned n)
+{
+    unsigned i;
+    fputs(name, out);
+    for (i = 0; i < n; ++i)
+        if (v[i] != 0) fprintf(out, " %u=%.8f", i, v[i]);
+    fputc('\n', out);
+}
+
+void write_forward(FILE *out, const Predictor *p)
+{
+    const Forecast *f = &p->last;
+    unsigned i;
+    fprintf(out, "position %u token %u\n", f->position, f->token);
+    vector(out, "embedding", f->embedding, KEY_WIDTH);
+    vector(out, "attention-rms", f->normalized, KEY_WIDTH);
+    vector(out, "query", f->query, KEY_WIDTH);
+    vector(out, "key-rotated", p->keys[f->position], KEY_WIDTH);
+    vector(out, "value", p->values[f->position], KEY_WIDTH);
+    for (i = 0; i < HEADS; ++i) {
+        char title[16];
+        snprintf(title, sizeof title, "head%u", i);
+        vector(out, title, f->attention[i], f->position + 1);
+    }
+    vector(out, "context", f->context, KEY_WIDTH);
+    vector(out, "attention-residual", f->mixed, KEY_WIDTH);
+    vector(out, "ffn-rms", f->input, KEY_WIDTH);
+    vector(out, "gate", f->gate, FFN);
+    vector(out, "up", f->up, FFN);
+    vector(out, "activated", f->activated, FFN);
+    vector(out, "residual", f->residual, KEY_WIDTH);
+    vector(out, "hidden", f->hidden, KEY_WIDTH);
+    vector(out, "logits", f->logits, GG_TOKEN_COUNT);
+    write_forecast(out, f);
+}
+
+void print_key(const IntegerKey *key)
+{
+    write_key(stdout, key);
 }
 
 void print_forecast(const Forecast *f)
 {
-    unsigned i, j;
-    print_key(&f->key);
-    printf("total %" PRIu64 "\nend %u\n", f->total, (unsigned)f->mass[EOS_ID]);
-    for (i = FIRST_TEXT; i < GG_TOKEN_COUNT; i = j) {
-        j = i + 1;
-        while (j < GG_TOKEN_COUNT && f->mass[j] == f->mass[i]) ++j;
-        printf("tokens %u..%u %u\n", i, j - 1, (unsigned)f->mass[i]);
-    }
-}
-
-static void vector(const char *name, const double *v, unsigned n)
-{
-    unsigned i;
-    fputs(name, stdout);
-    for (i = 0; i < n; ++i)
-        if (v[i] != 0) printf(" %u=%.8f", i, v[i]);
-    putchar('\n');
-}
-
-static void trace(const Predictor *p, const Forecast *f)
-{
-    unsigned i;
-    printf("position %u token %u\n", f->position, f->token);
-    vector("embedding", f->embedding, KEY_WIDTH);
-    vector("attention-rms", f->normalized, KEY_WIDTH);
-    vector("query", f->query, KEY_WIDTH);
-    vector("key-rotated", p->keys[f->position], KEY_WIDTH);
-    vector("value", p->values[f->position], KEY_WIDTH);
-    for (i = 0; i < HEADS; ++i) {
-        char title[16];
-        snprintf(title, sizeof title, "head%u", i);
-        vector(title, f->attention[i], f->position + 1);
-    }
-    vector("context", f->context, KEY_WIDTH);
-    vector("attention-residual", f->mixed, KEY_WIDTH);
-    vector("ffn-rms", f->input, KEY_WIDTH);
-    vector("gate", f->gate, FFN);
-    vector("up", f->up, FFN);
-    vector("activated", f->activated, FFN);
-    vector("residual", f->residual, KEY_WIDTH);
-    vector("hidden", f->hidden, KEY_WIDTH);
-    vector("logits", f->logits, GG_TOKEN_COUNT);
-    print_forecast(f);
+    write_forecast(stdout, f);
 }
 
 void prediction_command(const char *op, int argc, char **argv)
@@ -188,5 +200,5 @@ void prediction_command(const char *op, int argc, char **argv)
     for (i = 0; i <= position; ++i)
         advance(p, i ? tokens.id[i - 1] : BOS_ID);
     forecast(p);
-    trace(p, &p->last);
+    write_forward(stdout, p);
 }

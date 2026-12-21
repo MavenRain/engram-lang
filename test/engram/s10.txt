@@ -1,0 +1,12 @@
+proof-compile.lang OK
+proof-forward.lang OK
+proof-decode.lang OK
+reject/proof-slot.lang PATH_END
+reject/proof-key.lang PATH_END
+reject/proof-end.lang PATH_END
+reject/proof-unsupported.lang PATH_END
+reject/proof-ids.lang PATH_END
+reject/proof-product.lang PATH_END
+proof-air.lang OK
+reject/proof-cubic.lang PATH_END
+reject/proof-degree.lang PATH_END

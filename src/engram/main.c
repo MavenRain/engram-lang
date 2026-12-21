@@ -1,6 +1,6 @@
 #include "kernel.h"
 #include "canon.h"
-#include "gguf.h"
+#include "evidence.h"
 #ifdef ENGRAM_SAMPLER
 #include "native.h"
 #endif
@@ -163,6 +163,11 @@ static void commands(int argc, char **argv)
     int hash = argc == 3 && is(argv[1], "hash");
     int db = argc >= 4 && is(argv[1], "--db");
     int gguf = argc >= 2 && is(argv[1], "gguf");
+    if ((argc >= 2 && is(argv[1], "proof")) || (db && is(argv[3], "proof"))) {
+        int at = db ? 4 : 2;
+        proof_command(db ? argv[2] : NULL, argc - at, argv + at);
+        return;
+    }
     if (!check && !eval && !hash && !db && !gguf)
         problem("USAGE", "expected check FILE, hash FILE, eval FILE NAME [ARGS...], "
                 "gguf COMMAND or --db DB COMMAND");

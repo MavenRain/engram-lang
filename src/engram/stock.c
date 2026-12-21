@@ -1,4 +1,4 @@
-#include "bundle.h"
+#include "evidence.h"
 #include <string.h>
 
 static const char warning[] =
@@ -161,6 +161,7 @@ Stock *open_stock(const GGUF *base, const Directory *dir)
     for (i = 0; i < DIRECTORY_MEMBERS; ++i) {
         if (!same_bytes(rebuilt.member[i], dir->member[i]))
             problem("STOCK_LAYOUT", "noncanonical stock member %u", i);
+        if (recording) require_bytes(dir->member[i], rebuilt.member[i]);
     }
     return s;
 }

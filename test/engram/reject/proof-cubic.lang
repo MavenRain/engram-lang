@@ -1,0 +1,7 @@
+def sentinel : Unit := unit
+-- Endpoint products alone do not give the polynomial at the challenge.
+def Interpolated : Type 0 := Prod Q Q
+def middle : Interpolated := pair (rat 7 2) (rat 5 1)
+def missingCross : Path Q
+  (mass (multiply (score (first middle)) (score (second middle))))
+  (rat 41 2) := refl

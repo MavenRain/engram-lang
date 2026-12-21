@@ -1,4 +1,4 @@
-#include "memory.h"
+#include "evidence.h"
 #include <inttypes.h>
 #include <stdio.h>
 #include <string.h>
@@ -85,6 +85,7 @@ Memory *build_memory(const GGUF *base, const Index *index, Predictor *p,
     }
     def_name = NULL;
     freeze_memory(m, index->base, base->tokenizer);
+    if (recording) record_memory(m);
     return m;
 }
 

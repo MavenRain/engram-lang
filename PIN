@@ -122,3 +122,19 @@ SHA-256 of the observed binaries and generated base
 814e0376fe09ada1b3ff1f76832c94fab9b6a5265028b789d995196c9bf2a089  llama-completion
 cfdb6d8b42841d4a9ff8210c852216effbc505ce021ba704038dc8597ed84b2c  ollama
 bcd0585f93cd9e34e33f0a1256d99566aa7e4de923a32612d15d919a80ce3f5d  base.gguf
+
+S10, 2026-12-20. See docs/PROOFS.md for the public relation.
+Use the S9 host, adapter, math and model contracts above.
+Statement engram.execution.1. Proof EGRFRI10 version 1.
+SHA3-512. Transcript engram.fri.1. No lattice assumption.
+p = 2013265921. Generator 31. Extension u^4 = 31.
+1024 trace rows. 16384 coset points. Binary FRI to 8 points.
+512 probes with replacement. 32-byte leaf salts. Fresh OS coins.
+No trusted setup. No claim of quantum soundness.
+Full SHA3-512 of the generated files accepted for forward proofs
+5e7d8757c062b99c88dddcd88c0dee5906f9093a6d520e4426de4135c5c89bf5897d13a54d6acad33776185cbb5e381e5b0a03b4fdcb9614ce3ddfebe1c18b10  base.gguf
+391900b6bbde5991750ddb629c5505ecbbbee168163f76ef4ceceea068fb4c3df372342daba7d40162f3b0844d22dd47f502c621c9a95859c5fb84cf8705d15b  asym.gguf
+c610b74c979513d9a7423bf7204b04ffd0f3ef742b8e7fd5c395ed2dd6b9c9bf83d7a47f49f36eaf39b9b8cb319a61f7b880eaf36b9c25ae88c7dfc01d932b17  angled.gguf
+aeae54e2afc944f76c20b94547f386a4c2ae15b0c9191342de6389debecb50740b5c128a9442559ab3889ba6eacc2e490b11d5a7435051406164e8cf7e860e42  zero.gguf
+8562030cfbc2b8281872ab110a3cede5aee715b85190cae54e5c8ac3b6a60f4b9c6ea28610bef83ed42d76a6c30c5fbb6a3aaaa13df8cade0adc54867dc34adc  tilted.gguf
+01591184351c1a063dd5920c054f888eb75e11ce2dbd84153608c480e4397df85aba88e108455627a684d32481dc864ec0a7097fd11f994f52ea4666d809c594  aligned.gguf

@@ -1,4 +1,4 @@
-#include "predict.h"
+#include "evidence.h"
 #include <float.h>
 #include <math.h>
 #include <string.h>
@@ -124,6 +124,7 @@ void advance(Predictor *p, unsigned id)
     for (i = 0; i < KEY_WIDTH; ++i)
         f->residual[i] = finite_number(f->mixed[i] + out[i]);
     ++p->next;
+    if (recording && recording->fixture) record_layer(p, id, pos);
 }
 
 void begin_prompt(Predictor *p, const Tokens *left)
@@ -161,4 +162,5 @@ void forecast(Predictor *p)
         f->total += m;
     }
     if (f->total < MASS_UNIT) problem("FORWARD_RANGE", "missing maximum mass");
+    if (recording) record_forecast(p);
 }

@@ -1,0 +1,23 @@
+-- The two ends have products 2*3 and 5*7. Interpolate, then multiply.
+-- At t the weighted residual is 12*t*t*t - 12*t*t. Move its low term left.
+def Challenge : Type 0 := Fin 4
+def Fold : Type 0 := Prod Q Q
+def Claims : Type 0 := Prod Q Fold
+def square : Challenge -> Nat := fun (s : Challenge) => natMul (index s) (index s)
+def left : Challenge -> Nat := fun (s : Challenge) => natAdd 2 (natMul 3 (index s))
+def right : Challenge -> Nat := fun (s : Challenge) => natAdd 3 (natMul 4 (index s))
+def output : Challenge -> Nat := fun (s : Challenge) => natAdd 6 (natMul 29 (index s))
+def residual : Challenge -> Q := fun (s : Challenge) =>
+  rat (natAdd (natMul (index s) (natMul (left s) (right s))) (natMul 12 (square s))) 1
+def cubic : Challenge -> Q := fun (s : Challenge) =>
+  rat (natAdd (natMul (index s) (output s)) (natMul 12 (natMul (square s) (index s)))) 1
+-- Fold 2+3X+5X^2+7X^3. Its values at 2 and -2 are 84 and -40.
+-- The odd term divides their difference by 2X. The next point is 4.
+def layer : Challenge -> Fold := fun (s : Challenge) =>
+  pair (rat (natAdd 22 (natMul 31 (index s))) 1)
+       (rat (natAdd (left s) (natMul 4 (natAdd 5 (natMul 7 (index s))))) 1)
+def fromPair : Challenge -> Q := fun (s : Challenge) =>
+  rat (natAdd (natMul 2 (natSub 84 40)) (natMul (index s) (natAdd 84 40))) 4
+def air : Path (Challenge -> Claims)
+  (fun (s : Challenge) => pair (residual s) (layer s))
+  (fun (s : Challenge) => pair (cubic s) (pair (fromPair s) (fromPair s))) := refl

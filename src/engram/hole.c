@@ -1,4 +1,4 @@
-#include "hole.h"
+#include "evidence.h"
 #include <string.h>
 
 #define COMPLETION_WORK 64000000u
@@ -191,6 +191,11 @@ const char *refusal(Hole *hole, const unsigned char *bytes, unsigned length)
 {
     Filling f = {hole, bytes, length};
     const char *code = decide_filling(plug, &f, &hole->remaining_checks);
+    if (recording) {
+        event_data(EV_CANDIDATE, (Slice){bytes, length});
+        event_text(EV_DECISION, code ? code : "accept");
+        ++recording->fillings;
+    }
     def_count = hole->count;
     memcpy(defs, hole->saved, (size_t)def_count * sizeof(Definition));
     return code;

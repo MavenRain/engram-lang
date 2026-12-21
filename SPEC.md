@@ -1,6 +1,6 @@
 # engram-lang specification
 
-S9, 2026-12-19. This is the language contract. The [kernel](docs/KERNEL.md)
+S10, 2026-12-20. This is the language contract. The [kernel](docs/KERNEL.md)
 and [cell rules](docs/CELLS.md) implement a finite fragment of sections
 2-6. The [store](docs/STORE.md) implements section 8. The guest can
 package the [index](docs/GGUF.md) and [typed memory](docs/MEMORY.md).
@@ -8,6 +8,7 @@ Every guest build includes the [exact reference decoder](docs/DECODE.md).
 The [native and sidecar targets](docs/TARGETS.md) and the
 [local proxy](docs/BUNDLES.md) use the same checked law.
 The stock export has a separate law. Keep the kit sample separate.
+The [proof verifier](docs/PROOFS.md) checks finite executions.
 
 ## 1. Purpose
 
@@ -630,12 +631,38 @@ or proof states its claim as a type with checked evidence. An arbitrary
 Boolean result makes no assertion. A check that exhausts a bound gives
 no judgment. Stored bytes alone give no typing evidence.
 
-The S10 goal is a transparent zero-knowledge FRI STARK with no lattice
-assumption. Bind the input, program, world, model, parameters, randomness
-and output. Cover compilation and decoding. Include the fixture forward
-pass. For other models, state the dependence on committed predictor
-outputs. This leaves their computation unproved. No post-quantum
-soundness or zero-knowledge claim is established by this specification.
+### 8.1. Execution judgments
+
+[PROOFS](docs/PROOFS.md) specifies execution version 1. Its public
+inputs are the role, exact member and base when separate, trusted
+receipt, input, forward position when present, full report and
+independent statement digest. Fix the compiler, file or store
+revision, program, imports, obligations, callers, index, tokenizer,
+memory, keys, policy and emitted bytes. A current judgment also
+recompiles from the designated authoring inputs.
+
+For native, sidecar and the exact Ollama sampler, check compilation
+and a whole D7 execution. Bind the actual IDs, prior, goal, budget,
+eligible and selected memories, all ties, observations and tape.
+Check every legal zero, normalization and Z*q=m. Include forced
+zero histories. Distinguish no completion, unsupported and certified.
+For a draw require explicit end, whole-program membership, exact
+output bytes and all rendered alias sums. Stock checks its own
+compilation and the complete proposed filling. It has no D7 claim.
+
+Include the actual C forward computation, rounding and forecast
+for the pinned generated fixtures. Standalone forward statements
+bind a position and the full input. Other model statements assume
+committed predictor observations bound to the complete base hash.
+Their forward computation is unproved.
+
+Use the transparent, masked SHA3-512 FRI STARK in PROOFS. Require
+both checked public specialization and a complete arithmetic proof.
+The zero-knowledge simulation concerns only witness data beyond
+the public instance. Program, model, randomness and result are
+public. Verification repeats work. No lattice assumption or quantum
+soundness claim is made. A cutoff, timeout, signal or incomplete
+argument gives no execution judgment.
 
 ## 9. Decisions and open items
 
@@ -650,7 +677,7 @@ details remain open.
 | O2 | S2 checks termination, coverage and bounds in its fragment. Recheck those obligations for each extension and before any lowering. The kit has runtime tree and closure limits. |
 | O3 | S5 fixes one base and index profile. S6 fixes its forecast, memory and exact lookup. S7 pins and rechecks the finite decoder fields, admissibility and probability laws. General proofs remain open. A 64 MiB probe gives no general file limit. |
 | O4 | All four targets have bounded fixture checks. Recheck proxy transport, loader behavior, tokenizer and grammar coverage for other consumers. The measured stock loaders refuse extra tensors. |
-| O5 | S10 must specify the proof relation, parameters, leakage and security argument for the exact construction. |
+| O5 | S10 gives a bounded public relation, parameters, leakage and classical argument. Quantum soundness, secret programs and general forward proofs remain open. |
 
 ## 10. Milestones
 
@@ -666,7 +693,7 @@ details remain open.
 | S7 | [Exact decoder, admissibility and D9 oracle](docs/DECODE.md). |
 | S8 | Native sampler and sidecar. See [TARGETS](docs/TARGETS.md). |
 | S9 | [Ollama bundle and labeled stock export](docs/BUNDLES.md). |
-| S10 | Execution proofs. |
+| S10 | [Execution proofs](docs/PROOFS.md). |
 | S11 | Canonical printer, JSON checks, agent tools and token counts. |
 | S12 | Discovery and paid service, subject to separate approval. |
 

@@ -40,8 +40,8 @@ static Slice modelfile(Hash digest)
     return (Slice){(const unsigned char *)text, (size_t)n};
 }
 
-static Directory compile_ollama(const GGUF *base, const char *db, const char *proxy,
-                                int argc, char **argv)
+Directory compile_ollama(const GGUF *base, const char *db, const char *proxy,
+                         int argc, char **argv)
 {
     Directory dir = {0};
     struct stat st;

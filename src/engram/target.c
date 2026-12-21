@@ -1,4 +1,4 @@
-#include "target.h"
+#include "evidence.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -97,8 +97,12 @@ Target *replay_target(const GGUF *pack, PackageKind kind, const GGUF *base,
                     (Slice){request.bytes, HASH_BYTES}))
         problem("DECODE_FIELD", "decoder request commitment differs");
     mark = arena_mark();
-    if (!same_bytes(pack->file, encode_target(t, raw)))
-        problem("TARGET_LAYOUT", "noncanonical member, policy, index or memory");
+    {
+        Slice rebuilt = encode_target(t, raw);
+        if (!same_bytes(pack->file, rebuilt))
+            problem("TARGET_LAYOUT", "noncanonical member, policy, index or memory");
+        if (recording) require_bytes(pack->file, rebuilt);
+    }
     release_since(mark);
     (void)decode_fields(t->base, t->index, t->memory, t->predict, &t->request,
                         fields, &t->result, unshared);

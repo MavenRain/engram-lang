@@ -1,0 +1,39 @@
+-- The language has epsilon, both singletons and their four extensions.
+-- Only one root edge has positive mass. Both IDs spell the same byte.
+def Id : Type 0 := Fin 2
+def Action : Type 0 := A Id
+def Depth : Type 0 := Fin 3
+def Law : Type 0 := Counts 2
+def zero : Q := rat 0 1
+def one : Q := rat 1 1
+def half : Q := rat 1 2
+def quarter : Q := rat 1 4
+def dist : Q -> Q -> Q -> Law := fun (a : Q) => fun (b : Q) => fun (c : Q) =>
+  fun (u : Action) => either (fun (i : Id) => boolIf (natEq (index i) 0) a b)
+    (fun (v : Unit) => c) u
+def model : Depth -> Law := fun (s : Depth) =>
+  boolIf (natEq (index s) 0) (dist half zero half)
+    (boolIf (natEq (index s) 1) (dist quarter quarter half) (dist zero zero one))
+def child : Depth -> Id -> Depth := fun (s : Depth) => fun (t : Id) =>
+  boolIf (natEq (index s) 0) 1 2
+def run : Depth -> Prod Bool (Prod Law (Id -> Depth)) :=
+  fun (s : Depth) => pair true (pair (model s) (child s))
+def start : Depth := 0
+def full : Series Id 2 := words run start
+def afterFirst : Depth := 1
+def forced : Series Id 1 := words run afterFirst
+def scaled : Series Id 1 := (second (out full)) 1
+def live : Type 0 := Sigma (a : Action) (Path Bool (ok ((first (step full)) a)) true)
+def q : Law := dist half zero half
+def choiceLaw : Path (live -> Prod Q Q)
+  (fun (j : live) => pair (q (witness j))
+     (mass (multiply (tot full) (score (q (witness j))))))
+  (fun (j : live) => pair ((model 0) (witness j))
+     (mass ((first (step full)) (witness j)))) := refl
+def two : Id -> Id -> E := fun (a : Id) => fun (b : Id) =>
+  first (out ((second (out ((second (out (emit full))) a))) b))
+def rendered : E := add (add (two 0 0) (two 0 1)) (add (two 1 0) (two 1 1))
+def events : Prod E (Prod E (Prod E E)) :=
+  pair (first (out full)) (pair rendered (pair (tot scaled) (tot forced)))
+def residualLaw : Path (Prod E (Prod E (Prod E E))) events
+  (pair (score half) (pair (score quarter) (pair (score zero) (score one)))) := refl

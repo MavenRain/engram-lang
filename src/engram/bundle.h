@@ -33,6 +33,8 @@ Directory checked_directory(const char *path, BundleKind kind, Hash receipt);
 void publish_directory(const char *path);
 void bundle_command(const char *db, BundleKind kind, int argc, char **argv);
 Target *open_ollama(const GGUF *base, const Directory *dir, int unshared);
+Directory compile_ollama(const GGUF *base, const char *db, const char *proxy,
+                         int argc, char **argv);
 Directory compile_stock(const GGUF *base, const char *db, char **argv);
 Stock *open_stock(const GGUF *base, const Directory *dir);
 void stock_language(Stock *s);

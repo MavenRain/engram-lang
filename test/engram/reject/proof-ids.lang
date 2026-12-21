@@ -1,0 +1,4 @@
+def sentinel : Unit := unit
+def Pair : Type 0 := Prod (Fin 2) (A (Fin 2))
+def draw : Bool -> Pair := fun (b : Bool) => pair (boolIf b 1 0) end
+def merge : Path (Bool -> Pair) draw (fun (b : Bool) => pair 0 end) := refl

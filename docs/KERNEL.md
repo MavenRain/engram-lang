@@ -267,8 +267,8 @@ Their budgets must be 3, 2, 1, 0. Every consecutive transition
 consumes exactly one unit from a positive budget. The first and
 last values must match the declaration. A directed coordinate
 cannot enter a path. Execution has no inverse or equality eliminator.
-This checks budget traces only. A decoder execution proof is future
-work.
+This checks budget traces only. The separate [execution verifier](PROOFS.md)
+checks the full finite decoder and its arithmetic argument.
 
 ## Resource checks and evaluation
 

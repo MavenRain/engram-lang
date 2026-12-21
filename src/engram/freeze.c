@@ -1,4 +1,4 @@
-#include "index.h"
+#include "evidence.h"
 #include <string.h>
 
 /* One immutable snapshot per hash. Stores are closed before the next. */
@@ -161,6 +161,7 @@ static Index *finish_index(const GGUF *base, Index *index)
     sha3_append(&rev, index->symbols.data, index->symbols.size);
     sha3_append(&rev, index->scopes.data, index->scopes.size);
     index->revision = sha3_finish(&rev);
+    if (recording) record_index(index);
     location = NULL;
     def_name = NULL;
     return index;

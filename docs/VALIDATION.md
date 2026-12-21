@@ -1,5 +1,284 @@
 # Validation
 
+## S10, 2026-12-20
+
+Use [PIN](../PIN) and the [proof guide](PROOFS.md). Keep every
+[S9 gate](#s9-2026-12-19). Run the kit overflow check separately.
+Use fresh output paths for every build. Run large scans in series.
+Check both guest executables with strict Clang diagnostics. Repeat
+the full battery under AddressSanitizer and UndefinedBehaviorSanitizer
+and on a clean export of the staged tree.
+
+### Laws and independent statements
+
+Check all rows in [s10.txt](../test/engram/s10.txt). An OK row
+must succeed. For each refusal check the exit and diagnostic code on
+both check and the attempted use. Compare locations in the logs. Require
+empty stdout. Initial placeholders failed `compileLaw` and
+`forwardLaw` with PATH_END. The first decoder example failed
+BOUND_DOMAIN. After using a closed predictor state it failed
+`residualLaw` with PATH_END. The arithmetic placeholder failed the
+function path `air` with PATH_END. The earlier guest refused the
+proof command with USAGE. The four positive examples and eight
+negative controls now give 20 checks. These are finite examples.
+The argument for the full verifier is in the proof guide.
+
+Fix the expected report before asking for a proof. Construct the
+seven framed fields independently, using the writer's checked
+receipt as 64 raw bytes. Hash them with OpenSSL SHA3-512. Compare
+the hex with the entire `proof claim` output including the final LF.
+A claim can name a false output. It must still fail at proof time.
+Compare `prove`, `verify` and, where applicable, `current` with
+exit 0, exactly `ok` and LF on stdout and empty stderr. Check the
+four saved files (member, claim, proof and full answer) before
+and after verification. Use a new directory for the detached
+check. Take just the verifier, the public members, pins, claims,
+reports and proofs. Include the sidecar base. Exclude the project,
+source store, writer, test tree and intermediate products.
+
+### Execution coverage
+
+- Compare forward reports for base and asymmetric at ID 260,
+  position 1, zero at BOS, and the aligned file at `txt:a`,
+  position 1. Keep the [S6 checks](#s6-2026-12-19) on layer
+  outputs, exact bytes and key association. Check the six whole
+  file digests. Change a base while keeping its predictions.
+  Require the three given roles and reject a fixture claim.
+- For each row of [draws.txt](../test/gguf/draws.txt) use the
+  frozen request from [oracle.txt](../test/gguf/oracle.txt).
+  Concatenate the fixed step and tape trace. Compare every byte
+  for native, sidecar and Ollama. Include no completion,
+  unsupported, positive mass, legal zero, forced zero history,
+  ties, explicit close, longer valid fillings and aliases.
+  Separately compare the two-decision digit draw to the unshared
+  enumeration and [digit-pair.trace](../test/gguf/digit-pair.trace).
+- Check all [stock rows](../test/gguf/stock.txt) with the S9
+  five-member receipt. Require the proposed IDs and the independent
+  whole-program result even after an admitted grammar word.
+- Check repeated and joined memory requests. Change or omit an
+  extra project. In a checked store freeze an import and a live
+  caller separately. Rename the import and rename it back. Relink
+  a caller. Require the old portable verification to pass and the
+  current check to refuse each stale statement. Preserve all S3
+  schema, transaction and caller checks.
+
+### Refusal controls
+
+Change the proof header fields, receipt, statement, execution
+digest and field encodings. Swap commitments. Damage a cubic,
+lose a round, replace a word, fold or final layer, or change a
+salt, opened value, authentication sibling or transcript seal.
+Test trailing, truncated, missing, empty and oversized files.
+Exercise short, extra and reordered reports, changed observations,
+the same position with a changed history tail, and noncanonical
+positions. Use an independent claim even for the wrong results.
+Make a second proof of the asymmetric forward run. Compare the
+first 168 bytes. This run needs no cubic. Check that the next 64
+bytes differ and verify both proofs.
+
+For the chosen request change the role, fixture profile, source,
+goal, prior, memory count, history ID, budget or tape. Alter an
+unused bit while keeping the emitted suffix. Require the old
+proof to fail. A short tape must give INCONCLUSIVE. A timeout or
+signal supplies no judgment. Reject publication over a prior
+file. Check all old bytes, including the previous proof. Require
+no partial success output. Check exact diagnostics separately
+from elapsed time, raw bytes and status. Keep failures as well as
+successes.
+
+### S9 compatibility
+
+The S9 commit changed request handling after the published test
+snapshot. Keep the old 64-request run. It exits 1 with three
+expectation mismatches. Each child still refuses with exit 2.
+Only these three HTTP responses and diagnostics differ.
+
+| Input | Earlier status | Current status | Current diagnostic |
+|---|---:|---:|---|
+| Decimal length above U64 | 400 | 413 | HTTP_LIMIT |
+| Long model | 400 | 404 | HTTP_MODEL |
+| Long prompt with a wrong model | 400 | 404 | HTTP_MODEL |
+
+Repeat all 64 with the [landed rules](BUNDLES.md). Require the same
+child status and both streams as the first run. Only those three
+test labels change from FAIL to PASS. Keep four more controls.
+With the right model, a long prompt gives 409. With the right
+prompt, a long model gives 404. A true stream flag after a long
+field and a nondigit after a long length both give 400.
+
+Four proxy diagnostics now name the offending file. Check a missing
+proxy, a wrong executable, a nonexecutable source and a member over
+the size cap. The S9 snapshot named the base GGUF for all four.
+The exits and diagnostic codes are unchanged. Check byte lengths
+before replacing a run prefix or executable path for comparison.
+
+### Results
+
+The TinyCC run passed 5941 retained observations across 41 reports.
+The ledger uses the 64 landed HTTP checks. It excludes the expected
+failure of the old suite, the four extra HTTP controls, the kit,
+host, socket clients and separate process checks. There were 237
+before snapshots. All 5810 status headers had the right payload
+lengths. The counts for exits 0 through 3 were 3488, 874, 1403 and 45.
+
+| Additional checks | Passes | Snapshots | Status headers |
+|---|---:|---:|---:|
+| Guest examples and refusals | 20 | 0 | 20 |
+| Fixture forward | 16 | 4 | 16 |
+| Proof and public input damage | 62 | 1 | 58 |
+| Native | 150 | 30 | 150 |
+| Trace and request changes | 19 | 1 | 19 |
+| Sidecar | 150 | 30 | 150 |
+| Ollama | 150 | 30 | 150 |
+| Stock | 65 | 13 | 65 |
+| Extra memories and model role | 25 | 3 | 25 |
+| Conditional sidecar and Ollama | 16 | 2 | 16 |
+| Store and stale bindings | 41 | 11 | 41 |
+| Two choices | 6 | 1 | 5 |
+| Portable file set | 45 | 0 | 45 |
+| Detached verification | 18 | 1 | 18 |
+| Private file check | 1 | 0 | 1 |
+| Total | 784 | 127 | 779 |
+
+The new headers showed 687 successes and 16 refusals with exit 1.
+There were 75 exits with status 2 and one with status 3. All lengths
+matched. Compare every raw claim and complete output before
+checking the saved digests. In a second pass, check the SHA-256
+of each proof in the snapshots.
+For that comparison only, replace a verified proof digest by the
+SHA-256 of its 168 public header bytes. The first combined digest
+check ran out of runner memory after six rows. The same check
+passed in four batches covering rows 1 to 5, 6, 7 and 8 to 15.
+Every count matched the complete first pass.
+
+The three exact roles produced the same 30 full reports. Each
+triple had three different claims and three different proofs.
+Each of the 56 files taken to the detached check kept its original
+digest. This includes nine proofs and the standalone verifier.
+
+The independent Clang build used AddressSanitizer and
+UndefinedBehaviorSanitizer with recovery disabled. It repeated
+the 41 retained and 15 proof reports with the same counts. All
+1285 original GGUF files, four renamed models, 47 receipts and
+39 request and reply pairs matched the TinyCC run before adding
+the new proof files. The 40 matching retained report digests used
+the checked prefixes. The remaining limits report agreed after
+substituting the absolute executable name and checking the new
+diagnostic length.
+
+Compare the three path-dependent databases by schema and by both
+directions of set difference on each table. Replay each entropy
+draw. Verify the two isolated adapters and the first packaged
+proxy against their own build. Use the same checked TinyCC proxy
+for the remaining directory comparisons. Keep the separate kit
+overflow product out of the sanitizer run.
+
+The new runs agree on all 1303 GGUF files, 128 claim files
+and 130 report files across the two builds. These counts include
+the detached copies and refusal inputs. For the large archive
+compare the 116 successful proofs separately. Check the nine
+small detached copies against their originals. The two remaining
+proof inputs are empty and oversized controls.
+
+### Comparing proof files
+
+Check all 25 saved mutations against the proof used in that run.
+Reconstruct each by replacing its declared half-open byte range.
+Reject a reversed interval, an out-of-bounds edit or a no-op.
+Include swaps, deletions and appends. The cut at byte 39 leaves
+only fixed header bytes. All other saved changes keep some
+randomized data. Measure the whole proof first. The incomplete
+trailer diagnostic must give that size minus 64. Check the
+original proof digest on both sides of the refusal run. Use
+these verified values to compare the complete damage reports.
+
+Check copies in a detached directory against that same run.
+Check the verifier digest separately. Compare the complete
+verified reports after accounting for the fresh roots, file
+prefixes and exact executable names. Preserve every original
+file. Accept no change in a public claim, result, execution
+digest or count.
+
+### Cross checks
+
+In a second directory, take the other build of the verifier, two
+case lists and the complete public inputs. Check all 541 files.
+There are no project sources, databases or links. The sanitizer
+build verified all 116 TinyCC proofs for 115 distinct statements.
+It checked 115 independently framed claims, all public headers
+and the second masking of the asymmetric fixture. Compare the
+complete original and detached file lists and hashes again.
+
+Repeat this check for the sanitizer archive with the clean TinyCC
+verifier. Use the sanitizer verifier for the clean archive. Compare
+the 115 headers and the complete streams after replacing only the
+exact directory prefixes. Require 348 different proof digests
+across the three sets of 116. Include each second masking. Recheck
+the nine proofs and five refusal cases in the smaller directory
+with each alternate verifier as well.
+
+In this TinyCC run, proofs ranged from 566488 to 580472 bytes.
+Their lengths depend on the queries. The number of distinct
+equations ranged from 89 to 49157. The use counts ranged from
+29048 to 141282857. Do not use the size of the compressed table
+as the cost of reconstructing the public execution.
+
+As an extra control, compile the two-choice digit case with k zero
+twice. Select the primary bag once and use no bag once. Both
+reports have the same 3943 bytes. Both runs select IDs 12 and 55
+and assign 1/1365 to the emitted word and its rendering. The
+published proof headers differ.
+
+| Selected bags | Distinct equations | Uses |
+|---|---:|---:|
+| Primary | 6982 | 141283071 |
+| None | 6876 | 141282857 |
+
+Use the matching report and public claim on each side. Swap only
+the proof. Both swaps give PROOF_INVALID at the header, exit 2
+and empty stdout. An earlier development proof for the primary
+bag also failed this check. Keep that refusal separate from the
+checks of the current proof format.
+
+### Host checks
+
+Run the strict diagnostic checks with C99 for the guest and C11
+for the sampler. Keep both the C predictor and reference decoder
+in both builds. The kit had 10 examples, 9 parse refusals, 19
+check refusals, 32 evaluations, 10 IR cases and 13 valid Wasm
+modules. All 813 differential cases matched. The review and
+domain regressions passed. The separate kit overflow check
+reproduced the traps in the evaluator and Wasm and the safe
+value 18446744073709551615 in each.
+
+### Local interface checks
+
+Recheck the shared service and workers before a live test.
+Defer the call if the state is unclear, a model is loaded or a
+worker is stopping. Keep the mock and fixture checks separate.
+The [S9 interface results](BUNDLES.md) repeated on the idle
+shared service. The packaged fixture and the matching base
+control returned HTTP 500. For the first, the service expected 13
+tensors and reported 12. For the second, its cache block size was
+32 with head width 8. The 32-wide control returned HTTP 200 and
+one token, b, with context IDs 259, 260 and 261. It lies outside
+the execution proof profile.
+Each generated name was absent before the test and after removal.
+Compare the model identity before generation and removal.
+
+TinyCC and the sanitizer each checked 11 private socket exchanges.
+Repeat all 11 on the clean export. They include
+the two 422 cases, a short tape, an oversized request and a
+relocated proxy. Interrupting the body produced signal 14 and an
+empty reply. The next full request gave the correct 1089 bytes.
+Check all four streams, process statuses and socket removal.
+
+Interrupt prove, verify and current in separate processes on a
+positive statement. Check the time limit, termination signal and
+both streams. With a 20 ms limit all three gave status 124 and
+empty streams. No new proof appeared. The original member, claim,
+proof and report kept their digests.
+
 ## S9, 2026-12-19
 
 Use [PIN](../PIN) and the [bundle guide](BUNDLES.md). Use new

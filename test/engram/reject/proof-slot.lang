@@ -1,0 +1,7 @@
+def sentinel : Unit := unit
+def Binding : Type 0 := Fin 3
+def Use : Type 0 := Prod Binding Binding
+def amount : Binding := 0
+def twin : Binding := 1
+def caller : Binding := 2
+def stale : Path Use (pair caller twin) (pair caller amount) := refl

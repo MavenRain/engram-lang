@@ -1,0 +1,4 @@
+def sentinel : Unit := unit
+def y : Key 1 := pack (fun (j : Fin 1) => inr 0)
+def after : Sum Unit (Key 1) := Key.round 1 256 (fun (j : Fin 1) => inr (rat 3 512))
+def truncate : Path (Sum Unit (Key 1)) after (inr y) := refl

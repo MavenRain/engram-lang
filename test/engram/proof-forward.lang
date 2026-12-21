@@ -1,0 +1,18 @@
+-- An observation at a signed half. Compare the full normalized forecast.
+def Id : Type 0 := Fin 2
+def Hidden : Type 0 := Id -> Sum Q Q
+def Observation : Type 0 := Prod (Sum Unit (Key 2)) (Counts 2)
+def h : Hidden := fun (i : Id) => boolIf (natEq (index i) 0)
+  (inl (rat 5 512)) (inr (rat 3 512))
+def key : Key 2 := pack (fun (i : Id) => boolIf (natEq (index i) 0) (inl 3) (inr 1))
+def base : Counts 2 := fun (a : A Id) =>
+  either (fun (i : Id) => rat 1 4) (fun (u : Unit) => rat 1 2) a
+def weights : Counts 2 := fun (a : A Id) =>
+  either (fun (i : Id) => boolIf (natEq (index i) 0) (rat 0 1) (rat 1 1))
+    (fun (u : Unit) => rat 0 1) a
+def view : Observation := pair (Key.round 2 256 h) (mix (rat 1 1) base weights)
+def forwardLaw : Path Observation view
+  (pair (inr key) (fun (a : A Id) =>
+    either (fun (i : Id) => boolIf (natEq (index i) 0) (rat 1 8) (rat 5 8))
+      (fun (u : Unit) => rat 1 4) a)) := refl
+def votes : Prod Q Q := pair ((second view) (inl 1)) ((second view) end)

@@ -1,4 +1,5 @@
 #include "check.h"
+#include "evidence.h"
 #include "law.h"
 #include "similarity.h"
 #include <inttypes.h>
@@ -291,11 +292,13 @@ void check_definition(Definition *d, Box *signature)
     if (!signature) {
         d->checked = read_type(c, d->body);
         d->code = 1;
+        if (recording) record_definition(d);
         return;
     }
     d->signature = signature;
     d->checked = term(c, d->body, signature);
     d->entry = prepare_entry(ROOT(d->checked), d->checked->p[0].value);
+    if (recording) record_definition(d);
 }
 
 void check_program(void)

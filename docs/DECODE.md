@@ -378,6 +378,7 @@ The stock grammar reuses whole-program membership. It ignores mass,
 including zero likelihood for the supplied history. The stock law
 makes no assertion about the exact distribution. Keep the
 [target contracts](../SPEC.md#7-targets-and-instance-encoding).
-The stock loader probe refused an extra key tensor. S10 still owes
-the fixture forward proof. For other models keep the statement
-conditional on committed observations.
+The stock loader probe refused an extra key tensor.
+[Execution proofs](PROOFS.md) check the exact residual, complete
+draws and C forward computation on the listed fixtures. Other
+model statements depend on the committed observations.

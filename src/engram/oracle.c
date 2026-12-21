@@ -1,4 +1,4 @@
-#include "decode.h"
+#include "limb_witness.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -112,9 +112,17 @@ static void prediction(Walk *w, unsigned length, Exact *out, int all, int displa
     }
     hash_word(&w->trace, ACTIONS);
     if (!total || total != f->total) unknown("frozen mass total changed");
+    if (recording) {
+        event_word(EV_HISTORY_IDS, length);
+        for (i = 0; i < length; ++i) event_word(EV_HISTORY_IDS, w->tokens.id[i]);
+        record_neighbors(&w->set, w->goal, &site, f, &n, w->d->k, votes);
+    }
     mix = mixture(w->d->alpha, votes, ACTIONS);
     for (i = 0; i < size; ++i) {
         b[i] = fraction(f->mass[EOS_ID+i], total);
+        if (recording)
+            rational_gate(0, b[i], (Exact){total, 1, NULL},
+                          (Exact){f->mass[EOS_ID+i], 1, NULL});
         out[i] = mixed(mix, b[i], votes[i]);
         sum = plus_q(sum, out[i]);
     }
@@ -170,6 +178,10 @@ static void visit(Walk *w, unsigned index, unsigned length)
     int legal = !refusal(&w->hole, w->bytes, length);
     prediction(w, length, p, children, 0);
     tree.v[index].close = legal ? (Coefficient){1, p[0]} : exclude();
+    if (recording) {
+        event_word(EV_STEP, index);
+        require_number((unsigned)tree.v[index].close.legal, (unsigned)legal);
+    }
     if (!children) return;
     for (i = 0; i < TEXT_IDS; ++i) {
         unsigned child = 1 + index * TEXT_IDS + i;
@@ -262,6 +274,19 @@ Oracle *decode(const Index *index, Memory *memory, Predictor *p, const Decode *d
     Oracle *r = allocate(1, sizeof(Oracle));
     unsigned i, length = d->history.count, count = 1;
     start(&w, memory, p, d);
+    if (recording) {
+        Sha3 prior = {{0}, 0};
+        event_text(EV_POLICY, d->name);
+        event_word(EV_BOUND, d->budget);
+        event_word(EV_BOUND, (uint32_t)d->k);
+        event_word(EV_BOUND, (uint32_t)(d->k >> 32));
+        event_word(EV_BOUND, d->empty);
+        event_word(EV_BOUND, d->more);
+        event_word(EV_HISTORY_IDS, length);
+        for (i = 0; i < length; ++i) event_word(EV_HISTORY_IDS, d->history.id[i]);
+        commit_q(&prior, d->alpha);
+        event_hash(EV_WEIGHT, sha3_finish(&prior));
+    }
     if (d->budget > length + RESIDUAL_LIMIT)
         unknown("at most two remaining text actions in the fixture oracle");
     r->extent = 1;
@@ -286,5 +311,6 @@ Oracle *decode(const Index *index, Memory *memory, Predictor *p, const Decode *d
     r->observations = sha3_finish(&w.trace);
     condition(r->tree);
     results(r, p);
+    if (recording) record_result(r, p);
     return r;
 }

@@ -1,4 +1,4 @@
-#include "decode.h"
+#include "evidence.h"
 
 #define PREFIX "engram.decode."
 #define FIELD_BYTES 16384u
@@ -20,6 +20,7 @@ static void checked(Fields *f, const char *name)
         Slice raw = {f->b.data + f->start, f->b.used - f->start};
         if (!same_bytes(m->raw, raw))
             problem("DECODE_FIELD", "expected checked field '%s'", name);
+        if (recording) require_bytes(m->raw, raw);
     }
     f->start = f->b.used;
     ++f->count;

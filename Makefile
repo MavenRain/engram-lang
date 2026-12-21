@@ -16,6 +16,8 @@ ENGRAM = $(addprefix src/engram/,main.c syntax.c check.c functions.c \
          exact.c law.c decoder_guest.c hole.c decode.c oracle.c answers.c decode_file.c \
          gguf.c model.c records.c instance.c scopes.c freeze.c restore.c facts.c package.c \
          portable.c target.c directory.c bundle.c stock.c suffix.c \
+         evidence.c rational_gate.c proof_forward.c proof_decode.c proof_draw.c \
+         proof.c stark.c sumcheck.c merkle.c fri.c \
          sha3.c canon.c database.c object.c workspace.c query.c store.c)
 SQLITE_LIBS ?= -lsqlite3
 LLAMA_FLAGS ?= $(shell pkg-config --cflags llama ggml)
@@ -27,7 +29,8 @@ ENGRAM_LAWS = weights bounds observations paths families local execution \
               all-maps connections scalars result-edge rationals evidence ranges \
               cells bags indexed-fold duals contexts count-input reindex \
               two-contexts dual-edges cell-families full-table scale index \
-              gram rounding memory sites votes d9 decode decode-paths decode-edges sampler bundle stock
+              gram rounding memory sites votes d9 decode decode-paths decode-edges sampler bundle stock \
+              proof-compile proof-forward proof-decode proof-air
 
 ENGRAM_HASHES = base alpha alias indexed nested support cubical good cells cell-alpha
 

@@ -1,4 +1,4 @@
-#include "bundle.h"
+#include "evidence.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -127,7 +127,7 @@ void stock_language(Stock *s)
     s->grammar = upper_bound(s, body);
 }
 
-void stock_accept(const Stock *s, const char *suffix)
+void write_stock_result(FILE *out, const Stock *s, const char *suffix)
 {
     Tokens ids = history_tokens(s->predict, suffix);
     unsigned n = s->history.count, i;
@@ -137,7 +137,20 @@ void stock_accept(const Stock *s, const char *suffix)
     if (ids.count > s->budget - n) problem("STOCK_BUDGET", "suffix exceeds the pinned budget");
     for (i = 0; i < n; ++i) body[i] = s->predict->decode[s->history.id[i]];
     for (i = 0; i < ids.count; ++i) body[n+i] = s->predict->decode[ids.id[i]];
+    if (recording) {
+        event_word(EV_BOUND, s->budget);
+        event_word(EV_HISTORY_IDS, n);
+        for (i = 0; i < n; ++i) event_word(EV_HISTORY_IDS, s->history.id[i]);
+        event_word(EV_OUTPUT_BYTES, ids.count);
+        for (i = 0; i < ids.count; ++i) event_word(EV_LABEL, ids.id[i]);
+        event_data(EV_OUTPUT_BYTES, (Slice){body, n + ids.count});
+    }
     code = refusal(&h, body, n + ids.count);
-    if (code) printf("reject %s\n", code);
-    else puts("accept");
+    if (code) fprintf(out, "reject %s\n", code);
+    else fputs("accept\n", out);
+}
+
+void stock_accept(const Stock *s, const char *suffix)
+{
+    write_stock_result(stdout, s, suffix);
 }

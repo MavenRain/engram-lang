@@ -1,6 +1,6 @@
 # engram-lang plan
 
-Slice S9, 2026-12-19. USER marks a requirement or a user choice.
+Slice S10, 2026-12-20. USER marks a requirement or a user choice.
 Section 1 records the answers. The other design choices are proposals.
 
 ## 1. Requirements and fixed choices
@@ -249,6 +249,15 @@ from this separate target. Never silently downgrade an exact target.
 - No claim of quantum soundness is made without a written proof or a cited
   theorem for the exact construction.
 
+S10 implements [public execution judgments](PROOFS.md) for the
+finite profile. The verifier checks the public derivation and a
+masked FRI STARK. It repeats work. Portable proofs fix snapshots.
+Current verification also rebuilds the receipt from the supplied
+source or database. The exact roles include D7 and the generated
+C pass. The stock role checks the compiler and the filled program.
+The guide gives the transcript, bounds, simulation and classical
+assumptions. No program secrecy or quantum theorem is claimed.
+
 ## 9. Agent adoption, discovery and funding
 
 - S11: `langc fmt`, `langc check --json`, SKILL.md, `langc mcp`, and the
@@ -273,7 +282,7 @@ from this separate target. Never silently downgrade an exact target.
 | S7 | [Exact reference decoder](DECODE.md), typed admissibility and D9. |
 | S8 | [llama.cpp native sampler and sidecar](TARGETS.md). |
 | S9 | [Ollama bundle and stock-runtime target](BUNDLES.md). |
-| S10 | Compile, decode and fixture forward proofs with a FRI STARK. |
+| S10 | [Compile, decode and fixture forward proofs with a FRI STARK](PROOFS.md). |
 | S11 | Agent tools (section 9). |
 | S12 | Discovery, pricing, funding, endpoint, measurement. |
 

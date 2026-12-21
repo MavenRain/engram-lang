@@ -11,6 +11,11 @@ probability law. Its grammar can admit ill-typed words. Only an exact
 final check certifies a completion. Never label a raw stock sample as
 certified.
 
+[Execution proofs](PROOFS.md) use the complete directory receipt.
+The exact role checks a draw. The stock role checks a proposed
+suffix, even after a grammar match. Keep the API replay and the
+loader checks for their respective targets.
+
 ## Common inputs
 
 Build the [guest and adapter](../README.md#commands). Start with
@@ -151,6 +156,13 @@ from `legal but unsupported`. It has no sampled word. Both 200 and
 | 409 | Prompt mismatch or failed package check |
 | 413 | Header or body above the byte cap |
 | 503 | Inconclusive, including insufficient random bits |
+
+Check the full decimal length for valid digits. A positive length
+above the body cap gives 413 even if it exceeds U64. A malformed
+length gives 400. Parse all of the JSON before comparing the model
+and then the prompt. An overlong value cannot match a shorter
+expected string. A model mismatch gives 404 even if the prompt also
+differs. An overlong prompt with a valid model gives 409.
 
 These errors carry an `error` code. Diagnostics go to stderr.
 Invalid invocation, unreadable replies, broken transport or a

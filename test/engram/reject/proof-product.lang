@@ -1,0 +1,4 @@
+def sentinel : Unit := unit
+def z : E := score (rat 3 5)
+def conditional : E := score (rat 2 3)
+def product : Path E (multiply z conditional) (score (rat 2 3)) := refl

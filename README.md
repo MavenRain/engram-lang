@@ -7,7 +7,7 @@ exact probabilities for complete, well-typed fillings within a budget.
 
 ## State
 
-S9 builds a [semantic index](docs/GGUF.md) and [memory](docs/MEMORY.md)
+S10 builds a [semantic index](docs/GGUF.md) and [memory](docs/MEMORY.md)
 for a small F32 model. Use a file or a checked [SQLite store](docs/STORE.md).
 The [finite kernel](docs/KERNEL.md) checks the entire program, including
 proofs, [quotients and bounded series](docs/CELLS.md). A frozen C pass
@@ -22,6 +22,13 @@ An alternative export supplies compiler facts and GBNF to the
 unmodified stock CLI. See [status](docs/STATUS.md) and [the
 specification](SPEC.md).
 
+Use [execution proofs](docs/PROOFS.md) to bind a checked compilation
+and its exact draw, a stock whole-program result or a generated
+fixture forward pass. The public verifier checks both the finite
+computation and a masked FRI STARK. It needs independent inputs,
+the full expected report and the proof. It repeats the computation.
+The program and model are public. No quantum soundness claim is made.
+
 ## When to use engram-lang
 
 | Task | Use |
@@ -30,6 +37,7 @@ specification](SPEC.md).
 | Add examples to a checked fixture without training | `build/engram gguf memory write` |
 | Enumerate legal completions of a fixture body and check their exact law | `build/engram gguf decode step` |
 | Sample a complete checked filling or replay it from bits | `build/engram-sampler` |
+| Check an execution against a public statement | [`build/engram proof`](docs/PROOFS.md#commands) |
 | Change the weights of a model | A training tool. engram-lang keeps the base tensors. |
 | General application code | A general-purpose language |
 

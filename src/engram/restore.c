@@ -1,4 +1,4 @@
-#include "index.h"
+#include "evidence.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -312,5 +312,6 @@ void restore_index(Index *index, Slice objects, Slice symbols, Slice scopes)
         read_scope(&index->bindings[j], (unsigned)j + 1, &row);
     }
     end(&locals);
+    if (recording) record_restored(index);
     def_count = world.count;
 }

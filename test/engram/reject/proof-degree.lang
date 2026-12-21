@@ -1,0 +1,5 @@
+def sentinel : Unit := unit
+-- After the first fold an extra X^2 gives distinct values on 1 and 4.
+def Values : Type 0 := Prod Q Q
+def constantLayer : Path Values (pair (rat 3 1) (rat 6 1))
+  (pair (rat 3 1) (rat 3 1)) := refl

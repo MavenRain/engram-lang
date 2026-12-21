@@ -5,6 +5,8 @@ sections 7 and 8. Its input is a base and one frozen program.
 For the optional S6 fields and the frozen C pass, see [memory](MEMORY.md).
 For the S7 request and replay commitments, see [decoding](DECODE.md).
 The index-only commands here keep their S5 layouts.
+[Execution proofs](PROOFS.md) check the tables and emitted members.
+Keep the proof in a separate file. No GGUF field changes.
 
 ## Commands
 

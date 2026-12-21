@@ -406,9 +406,9 @@ The forecast digest covers the position and input ID, followed by
 32 hidden entries and all 264 logits in index order. Use the exact
 binary64 bits in little-endian U64. Then write 262 U32 masses in order
 from logit 2 through 263, followed by the U64 total. The frame is
-3432 bytes. This binds the observed output. The future execution proof
-must include the fixture forward pass. For other models it will be
-conditional on committed predictor outputs.
+3432 bytes. This binds the observed output. The [execution proof](PROOFS.md)
+checks the actual C computation on the listed generated fixtures.
+Other model statements depend on the committed predictor outputs.
 
 Keep the 12 original descriptors. For a positive present count append
 one descriptor named `engram.memory.keys`, rank 2, axes (32,present),
