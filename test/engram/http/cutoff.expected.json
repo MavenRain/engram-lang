@@ -1,0 +1,1 @@
+{"schema":"engram-check-v1","ok":false,"status":"inconclusive","counts":{"parsed":4,"typed":2,"laws_discharged":1},"diagnostics":[{"code":"INCONCLUSIVE","def":"hugeLaw","file":null,"line":4,"col":63,"message":"checker work limit reached","hint":"Reduce the size of the enumeration or intermediate terms. Recheck the full obligation."}]}

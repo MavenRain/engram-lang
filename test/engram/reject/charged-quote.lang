@@ -1,0 +1,4 @@
+def sentinel : Nat := 7
+def Quote : Type 0 := Prod Bool Q
+def quote : Quote := pair false (rat 0 1)
+def bad : Path Quote quote (pair false (rat 1 100)) := refl

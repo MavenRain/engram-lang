@@ -1,6 +1,6 @@
 # engram-lang status
 
-S11, 2026-12-21 UTC. TinyCC builds the [finite kernel](KERNEL.md),
+S12, 2026-12-21 UTC. TinyCC builds the [finite kernel](KERNEL.md),
 its [SQLite store](STORE.md), the [GGUF index](GGUF.md),
 [typed memory](MEMORY.md), [exact decoder](DECODE.md),
 [llama.cpp sampler](TARGETS.md) and [directory targets](BUNDLES.md).
@@ -20,6 +20,10 @@ The sample kit remains separate.
   `check --json` for completed counts and a first diagnostic.
   The local `mcp` command accepts inline check and format requests.
   Start with [four graded examples](../SKILL.md).
+- The [local check fixture](DISCOVERY.md) quotes USD 0.01 per
+  completed check. It simulates a payment only on request. Its
+  event counter accepts no source. Actual traffic and payments
+  remain unmeasured.
 - `build/engram` checks ordered definitions. It computes finite
   transport, Glue and univalence, local truncation and directed
   budget checks. It checks bounds even in proof bodies. It evaluates
@@ -125,5 +129,5 @@ The sample kit remains separate.
 
 Support for general models, private programs and the full design
 remains open.
-There is no deployed service, registry listing, price or payment.
-Discovery and paid service wait for S12 and separate approval.
+There is no deployed service, public listing or payable price.
+Real funding changes, deployment and publication need separate approval.

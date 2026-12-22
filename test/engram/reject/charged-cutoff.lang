@@ -1,0 +1,5 @@
+def sentinel : Nat := 7
+def Attempt : Type 0 := Sum Unit Bool
+def cost : Attempt -> Q := fun (a : Attempt) =>
+  either (fun (u : Unit) => rat 0 1) (fun (b : Bool) => rat 1 100) a
+def bad : Path Q (cost (inl unit)) (rat 1 100) := refl

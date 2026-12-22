@@ -1,0 +1,8 @@
+{
+  "schema": "engram-donation-example-v1",
+  "project": "engram-lang",
+  "example": true,
+  "acceptsAgentPayments": false,
+  "paymentDestination": null,
+  "funding": "../../funding.json"
+}

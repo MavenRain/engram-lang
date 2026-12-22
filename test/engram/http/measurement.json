@@ -1,0 +1,1 @@
+{"schema":"engram-measure-v1","mode":"synthetic","requests":6,"events":{"quote":1,"accepted":1,"refused":1,"inconclusive":1,"invalid":1,"too-large":1},"completed":2,"simulated_usd_cents":2,"actual_agent_requests":null,"actual_payments_usd_cents":null}

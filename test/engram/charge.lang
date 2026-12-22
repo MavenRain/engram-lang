@@ -1,0 +1,22 @@
+-- Only completed checks have a simulated price.
+def Decision : Type 0 := Sum Unit Bool
+def Request : Type 0 := Sum Unit Decision
+def CheckReply : Type 0 := Sum Unit (Sum Unit Bool)
+def Outcome : Type 0 := Prod CheckReply Q
+def unitPrice : Q := rat 1 100
+def free : Q := rat 0 1
+def finish : Decision -> Outcome := fun (d : Decision) =>
+  either (fun (u : Unit) => pair (inr (inl u)) free)
+         (fun (okCheck : Bool) => pair (inr (inr okCheck)) unitPrice) d
+def meter : Request -> Outcome := fun (req : Request) =>
+  either (fun (u : Unit) => pair (inl u) free) finish req
+def reference : Request -> Outcome := fun (req : Request) =>
+  either (fun (u : Unit) => pair (inl u) (rat 0 1))
+    (fun (d : Decision) => pair (inr d)
+      (either (fun (u : Unit) => rat 0 1)
+              (fun (answer : Bool) => rat 1 100) d)) req
+def chargeLaw : Path (Request -> Outcome) meter reference := refl
+def observations : Prod Outcome (Prod Outcome (Prod Outcome Outcome)) :=
+  pair (meter (inl unit))
+    (pair (meter (inr (inl unit)))
+      (pair (meter (inr (inr false))) (meter (inr (inr true)))))

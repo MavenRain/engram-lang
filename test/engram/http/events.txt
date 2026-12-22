@@ -1,0 +1,6 @@
+quote
+accepted
+refused
+inconclusive
+invalid
+too-large

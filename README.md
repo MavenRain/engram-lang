@@ -7,7 +7,8 @@ exact probabilities for complete, well-typed fillings within a budget.
 
 ## State
 
-S11 adds a [formatter, JSON diagnostics and local MCP tools](docs/TOOLS.md).
+S12 adds [local discovery and an HTTP check fixture](docs/DISCOVERY.md).
+Use the [formatter, JSON diagnostics and local MCP tools](docs/TOOLS.md).
 Start with the [four runnable examples](SKILL.md).
 Engram builds a [semantic index](docs/GGUF.md) and [memory](docs/MEMORY.md)
 for a small F32 model. Use a file or a checked [SQLite store](docs/STORE.md).
@@ -38,6 +39,7 @@ The program and model are public. No quantum soundness claim is made.
 | Check a finite claim and locate its first failure | `build/guest/langc check --json FILE` |
 | Produce canonical source for a checked program | `build/guest/langc fmt FILE` |
 | Check or format inline text from a local client | [`build/guest/langc mcp`](docs/TOOLS.md#local-mcp) |
+| Test a price quote and a completed source check offline | [`build/guest/langc check-http`](docs/DISCOVERY.md#one-request) |
 | Choose a notation for a small finite calculation | [Compare the same tasks and inputs](bench/tokens/README.md) |
 | Inspect checked declarations in the generated GGUF fixture | `build/engram gguf facts` |
 | Add examples to a checked fixture without training | `build/engram gguf memory write` |
@@ -46,6 +48,11 @@ The program and model are public. No quantum soundness claim is made.
 | Check an execution against a public statement | [`build/engram proof`](docs/PROOFS.md#commands) |
 | Change the weights of a model | A training tool. engram-lang keeps the base tensors. |
 | General application code | A general-purpose language |
+
+Use [discovery.json](discovery.json) or [llms.txt](llms.txt) to find
+the local tools. The [OpenAPI file](openapi.json) describes a fixture
+on standard input and output. USD 0.01 is a synthetic example per
+completed check. No public service, listing or payment is active.
 
 ## Targets
 
@@ -207,6 +214,9 @@ the proxy for exact completion.
 - The rest of `src/` and `test/`, plus `domain/` and `examples/`, hold the kit.
 
 ## Funding
+
+[Funding metadata](funding.json) points to human sponsorship.
+Do not send an automated payment.
 
 Sponsor link: https://github.com/sponsors/MavenRain
 

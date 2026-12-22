@@ -1,5 +1,58 @@
 # Validation
 
+## S12, 2026-12-21 UTC
+
+Run the [S11 checks](#s11-2026-12-21-utc) on new paths. Keep the
+guest, the kit and the standalone sampler separate. Repeat with
+TinyCC, Clang with ASan and UBSan, and a fresh TinyCC build from
+the staged files. Use generated data. No listener, hosted model,
+public listing, funding change or real payment is needed.
+
+### Local price rule
+
+Run [the four guest rows](../test/engram/s12.txt). Check the
+[law](../test/engram/charge.lang) at every input. Its first
+implementation failed with PATH_END. The checked result has 11 typed
+definitions and one discharged law. The observations give zero for
+a quote or cutoff and 1/100 for either completed judgment. The three
+negative programs must refuse both check and evaluation with
+PATH_END and no partial value. Recheck the canonical print and
+compare all hashes. Keep the written source and the print separate.
+
+### Local HTTP and measurement
+
+Run `make check-engram`. Compare the [three frame digests](../test/engram/http/frames.sha256)
+and the [measurement](../test/engram/http/measurement.json).
+Use [the wire contract](DISCOVERY.md#wire-contract). Require one
+complete response with the exact body length, event, mode, status,
+process exit and empty stderr for each handled frame.
+
+- Frame each of the accepted, refused and cutoff JSON bodies under
+  [test/engram/http](../test/engram/http/). Include its final LF.
+  Require the same 402 for all three. With simulation, compare
+  each body with its expected JSON line. Require 200, 200 and 503.
+  Match the ordinary checker with null for the inline file.
+- Cover missing and repeated fields, invalid lengths, an extra byte,
+  two requests, a short body, other routes, unsupported headers,
+  a repeated key after unescaping, invalid UTF-8 and unknown options.
+  Include mixed case, JSON whitespace and an escaped newline.
+  The first complete example caught a refusal of legal JSON LF.
+- Test the exact 4096-byte header, 8388608-byte body and 1048576-byte
+  decoded string. Exceed each by one byte. Include a multibyte
+  escape. Require 413 for size and 400 for malformed input.
+- Check empty input, the six event labels, a quote and retry, 65536
+  repeated completions and one more event. Reject a partial final
+  line, a bad row after a valid one and request data. Require
+  MEASURE_INPUT with no partial count. Check both actuals are null.
+
+Validate [OpenAPI](../openapi.json) as 3.1 and check all nine
+examples against their own schemas. Reject altered examples. Compare
+the operation, command, price and limits across the discovery files.
+Check the local MCP configuration against the guest handshake.
+Read the inactive funding template as YAML. Render a private copy
+using only the existing README sponsor link and verify that one
+destination. Never install the copy or send a payment.
+
 ## S11, 2026-12-21 UTC
 
 Run every [S10 gate](#s10-2026-12-20) on fresh paths. Include both

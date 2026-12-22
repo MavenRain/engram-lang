@@ -1,0 +1,4 @@
+def sentinel : Nat := 7
+def Completed : Type 0 := Prod Bool Q
+def price : Bool -> Completed := fun (b : Bool) => pair b (rat 1 100)
+def bad : Path Completed (price false) (pair false (rat 0 1)) := refl

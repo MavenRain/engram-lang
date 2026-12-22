@@ -9,7 +9,7 @@ SRC = src/main.c $(FRONT) $(TARGET)
 FRONT_TOOL = test/fronttool.c $(filter-out src/front/front.c src/front/lower.c,$(FRONT))
 HEADERS = $(wildcard src/*.h src/front/*.h)
 
-ENGRAM = $(addprefix src/engram/,main.c report.c rpc_json.c mcp.c syntax.c check.c functions.c \
+ENGRAM = $(addprefix src/engram/,main.c report.c rpc_json.c mcp.c check_http.c syntax.c check.c functions.c \
          observe.c value.c transport.c cube.c path.c execution.c output.c \
          cells.c descent.c series.c history.c gram.c scan.c metric.c examples.c \
          forward.c prediction.c site.c memory.c memory_file.c \
@@ -30,7 +30,7 @@ ENGRAM_LAWS = weights bounds observations paths families local execution \
               cells bags indexed-fold duals contexts count-input reindex \
               two-contexts dual-edges cell-families full-table scale index \
               gram rounding memory sites votes d9 decode decode-paths decode-edges sampler bundle stock \
-              proof-compile proof-forward proof-decode proof-air format progress session
+              proof-compile proof-forward proof-decode proof-air format progress session charge
 
 ENGRAM_HASHES = base alpha alias indexed nested support cubical good cells cell-alpha
 
@@ -55,6 +55,16 @@ build/engram: $(ENGRAM) $(ENGRAM_HEADERS)
 check-engram: build/guest/langc $(addprefix law-,$(ENGRAM_LAWS)) $(addprefix hash-,$(ENGRAM_HASHES))
 	build/guest/langc fmt --check test/engram/format.expected
 	build/guest/langc check --json test/engram/progress.lang
+	build/guest/langc eval test/engram/charge.lang observations
+	rm -rf build/http
+	mkdir -p build/http
+	build/guest/langc check-http --example > build/http/request.http
+	build/guest/langc check-http < build/http/request.http > build/http/quote.http
+	build/guest/langc check-http --simulate-payment < build/http/request.http > build/http/accepted.http
+	shasum -a 256 -c test/engram/http/frames.sha256
+	build/guest/langc check-http --measure < test/engram/http/events.txt > build/http/measurement.json
+	cmp test/engram/http/measurement.json build/http/measurement.json
+	rm -rf build/http
 	$(CC) $(CLANG_FLAGS) -Wconversion -Wshadow -pedantic $(ENGRAM)
 	$(CC) $(filter-out -std=c99,$(CLANG_FLAGS)) -std=c11 -Wconversion -Wshadow -pedantic \
 		-DENGRAM_SAMPLER $(LLAMA_FLAGS) src/engram/main.c $(SAMPLER)

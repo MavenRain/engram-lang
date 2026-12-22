@@ -1,6 +1,6 @@
 # engram-lang specification
 
-S11, 2026-12-21 UTC. This is the language contract. The [kernel](docs/KERNEL.md)
+S12, 2026-12-21 UTC. This is the language contract. The [kernel](docs/KERNEL.md)
 and [cell rules](docs/CELLS.md) implement a finite fragment of sections
 2-6. The [store](docs/STORE.md) implements section 8. The guest can
 package the [index](docs/GGUF.md) and [typed memory](docs/MEMORY.md).
@@ -691,12 +691,23 @@ the same source rules and resource limits. Start each call in a
 fresh world. Do not execute an incomplete frame. No tool opens a
 client path, changes a database or starts a network service.
 
+The [local HTTP fixture](docs/DISCOVERY.md) accepts one complete
+inline source frame. Validate the frame and JSON before quoting.
+Only a host process option enables a simulated check. Use the same
+fresh world and progress rules as for the inline MCP check.
+An acceptance or refusal is one completed check. A cutoff gives
+no judgment. The example price is one synthetic USD cent per
+completion. An event count never establishes payment.
+
 ## 9. Decisions and open items
 
 RULED 2026-12-18 (USER). [PLAN section 1](docs/PLAN.md#1-requirements-and-fixed-choices)
 records all thirteen choices. The user delegated the hash choice under
-a non-lattice post-quantum requirement. S1 selects SHA3-512. These
-details remain open.
+a non-lattice post-quantum requirement. S1 selects SHA3-512.
+RULED 2026-12-21 (USER). [PLAN section 9](docs/PLAN.md#9-agent-adoption-discovery-and-funding)
+limits S12 to local implementation, staged files and synthetic USD 0.01
+checks with no public or financial action approved. These details remain
+open.
 
 | Item | Required evidence |
 |---|---|
@@ -705,6 +716,7 @@ details remain open.
 | O3 | S5 fixes one base and index profile. S6 fixes its forecast, memory and exact lookup. S7 pins and rechecks the finite decoder fields, admissibility and probability laws. General proofs remain open. A 64 MiB probe gives no general file limit. |
 | O4 | All four targets have bounded fixture checks. Recheck proxy transport, loader behavior, tokenizer and grammar coverage for other consumers. The measured stock loaders refuse extra tensors. |
 | O5 | S10 gives a bounded public relation, parameters, leakage and classical argument. Quantum soundness, secret programs and general forward proofs remain open. |
+| O6 | S12 covers only the local discovery files, HTTP fixture and synthetic event counter. Public registry listing, deployment, funding changes, a real paid endpoint and measurement of real traffic or payments remain open and require separate approval. |
 
 ## 10. Milestones
 
@@ -722,12 +734,13 @@ details remain open.
 | S9 | [Ollama bundle and labeled stock export](docs/BUNDLES.md). |
 | S10 | [Execution proofs](docs/PROOFS.md). |
 | S11 | [Source tools](docs/TOOLS.md) and [matched token counts](bench/tokens/README.md). |
-| S12 | Discovery and paid service, subject to separate approval. |
+| S12 | [Local discovery and synthetic price checks](docs/DISCOVERY.md). |
 
 2026-12-21 UTC. S1 specifies the work. S2 checks the finite fragment.
 S3 stores and updates its definitions. S4 checks finite cells. S5
 replays them from an index. S6 builds memory and checks its votes.
 S7 checks exact completion laws. S8 adds native and sidecar targets.
 S9 adds Ollama and stock bundles. S10 adds execution proofs. S11 adds
-source tools and token counts. See [STATUS](docs/STATUS.md) and
+source tools and token counts. S12 adds a local HTTP check fixture
+and counts synthetic outcomes. See [STATUS](docs/STATUS.md) and
 [VALIDATION](docs/VALIDATION.md) for the boundary of the measurements.

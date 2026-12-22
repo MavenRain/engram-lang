@@ -75,3 +75,7 @@ the [session and error contract](docs/TOOLS.md#local-mcp). Send only
 the source. For a generated model, follow the [decoder guide](docs/DECODE.md).
 Check the [target contracts](docs/TARGETS.md) before interpreting
 a sample. A stock grammar alone cannot certify a program.
+
+Use [local discovery](docs/DISCOVERY.md) for the stdio client and
+the synthetic HTTP example. A completed refusal is still a failure
+of the program. Never send money, credentials or user models.

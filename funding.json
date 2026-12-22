@@ -1,0 +1,24 @@
+{
+  "schema": "engram-funding-v1",
+  "project": "engram-lang",
+  "scope": "local",
+  "primary": {
+    "channel": "GitHub Sponsors",
+    "reference": "README.md#funding",
+    "requiresHumanDecision": true
+  },
+  "agentPaymentsAccepted": false,
+  "automaticDonations": false,
+  "escrowCampaign": null,
+  "service": {
+    "mode": "synthetic",
+    "proposedPrice": {
+      "currency": "USD",
+      "amount": "0.01",
+      "unit": "completed_check"
+    },
+    "payable": false
+  },
+  "template": "examples/discovery/FUNDING.yml.in",
+  "siteExample": "examples/discovery/ai-donate.json"
+}

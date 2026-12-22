@@ -22,5 +22,6 @@ size_t utf8_width(const unsigned char *s, size_t n);
 void inspect_source(CheckReport *report, const char *file,
                     const char *source, size_t n, const char **formatted);
 void serve_mcp(void);
+int check_http(int argc, char **argv);
 
 #endif

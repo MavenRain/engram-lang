@@ -1,0 +1,2 @@
+# Local template. Use the existing human sponsorship URL from the README.
+custom: ["{{sponsor_url}}"]

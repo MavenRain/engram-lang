@@ -84,6 +84,10 @@ Counts are completed declarations in this invocation.
 A cutoff preserves completed counts. It establishes no new proof.
 The report never treats an earlier valid prefix as a successful file.
 
+For a single framed source check or a synthetic price quote, see
+[local discovery](DISCOVERY.md). That fixture has its own command.
+MCP calls never request payment.
+
 ## Local MCP
 
 Run `build/guest/langc mcp` as a subprocess. The server speaks

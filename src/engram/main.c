@@ -323,6 +323,8 @@ int main(int argc, char **argv)
 #else
     if (argc >= 3 && is(argv[1], "check") && is(argv[2], "--json"))
         rc = check_file(argc == 4 ? argv[3] : NULL);
+    else if (argc >= 2 && is(argv[1], "check-http"))
+        rc = check_http(argc - 2, argv + 2);
     else
         commands(argc, argv);
 #endif

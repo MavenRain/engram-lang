@@ -150,3 +150,8 @@ Rank file SHA-256
 223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7  cl100k_base
 Source and dependency pins in bench/tokens/inputs.sha256.
 Sample and token ID digests in bench/tokens/counts.tsv.
+
+S12, 2026-12-21 UTC. Local standard streams only.
+OpenAPI 3.1.1 in openapi.json. See docs/DISCOVERY.md.
+Source report engram-check-v1. Events engram-measure-v1.
+Synthetic USD 0.01 per completed acceptance or refusal.

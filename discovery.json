@@ -1,0 +1,54 @@
+{
+  "schema": "engram-discovery-v1",
+  "name": "engram-lang",
+  "scope": "local",
+  "published": false,
+  "guide": "docs/DISCOVERY.md",
+  "skill": "SKILL.md",
+  "index": "llms.txt",
+  "mcp": {
+    "transport": "stdio",
+    "command": "build/guest/langc",
+    "args": [
+      "mcp"
+    ],
+    "protocolVersion": "2025-11-25",
+    "tools": [
+      "check",
+      "fmt"
+    ],
+    "configuration": "examples/discovery/mcp.json",
+    "registryEntry": null
+  },
+  "check": {
+    "operationId": "checkInline",
+    "transport": "stdio",
+    "method": "POST",
+    "path": "/v1/check",
+    "openapi": "openapi.json",
+    "command": "build/guest/langc",
+    "args": [
+      "check-http"
+    ],
+    "mode": "synthetic",
+    "proposedPrice": {
+      "currency": "USD",
+      "amount": "0.01",
+      "unit": "completed_check"
+    },
+    "payable": false,
+    "endpoint": null
+  },
+  "measurement": {
+    "command": "build/guest/langc",
+    "args": [
+      "check-http",
+      "--measure"
+    ],
+    "input": "test/engram/http/events.txt",
+    "expected": "test/engram/http/measurement.json",
+    "actualAgentRequests": null,
+    "actualPaymentsUsdCents": null
+  },
+  "funding": "funding.json"
+}

@@ -22,7 +22,7 @@ static int take(Reader *r, char c)
 
 static void spaces(Reader *r)
 {
-    while (take(r, ' ') || take(r, '\t') || take(r, '\r')) {}
+    while (take(r, ' ') || take(r, '\t') || take(r, '\r') || take(r, '\n')) {}
 }
 
 static int hex(Reader *r, unsigned *code)

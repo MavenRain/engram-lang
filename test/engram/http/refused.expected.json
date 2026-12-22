@@ -1,0 +1,1 @@
+{"schema":"engram-check-v1","ok":false,"status":"refused","counts":{"parsed":4,"typed":2,"laws_discharged":1},"diagnostics":[{"code":"PATH_END","def":"finalLaw","file":null,"line":3,"col":69,"message":"refl has unequal Bool endpoints at vertex 0","hint":"Compare the two endpoints after substitution and transport. Supply evidence for every input."}]}

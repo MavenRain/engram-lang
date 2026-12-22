@@ -1,0 +1,1 @@
+{"source":"def sentinel : Nat := 7\ndef firstLaw : Path Nat sentinel 7 := refl\ndef finalLaw : (b : Bool) -> Path Bool b false := fun (b : Bool) => refl\ndef after : Path Unit unit unit := refl\n"}

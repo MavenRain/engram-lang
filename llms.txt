@@ -1,0 +1,34 @@
+# engram-lang
+
+> Check a complete finite Engram program before evaluating it. Use the local guest for exact diagnostics and bounded execution checks.
+
+Start at the repository root. Run make build, or make build/guest/langc
+for the guest alone. Use build/guest/langc for Engram. The separate
+build/langc runs a host kit. For a missing proof,
+repair the failed endpoint and recheck the entire program. A cutoff
+gives no judgment.
+
+## Local tools
+
+- [Skill](SKILL.md) gives four graded examples.
+- [Source tools](docs/TOOLS.md) covers check, fmt and MCP over stdio.
+- [Discovery](discovery.json) names local commands, tools and files.
+- [OpenAPI fixture](openapi.json) describes POST /v1/check on stdio.
+- [Local examples](docs/DISCOVERY.md) cover the synthetic price and event counts.
+
+## Limits
+
+- [Finite language](SPEC.md) defines the judgments and bounds.
+- [Decoding](docs/DECODE.md) explains exact weights and zero mass.
+- [Targets](docs/TARGETS.md) covers the native and sidecar samplers.
+- [Directory bundles](docs/BUNDLES.md) separates stock grammar from exact decoding.
+- [Proofs](docs/PROOFS.md) states the public inputs and conditional cases.
+
+## Support
+
+- [Funding](funding.json) points to the existing human sponsorship channel.
+- [Status](docs/STATUS.md) records the measured limits.
+
+No public service or registry listing is offered here. The USD 0.01
+example is synthetic. Do not send payments, credentials, private code
+or user models. Ask a human to decide about sponsorship.

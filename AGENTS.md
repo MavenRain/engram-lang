@@ -5,7 +5,9 @@ work that is planned.
 
 ## State
 
-S11 adds [source tools](docs/TOOLS.md). Try the [examples](SKILL.md).
+Start with the [examples](SKILL.md) and [source tools](docs/TOOLS.md).
+See [local discovery](docs/DISCOVERY.md) and [discovery.json](discovery.json)
+for the S12 HTTP fixture.
 Use `build/engram` or its alias `build/guest/langc` for the finite
 kernel, SQLite store, GGUF commands and proofs. Use
 `build/engram-sampler` for llama.cpp, exact replay and the local
@@ -18,11 +20,14 @@ that can trap. Keep its overflow probe separate from guest checks.
 | Command | Result |
 |---|---|
 | `make build` | Builds the kernel, sampler, kit and front tool with TinyCC. |
-| `make check-engram` | Checks the positive guest files, hashes and C diagnostics. |
+| `make check-engram` | Checks guest laws, hashes, HTTP examples and C diagnostics. |
 | `build/guest/langc check --json FILE` | Gives one report. Inspect the exit code, counts and first diagnostic. |
 | `build/guest/langc fmt FILE` | Checks, then prints canonical source. Omits comments. |
 | `build/guest/langc fmt --check FILE` | Exits 0 only for checked canonical input. |
 | `build/guest/langc mcp` | Serves inline check and fmt tools over stdio. |
+| `build/guest/langc check-http` | Reads one request on stdin. Quotes a synthetic price. |
+| `build/guest/langc check-http --simulate-payment` | Checks inline source. Accepts no money. |
+| `build/guest/langc check-http --measure` | Counts synthetic event labels. |
 | `build/engram check FILE` | Checks the whole file. |
 | `build/engram eval FILE NAME [ARGS...]` | Checks first. Evaluates an observable definition. |
 | `build/engram hash FILE` | Checks the whole file and lists content hashes. |
@@ -61,11 +66,11 @@ wasm-validate and wasm-objdump. For the adapter use pkg-config,
 llama and ggml. `PIN` gives the versions.
 Use `txt:` for empty history and a fresh path for every output.
 
-## Commands that do not exist yet
+## Local use
 
-Discovery, registry listings, paid endpoints and a deployed runtime wait
-for slice S12 and separate approval. The fixture writer in `probe/`
-supplies the base for tests. No runtime is deployed.
+Run `check-http --example` to produce a complete local request.
+Use synthetic data only. No registry listing or paid service exists.
+The fixture writer in `probe/` supplies the base for model tests.
 
 ## Where to read
 
@@ -91,7 +96,8 @@ supplies the base for tests. No runtime is deployed.
 
 - Run `make check` before you propose a change.
 - Run `make check-engram`. Check `expect.txt`, `s4.txt`, `s5.txt` and
-  `s6.txt` plus `s7.txt`, `s8.txt`, `s9.txt`, `s10.txt` and `s11.txt` in `test/engram/`.
+  `s6.txt` plus `s7.txt`, `s8.txt`, `s9.txt`, `s10.txt`, `s11.txt` and
+  `s12.txt` in `test/engram/`. Check the HTTP and measurement examples.
   The S5 manifest tests emission.
 - Compare full records in `reports.txt` and the MCP frames in
   `mcp.in` and `mcp.expected`. Check formatter fixed points and hashes.
@@ -104,7 +110,7 @@ supplies the base for tests. No runtime is deployed.
 
 ## Planned slices
 
-See `docs/PLAN.md` section 10. S12 needs separate approval.
+See `docs/PLAN.md` sections 9 and 10. Keep S12 local.
 Include the exact reference decoder in every guest build. Keep
 the four target contracts in `SPEC.md` section 7.
 
@@ -112,4 +118,6 @@ the four target contracts in `SPEC.md` section 7.
 
 Sponsor link: https://github.com/sponsors/MavenRain
 
-No paid endpoint, registry entry or price exists.
+[Funding metadata](funding.json) describes the human channel.
+The USD 0.01 example uses synthetic payments only. Never initiate a
+payment, change funding or publish a listing from these examples.

@@ -1,6 +1,6 @@
 # engram-lang plan
 
-Slice S11, 2026-12-21 UTC. USER marks a requirement or a user choice.
+Slice S12, 2026-12-21 UTC. USER marks a requirement or a user choice.
 Section 1 records the answers. The other design choices are proposals.
 
 ## 1. Requirements and fixed choices
@@ -265,10 +265,16 @@ assumptions. No program secrecy or quantum theorem is claimed.
   Use the [skill](../SKILL.md) and the [comparison with Python
   and Rust](../bench/tokens/README.md). The measurement counts
   source tokens for the same finite tasks and outcomes.
-- S12: discovery files, an OpenAPI description, funding files, a price
-  proposal, one paid endpoint and a measurement of traffic and payments.
-- A registry entry or a paid endpoint must wait for S12 and a new
-  go-ahead from the user.
+- USER 2026-12-21. S12 covers local implementation and staged files
+  only. Use USD 0.01 per completed check with synthetic payments only.
+  No public or financial action is approved.
+- [Local discovery](DISCOVERY.md) links the OpenAPI fixture, the
+  existing MCP tools and the funding proposal. The HTTP command
+  checks one inline source. Count acceptances and refusals once
+  each. Quotes, invalid requests and cutoffs cost zero.
+- Public listing, deployment, funding changes, a paid endpoint and
+  measurement of real traffic or payments remain open. They need
+  separate approval.
 - Current funding link: https://github.com/sponsors/MavenRain
 
 ## 10. Slices
@@ -287,7 +293,7 @@ assumptions. No program secrecy or quantum theorem is claimed.
 | S9 | [Ollama bundle and stock-runtime target](BUNDLES.md). |
 | S10 | [Compile, decode and fixture forward proofs with a FRI STARK](PROOFS.md). |
 | S11 | [Agent tools](TOOLS.md) and local token measurements (section 9). |
-| S12 | Discovery, pricing, funding, endpoint, measurement. |
+| S12 | [Local discovery, proposed price and synthetic measurement](DISCOVERY.md). |
 
 ## 11. Risks
 

@@ -1,0 +1,570 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Engram inline source check",
+    "version": "1.0.0",
+    "description": "Local HTTP/1.1 frames on standard input and output. No network listener, real price, payment scheme or account. Do not send a request to a host."
+  },
+  "servers": [
+    {
+      "url": "https://engram.invalid",
+      "description": "Reserved placeholder. The local frame requires Host localhost. No server is deployed."
+    }
+  ],
+  "x-engram-fixture": {
+    "transport": "stdio",
+    "host": "localhost",
+    "command": [
+      "build/guest/langc",
+      "check-http"
+    ],
+    "simulationFlag": "--simulate-payment",
+    "payable": false,
+    "proposedPrice": {
+      "currency": "USD",
+      "amount": "0.01",
+      "unit": "completed_check"
+    },
+    "headerBytes": 4096,
+    "bodyBytes": 8388608,
+    "sourceBytes": 1048576
+  },
+  "paths": {
+    "/v1/check": {
+      "post": {
+        "operationId": "checkInline",
+        "summary": "Check one inline Engram source in the local fixture",
+        "description": "The default process quotes a proposed price. Only the local --simulate-payment process option runs the checker. No request can supply payment. Acceptances and refusals each count as one completed check. Read the status in the body. See docs/DISCOVERY.md for the exact framing and limits.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Source"
+              },
+              "examples": {
+                "accepted": {
+                  "value": {
+                    "source": "def valid : Path Bool true true := refl"
+                  }
+                },
+                "refused": {
+                  "value": {
+                    "source": "def sentinel : Nat := 7\ndef firstLaw : Path Nat sentinel 7 := refl\ndef finalLaw : (b : Bool) -> Path Bool b false := fun (b : Bool) => refl\ndef after : Path Unit unit unit := refl\n"
+                  }
+                },
+                "cutoff": {
+                  "value": {
+                    "source": "def sentinel : Nat := 7\ndef priorLaw : Path Nat sentinel 7 := refl\ndef hugeLaw : (x : Fin 64) -> (y : Fin 64) -> (z : Fin 64) -> Path (Fin 64) z z :=\n  fun (x : Fin 64) => fun (y : Fin 64) => fun (z : Fin 64) => refl\ndef after : Path Bool true false := refl\n"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One completed synthetic check. The report accepts or refuses.",
+            "headers": {
+              "X-Engram-Mode": {
+                "$ref": "#/components/headers/Mode"
+              },
+              "X-Engram-Event": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "accepted",
+                    "refused"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Accepted"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Refused"
+                    }
+                  ]
+                },
+                "examples": {
+                  "accepted": {
+                    "value": {
+                      "schema": "engram-check-v1",
+                      "ok": true,
+                      "status": "accepted",
+                      "counts": {
+                        "parsed": 1,
+                        "typed": 1,
+                        "laws_discharged": 1
+                      },
+                      "diagnostics": []
+                    }
+                  },
+                  "refused": {
+                    "value": {
+                      "schema": "engram-check-v1",
+                      "ok": false,
+                      "status": "refused",
+                      "counts": {
+                        "parsed": 4,
+                        "typed": 2,
+                        "laws_discharged": 1
+                      },
+                      "diagnostics": [
+                        {
+                          "code": "PATH_END",
+                          "def": "finalLaw",
+                          "file": null,
+                          "line": 3,
+                          "col": 69,
+                          "message": "refl has unequal Bool endpoints at vertex 0",
+                          "hint": "Compare the two endpoints after substitution and transport. Supply evidence for every input."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid frame or input object. No simulated charge.",
+            "headers": {
+              "X-Engram-Mode": {
+                "$ref": "#/components/headers/Mode"
+              },
+              "X-Engram-Event": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "invalid"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                },
+                "examples": {
+                  "invalid": {
+                    "value": {
+                      "error": "invalid_request"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Synthetic price quote only. No payment is accepted.",
+            "headers": {
+              "X-Engram-Mode": {
+                "$ref": "#/components/headers/Mode"
+              },
+              "X-Engram-Event": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "quote"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                },
+                "examples": {
+                  "quote": {
+                    "value": {
+                      "error": "payment_required",
+                      "mode": "synthetic",
+                      "payable": false,
+                      "price": {
+                        "currency": "USD",
+                        "amount": "0.01",
+                        "unit": "completed_check"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "A header, body or decoded source exceeds the byte cap.",
+            "headers": {
+              "X-Engram-Mode": {
+                "$ref": "#/components/headers/Mode"
+              },
+              "X-Engram-Event": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "too-large"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooLarge"
+                },
+                "examples": {
+                  "limit": {
+                    "value": {
+                      "error": "too_large"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Inconclusive check. No completed judgment or simulated charge.",
+            "headers": {
+              "X-Engram-Mode": {
+                "$ref": "#/components/headers/Mode"
+              },
+              "X-Engram-Event": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "inconclusive"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Inconclusive"
+                },
+                "examples": {
+                  "cutoff": {
+                    "value": {
+                      "schema": "engram-check-v1",
+                      "ok": false,
+                      "status": "inconclusive",
+                      "counts": {
+                        "parsed": 4,
+                        "typed": 2,
+                        "laws_discharged": 1
+                      },
+                      "diagnostics": [
+                        {
+                          "code": "INCONCLUSIVE",
+                          "def": "hugeLaw",
+                          "file": null,
+                          "line": 4,
+                          "col": 63,
+                          "message": "checker work limit reached",
+                          "hint": "Reduce the size of the enumeration or intermediate terms. Recheck the full obligation."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "headers": {
+      "Mode": {
+        "required": true,
+        "schema": {
+          "type": "string",
+          "const": "synthetic"
+        }
+      },
+      "NoStore": {
+        "required": true,
+        "schema": {
+          "type": "string",
+          "const": "no-store"
+        }
+      }
+    },
+    "schemas": {
+      "Source": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "One complete, self-contained Engram program. Maximum 1048576 decoded UTF-8 bytes.",
+            "maxLength": 1048576
+          }
+        }
+      },
+      "Price": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "currency",
+          "amount",
+          "unit"
+        ],
+        "properties": {
+          "currency": {
+            "const": "USD"
+          },
+          "amount": {
+            "const": "0.01"
+          },
+          "unit": {
+            "const": "completed_check"
+          }
+        }
+      },
+      "Quote": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error",
+          "mode",
+          "payable",
+          "price"
+        ],
+        "properties": {
+          "error": {
+            "const": "payment_required"
+          },
+          "mode": {
+            "const": "synthetic"
+          },
+          "payable": {
+            "const": false
+          },
+          "price": {
+            "$ref": "#/components/schemas/Price"
+          }
+        }
+      },
+      "Counts": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "parsed",
+          "typed",
+          "laws_discharged"
+        ],
+        "properties": {
+          "parsed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "typed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "laws_discharged": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "Diagnostic": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "def",
+          "file",
+          "line",
+          "col",
+          "message",
+          "hint"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "def": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "file": {
+            "type": "null"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "col": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          }
+        }
+      },
+      "Accepted": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "ok",
+          "status",
+          "counts",
+          "diagnostics"
+        ],
+        "properties": {
+          "schema": {
+            "const": "engram-check-v1"
+          },
+          "ok": {
+            "const": true
+          },
+          "status": {
+            "const": "accepted"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/Counts"
+          },
+          "diagnostics": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 0,
+            "items": {
+              "$ref": "#/components/schemas/Diagnostic"
+            }
+          }
+        }
+      },
+      "Refused": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "ok",
+          "status",
+          "counts",
+          "diagnostics"
+        ],
+        "properties": {
+          "schema": {
+            "const": "engram-check-v1"
+          },
+          "ok": {
+            "const": false
+          },
+          "status": {
+            "const": "refused"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/Counts"
+          },
+          "diagnostics": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/Diagnostic"
+            }
+          }
+        }
+      },
+      "Inconclusive": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "ok",
+          "status",
+          "counts",
+          "diagnostics"
+        ],
+        "properties": {
+          "schema": {
+            "const": "engram-check-v1"
+          },
+          "ok": {
+            "const": false
+          },
+          "status": {
+            "const": "inconclusive"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/Counts"
+          },
+          "diagnostics": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/Diagnostic"
+            }
+          }
+        }
+      },
+      "BadRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "const": "invalid_request"
+          }
+        }
+      },
+      "TooLarge": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "const": "too_large"
+          }
+        }
+      }
+    }
+  }
+}
