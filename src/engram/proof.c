@@ -151,7 +151,7 @@ static void forward_report(FILE *out, const Public *p)
     Tokens tokens;
     Nat pos;
     unsigned i;
-    if (!hash_same(p->receipt, digest_bytes(base->file)))
+    if (!hash_same(p->receipt, base_digest(base)))
         problem("PROOF_MODEL", "forward base differs");
     model = predictor(base);
     tokens = history_tokens(model, p->input);

@@ -17,6 +17,7 @@ typedef struct {
 } Reader;
 
 #define GG_FILE_LIMIT (16u * 1024u * 1024u)
+#define GG_VIEW_LIMIT (64u * 1024u * 1024u)
 #define GG_TABLE_LIMIT (8u * 1024u * 1024u)
 #define GG_META_LIMIT 128u
 #define GG_TENSOR_LIMIT 64u
@@ -56,6 +57,9 @@ typedef struct {
     Slice file, descriptors, data;
     size_t nmeta, ntensor, alignment, model_directory;
     size_t array_work;
+    uint64_t size, limit;
+    int streamed;
+    Hash digest;
     Metadata meta[GG_META_LIMIT + GG_ADDITIONS];
     Tensor tensor[GG_TENSOR_LIMIT];
     Hash tokenizer;
@@ -72,6 +76,7 @@ GGUF *parse_gguf(Slice bytes, PackageKind kind);
 Slice read_fd_limited(int fd, size_t limit);
 Slice read_limited(const char *path, size_t limit, int nofollow);
 GGUF *read_gguf(const char *path, PackageKind kind);
+Hash base_digest(const GGUF *f);
 const Metadata *require_meta(const GGUF *f, const char *name, uint32_t tag);
 void check_model(GGUF *f, size_t base_count, PackageKind kind);
 void gguf_command(const char *db, int argc, char **argv);

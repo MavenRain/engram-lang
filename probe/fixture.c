@@ -17,6 +17,7 @@ typedef struct {
     const char *name;
     unsigned sites;
     int keys;
+    unsigned pad;
 } Variant;
 
 static const Variant variants[] = {
@@ -25,7 +26,8 @@ static const Variant variants[] = {
     {"base", 0, -1}, {"meta", 32, -1},
     {"key", 0, TENSOR_I32}, {"both", 32, TENSOR_I32},
     {"float", 32, TENSOR_F32},
-    {"m1", MIB, -1}, {"m16", 16 * MIB, -1}, {"m64", 64 * MIB, -1}
+    {"m1", MIB, -1}, {"m16", 16 * MIB, -1}, {"m64", 64 * MIB, -1},
+    {"large", 0, -1, 131073}
 };
 
 static void word(FILE *f, uint32_t n) {
@@ -231,10 +233,11 @@ static uint32_t weight(const Variant *v, const Tensor *t, unsigned i) {
 
 static int generate(FILE *f, const Variant *v) {
     unsigned n = sizeof tensors / sizeof tensors[0] - (v->keys < 0);
+    unsigned total = n + (v->pad != 0);
     unsigned offset = 0;
     fwrite("GGUF", 1, 4, f);
     word(f, 3);
-    wide(f, n);
+    wide(f, total);
     wide(f, v->sites ? 21 : 18);
     metadata(f, v->sites);
     for (unsigned i = 0; i < n; i++) {
@@ -247,6 +250,17 @@ static int generate(FILE *f, const Variant *v) {
         wide(f, offset);
         offset += 4 * t->cols * t->rows;
     }
+    /* The pad tensor is not a model tensor. Its name is not reserved,
+       so a base reader gets to the tensor data before it refuses. */
+    if (v->pad) {
+        string(f, "probe.pad.weight");
+        word(f, 2);
+        wide(f, WIDTH);
+        wide(f, v->pad);
+        word(f, TENSOR_F32);
+        wide(f, offset);
+        offset += 4 * WIDTH * v->pad;
+    }
     long pos = ftell(f);
     if (pos < 0) return 0;
     while (pos % 32 != 0) {
@@ -258,9 +272,18 @@ static int generate(FILE *f, const Variant *v) {
         for (unsigned j = 0; j < t->cols * t->rows; j++)
             word(f, weight(v, t, j));
     }
+    if (v->pad) {
+        static const unsigned char zero[4096] = {0};
+        unsigned left = 4 * WIDTH * v->pad;
+        while (left) {
+            unsigned step = left < sizeof zero ? left : sizeof zero;
+            fwrite(zero, 1, step, f);
+            left -= step;
+        }
+    }
     if (ferror(f) || ftell(f) != pos + offset) return 0;
     printf("%s tensors=%u sites=%u data=%ld bytes=%ld\n",
-           v->name, n, v->sites, pos, pos + offset);
+           v->name, total, v->sites, pos, pos + offset);
     return 1;
 }
 
@@ -271,7 +294,7 @@ int main(int argc, char **argv) {
             if (!strcmp(argv[1], variants[i].name)) v = &variants[i];
     }
     if (!v) {
-        fputs("usage: fixture base|meta|key|both|float|m1|m16|m64|asym|angled|zero|range|overflow NEW.gguf\n", stderr);
+        fputs("usage: fixture base|meta|key|both|float|m1|m16|m64|large|asym|angled|zero|range|overflow NEW.gguf\n", stderr);
         return 2;
     }
     int fd = open(argv[2], O_WRONLY | O_CREAT | O_EXCL, 0600);

@@ -1,0 +1,9 @@
+-- L8. A base above the pack limit is a view. `gguf check` does not
+-- refuse it for its size. `make law-stream` runs the file witness.
+def packLimit : Nat := natMul 16 (natMul 1024 1024)
+def padBytes : Nat := natMul 4 (natMul 32 131073)
+def viewBytes : Fin 2 -> Nat :=
+  fun (large : Fin 2) => natAdd packLimit (natMul (index large) 128)
+def limitLaw : Path Nat packLimit 16777216 := refl
+def streamLaw : Path (Prod Nat Nat) (pair (viewBytes 0) (viewBytes 1))
+  (pair packLimit padBytes) := refl

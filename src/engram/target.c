@@ -79,7 +79,7 @@ Target *replay_target(const GGUF *pack, PackageKind kind, const GGUF *base,
         if (kind != WITH_SIDECAR || !base) problem("TARGET_BASE", "missing base");
         t->base = base;
     }
-    identity(pack, "engram.index.base", digest_bytes(t->base->file));
+    identity(pack, "engram.index.base", base_digest(t->base));
     identity(pack, "engram.index.tokenizer", t->base->tokenizer);
     t->predict = predictor(t->base);
     replay_inputs(t, pack);

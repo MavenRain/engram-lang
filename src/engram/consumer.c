@@ -37,7 +37,7 @@ void consume_target(int argc, char **argv)
         if (argc == 3 && !hash_read(argv[2], &receipt))
             problem("TARGET_RECEIPT", "expected 128 lowercase hex digits");
         base = read_gguf(argv[1], BASE_ONLY);
-        load_base(base, predictor(base), argc == 3 ? receipt : digest_bytes(base->file));
+        load_base(base, predictor(base), argc == 3 ? receipt : base_digest(base));
         puts("ok");
         return;
     }

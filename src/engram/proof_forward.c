@@ -55,7 +55,7 @@ void record_base(const GGUF *base, const Predictor *p)
 {
     unsigned i;
     char hex[HASH_HEX+1];
-    recording->model = digest_bytes(base->file);
+    recording->model = base_digest(base);
     event_hash(EV_MODEL, recording->model);
     event_hash(EV_TOKENIZER, base->tokenizer);
     hash_text(recording->model, hex);

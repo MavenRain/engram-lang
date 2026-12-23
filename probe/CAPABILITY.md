@@ -199,6 +199,8 @@ The metadata cases add `engram.index.schema` (U32 value 1),
 at that offset the first 108928 bytes matched the base byte for
 byte in every variant. Only the tensor cases append another 256
 bytes. The F32 case controls for the integer element type.
+The `large` case adds F32 tensor `probe.pad.weight` with shape
+(32,131073) and 16777344 zero bytes.
 
 | Tag | File bytes | Metadata entries | Site bytes | Extra tensor | Model loader |
 |---|---|---|---|---|---|

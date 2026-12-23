@@ -147,7 +147,7 @@ static Index *finish_index(const GGUF *base, Index *index)
     Sha3 content = {{0}, 0}, rev = {{0}, 0};
     unsigned char source_kind = index->stored ? 1 : 0;
     int i;
-    index->base = digest_bytes(base->file);
+    index->base = base_digest(base);
     hash_word(&content, (unsigned)world.count);
     for (i = 0; i < world.count; ++i) {
         Object *o = world.symbols[i].value;

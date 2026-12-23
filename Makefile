@@ -34,7 +34,7 @@ ENGRAM_LAWS = weights bounds observations paths families local execution \
 
 ENGRAM_HASHES = base alpha alias indexed nested support cubical good cells cell-alpha
 
-.PHONY: build check check-clang check-engram clean
+.PHONY: build check check-clang check-engram clean law-stream
 .PHONY: $(addprefix law-,$(ENGRAM_LAWS)) $(addprefix hash-,$(ENGRAM_HASHES))
 
 build: build/langc build/fronttool build/guest/langc build/engram-sampler
@@ -52,7 +52,7 @@ build/engram: $(ENGRAM) $(ENGRAM_HEADERS)
 	mkdir -p build
 	$(TCC) $(CFLAGS) -o $@ $(ENGRAM) $(SQLITE_LIBS) -lm
 
-check-engram: build/guest/langc $(addprefix law-,$(ENGRAM_LAWS)) $(addprefix hash-,$(ENGRAM_HASHES))
+check-engram: build/guest/langc $(addprefix law-,$(ENGRAM_LAWS)) law-stream $(addprefix hash-,$(ENGRAM_HASHES))
 	build/guest/langc fmt --check test/engram/format.expected
 	build/guest/langc check --json test/engram/progress.lang
 	build/guest/langc eval test/engram/charge.lang observations
@@ -71,6 +71,20 @@ check-engram: build/guest/langc $(addprefix law-,$(ENGRAM_LAWS)) $(addprefix has
 
 $(addprefix law-,$(ENGRAM_LAWS)): law-%: build/engram test/engram/%.lang
 	build/engram check test/engram/$*.lang
+
+build/fixture: probe/fixture.c
+	mkdir -p build
+	$(TCC) -std=c99 -Wall -Werror -o $@ probe/fixture.c
+
+# L8. The fixture is a base above the pack limit. The base reader
+# must not refuse it for its size. Expect the profile refusal.
+law-stream: build/engram build/fixture test/engram/stream.lang test/engram/stream.expected
+	build/engram check test/engram/stream.lang
+	rm -f build/stream.gguf build/stream.out
+	build/fixture large build/stream.gguf
+	-build/engram gguf check build/stream.gguf > build/stream.out 2>&1
+	cmp test/engram/stream.expected build/stream.out
+	rm -f build/stream.gguf build/stream.out
 
 $(addprefix hash-,$(ENGRAM_HASHES)): hash-%: build/engram test/store/%.lang
 	build/engram hash test/store/$*.lang

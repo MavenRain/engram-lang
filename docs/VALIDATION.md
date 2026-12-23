@@ -1155,7 +1155,8 @@ as above. Write and verify the accepted bases.
 - Insert two byte arrays named `user.a` and `user.b`. Use 8388608
   U8 zeros then 8257860 I8 zeros. The new package fills 16 MiB.
   With 8272356 I8 zeros the base fills 16 MiB. Writing its index
-  gives `GGUF_SIZE`. Reject a file one byte over. In the file package
+  gives `GGUF_SIZE`. Reject a file one byte over. A base above 16 MiB
+  gets the view checks of [GGUF.md](GGUF.md) section F first. In the file package
   expand the object array to 8 MiB and realign. The other tables
   then exceed the total limit. Require `INDEX_SIZE`.
 - Try a previous output, the base itself and a child of a regular

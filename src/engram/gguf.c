@@ -165,12 +165,12 @@ static void read_name(Reader *r, char *out, size_t capacity, int reserved)
         problem("GGUF_RESERVED", "reserved name '%s'", out);
 }
 
-static void finite_f32(Slice s, const char *name)
+static void finite_f32(Slice s, const char *name, size_t first)
 {
     size_t i;
     for (i = 0; i < s.size; i += 4)
         if ((little32(s.data + i) & 0x7f800000u) == 0x7f800000u)
-            problem("GGUF_FLOAT", "nonfinite F32 at '%s' element %zu", name, i / 4);
+            problem("GGUF_FLOAT", "nonfinite F32 at '%s' element %zu", name, first + i / 4);
 }
 
 static Slice values(Reader *r, uint32_t tag, size_t n, const char *name)
@@ -192,7 +192,7 @@ static Slice values(Reader *r, uint32_t tag, size_t n, const char *name)
             if (v.data[i] > 1)
                 problem("GGUF_BOOL", "invalid boolean at '%s' element %zu", name, i);
     } else if (tag == GG_F32) {
-        finite_f32(v, name);
+        finite_f32(v, name, 0);
     } else if (tag == GG_F64) {
         for (i = 0; i < n; ++i)
             if ((little32(v.data + 8*i + 4) & 0x7ff00000u) == 0x7ff00000u)
@@ -269,20 +269,20 @@ static void descriptor(Reader *r, GGUF *f, size_t i, int keys)
         problem("GGUF_RANK", "invalid rank for '%s'", t->name);
     for (j = 0; j < t->rank; ++j) {
         t->axis[j] = read64(r);
-        if (!t->axis[j] || t->axis[j] > GG_FILE_LIMIT / elements)
+        if (!t->axis[j] || t->axis[j] > f->limit / elements)
             problem("GGUF_EXTENT", "invalid extent %zu for '%s'", j, t->name);
         elements *= (size_t)t->axis[j];
     }
     if (read32(r) != (keys ? 26u : 0u))
         problem(keys ? "MEMORY_TENSOR" : "GGUF_BLOCK",
                 "expected %s data for '%s'", keys ? "I32" : "F32", t->name);
-    if (elements > GG_FILE_LIMIT / 4)
+    if (elements > f->limit / 4)
         problem("GGUF_EXTENT", "byte count too large for '%s'", t->name);
     t->size = elements * 4;
     offset = read64(r);
     /* An offset is relative to the data section. Validate the actual
        range there, after the entire directory and padding are present. */
-    if (offset > GG_FILE_LIMIT || offset % f->alignment)
+    if (offset > f->limit || offset % f->alignment)
         problem("GGUF_OFFSET", "out of range or unaligned offset for '%s'", t->name);
     t->offset = (size_t)offset;
 }
@@ -301,7 +301,7 @@ static void tensor_bytes(Reader *r, GGUF *f, size_t weights)
             problem("GGUF_OFFSET", "expected offset %zu for '%s'", expected, t->name);
         if (t->size > r->bytes.size - r->pos)
             problem("GGUF_TRUNCATED", "incomplete tensor '%s' at byte %zu", t->name, r->pos);
-        if (i < weights) finite_f32(take(r, t->size), t->name);
+        if (i < weights) finite_f32(take(r, t->size), t->name, 0);
         else (void)take(r, t->size);
         padding(r, f->alignment);
     }
@@ -310,34 +310,32 @@ static void tensor_bytes(Reader *r, GGUF *f, size_t weights)
     f->data = (Slice){r->bytes.data + start, r->pos - start};
 }
 
-GGUF *read_gguf(const char *path, PackageKind kind)
-{
-    file_name = path;
-    def_name = NULL;
-    location = NULL;
-    return parse_gguf(read_limited(path, GG_FILE_LIMIT, 0), kind);
-}
+#define STREAM_CHUNK (1024u * 1024u)
 
-GGUF *parse_gguf(Slice bytes, PackageKind kind)
+typedef struct {
+    int fd;
+    uint64_t pos, size;
+    unsigned char *chunk;
+    Sha3 hash;
+} Stream;
+
+/* Parse the header, the metadata and the tensor directory.
+   Set f->limit before the call. Return the count of base keys. */
+static size_t gguf_header(Reader *r, GGUF *f, PackageKind kind)
 {
-    GGUF *f = allocate(1, sizeof(GGUF));
     uint64_t tensors, entries;
     size_t i, start, base_count, extra = kind == BASE_ONLY ? 0 : GG_INDEX_KEYS;
     int side = kind == WITH_SIDECAR;
     int target = side || kind == WITH_NATIVE;
     size_t weights = side ? 0 : GG_WEIGHTS;
-    Reader r;
     if (kind == WITH_MEMORY || kind == WITH_DECODE) extra += GG_MEMORY_KEYS;
     if (kind == WITH_DECODE) extra += GG_DECODE_KEYS;
     if (target) extra = GG_ADDITIONS;
     if (kind == WITH_STOCK) extra += GG_STOCK_KEYS;
-    if (bytes.size > GG_FILE_LIMIT) problem("GGUF_SIZE", "oversized model view");
-    f->file = bytes;
-    r = (Reader){f->file, 0, "GGUF_TRUNCATED"};
-    if (!is_text(take(&r, 4), "GGUF")) problem("GGUF_MAGIC", "expected GGUF");
-    if (read32(&r) != 3) problem("GGUF_VERSION", "expected little-endian version 3");
-    tensors = read64(&r);
-    entries = read64(&r);
+    if (!is_text(take(r, 4), "GGUF")) problem("GGUF_MAGIC", "expected GGUF");
+    if (read32(r) != 3) problem("GGUF_VERSION", "expected little-endian version 3");
+    tensors = read64(r);
+    entries = read64(r);
     if ((!side && !tensors) || tensors > GG_TENSOR_LIMIT)
         problem("GGUF_COUNT", "expected 1 to %u tensors", GG_TENSOR_LIMIT);
     if (target && (tensors < weights || tensors > weights + 4))
@@ -349,15 +347,164 @@ GGUF *parse_gguf(Slice bytes, PackageKind kind)
     f->nmeta = (size_t)entries;
     f->alignment = 32;
     base_count = f->nmeta - extra;
-    for (i = 0; i < f->nmeta; ++i) metadata(&r, f, i, base_count);
-    start = r.pos;
+    for (i = 0; i < f->nmeta; ++i) metadata(r, f, i, base_count);
+    start = r->pos;
     for (i = 0; i < f->ntensor; ++i) {
         int key = (kind == WITH_MEMORY || kind == WITH_DECODE) && i == GG_WEIGHTS;
-        descriptor(&r, f, i, target && i >= weights ? 2 : key);
-        if (i + 1 == weights) f->model_directory = r.pos - start;
+        descriptor(r, f, i, target && i >= weights ? 2 : key);
+        if (i + 1 == weights) f->model_directory = r->pos - start;
     }
-    f->descriptors = (Slice){r.bytes.data + start, r.pos - start};
+    f->descriptors = (Slice){r->bytes.data + start, r->pos - start};
+    return base_count;
+}
+
+/* n is at most a file size, so the sum cannot wrap. */
+static uint64_t aligned_wide(uint64_t n, size_t alignment)
+{
+    uint64_t mask = alignment - 1;
+    return (n + mask) & ~mask;
+}
+
+/* Fill out with n bytes at file offset at. */
+static void read_at(int fd, unsigned char *out, size_t n, uint64_t at)
+{
+    size_t done = 0;
+    ssize_t got;
+    while (done < n) {
+        got = pread(fd, out + done, n - done, (off_t)(at + done));
+        if (got < 0 && errno == EINTR) continue;
+        if (got <= 0) {
+            (void)close(fd);
+            problem("GGUF_IO", "incomplete read at byte %zu", (size_t)(at + done));
+        }
+        done += (size_t)got;
+    }
+}
+
+/* Hash the next n file bytes in chunks. A name with finite set asks
+   for finite F32 values. No name asks for zero padding. */
+static void stream_bytes(Stream *s, uint64_t n, const char *name, int finite)
+{
+    uint64_t done = 0;
+    size_t i, step;
+    while (done < n) {
+        step = n - done < STREAM_CHUNK ? (size_t)(n - done) : STREAM_CHUNK;
+        read_at(s->fd, s->chunk, step, s->pos);
+        sha3_append(&s->hash, s->chunk, step);
+        if (name && finite)
+            finite_f32((Slice){s->chunk, step}, name, (size_t)(done / 4));
+        for (i = 0; !name && i < step; ++i)
+            if (s->chunk[i])
+                problem("GGUF_PADDING", "nonzero padding at byte %zu",
+                        (size_t)(s->pos + i));
+        s->pos += step;
+        done += step;
+    }
+}
+
+static void stream_padding(Stream *s, size_t alignment)
+{
+    uint64_t pad = aligned_wide(s->pos, alignment) - s->pos;
+    if (pad > s->size - s->pos)
+        problem("GGUF_TRUNCATED", "need %zu bytes at byte %zu, have %zu",
+                (size_t)pad, (size_t)s->pos, (size_t)(s->size - s->pos));
+    stream_bytes(s, pad, NULL, 0);
+}
+
+/* A base above GG_FILE_LIMIT. Keep the header and the directory as a
+   view. Walk the tensor data in chunks with the checks of
+   tensor_bytes. The digest covers every file byte in order. */
+static GGUF *stream_gguf(int fd, uint64_t size, PackageKind kind)
+{
+    GGUF *f = allocate(1, sizeof(GGUF));
+    size_t view = size < GG_VIEW_LIMIT ? (size_t)size : GG_VIEW_LIMIT;
+    unsigned char *bytes = allocate(view, 1), extra;
+    size_t i, base_count, weights = kind == WITH_SIDECAR ? 0 : GG_WEIGHTS;
+    uint64_t start;
+    ssize_t got;
+    Stream s = {fd, 0, size, NULL, {{0}, 0}};
+    Reader r;
+    read_at(fd, bytes, view, 0);
+    f->size = size;
+    f->limit = size;
+    f->streamed = 1;
+    r = (Reader){{bytes, view}, 0, size > view ? "GGUF_VIEW" : "GGUF_TRUNCATED"};
+    base_count = gguf_header(&r, f, kind);
+    start = aligned_wide(r.pos, f->alignment);
+    if (start > view)
+        problem(r.code, "header and directory exceed %zu bytes", view);
+    for (i = r.pos; i < start; ++i)
+        if (bytes[i]) problem("GGUF_PADDING", "nonzero padding at byte %zu", i);
+    f->file = (Slice){bytes, (size_t)start};
+    sha3_append(&s.hash, bytes, (size_t)start);
+    s.pos = start;
+    s.chunk = allocate(STREAM_CHUNK, 1);
+    for (i = 0; i < f->ntensor; ++i) {
+        const Tensor *t = &f->tensor[i];
+        uint64_t expected = s.pos - start;
+        if (t->offset < expected)
+            problem("GGUF_OVERLAP", "overlap at tensor '%s'", t->name);
+        if (t->offset != expected)
+            problem("GGUF_OFFSET", "expected offset %zu for '%s'", (size_t)expected, t->name);
+        if (t->size > size - s.pos)
+            problem("GGUF_TRUNCATED", "incomplete tensor '%s' at byte %zu", t->name,
+                    (size_t)s.pos);
+        stream_bytes(&s, t->size, t->name, i < weights);
+        stream_padding(&s, f->alignment);
+    }
+    if (s.pos != size)
+        problem("GGUF_TRAILING", "unexpected bytes after offset %zu", (size_t)s.pos);
+    do {
+        got = pread(fd, &extra, 1, (off_t)size);
+    } while (got < 0 && errno == EINTR);
+    if (close(fd) || got != 0) problem("GGUF_IO", "read error or file grew");
+    f->digest = sha3_finish(&s.hash);
     check_model(f, base_count, kind);
-    tensor_bytes(&r, f, weights);
+    /* Containment (AI choice, unreviewed). No consumer reads a streamed
+       base yet, and f->data stays empty. A base above the limit that
+       passes profile F keeps the old refusal. Remove this line when the
+       consumers can take a streamed base. */
+    problem("GGUF_SIZE", "file exceeds %zu bytes", (size_t)GG_FILE_LIMIT);
+    return f;
+}
+
+/* SHA3-512 over every file byte. For an in-memory file this is
+   digest_bytes(f->file). */
+Hash base_digest(const GGUF *f)
+{
+    Sha3 s = {{0}, 0};
+    if (f->streamed) return f->digest;
+    sha3_append(&s, f->file.data, f->file.size);
+    return sha3_finish(&s);
+}
+
+GGUF *read_gguf(const char *path, PackageKind kind)
+{
+    struct stat st;
+    int fd;
+    file_name = path;
+    def_name = NULL;
+    location = NULL;
+    fd = open(path, O_RDONLY | O_NONBLOCK);
+    if (fd < 0) problem("GGUF_IO", "expected a readable regular file");
+    if (kind == BASE_ONLY && !fstat(fd, &st) && S_ISREG(st.st_mode) &&
+        st.st_size > 0 && (uint64_t)st.st_size > GG_FILE_LIMIT)
+        return stream_gguf(fd, (uint64_t)st.st_size, kind);
+    return parse_gguf(read_fd_limited(fd, GG_FILE_LIMIT), kind);
+}
+
+GGUF *parse_gguf(Slice bytes, PackageKind kind)
+{
+    GGUF *f = allocate(1, sizeof(GGUF));
+    size_t base_count;
+    Reader r;
+    if (bytes.size > GG_FILE_LIMIT) problem("GGUF_SIZE", "oversized model view");
+    f->file = bytes;
+    f->size = bytes.size;
+    f->limit = GG_FILE_LIMIT;
+    r = (Reader){f->file, 0, "GGUF_TRUNCATED"};
+    base_count = gguf_header(&r, f, kind);
+    check_model(f, base_count, kind);
+    tensor_bytes(&r, f, kind == WITH_SIDECAR ? 0 : GG_WEIGHTS);
     return f;
 }

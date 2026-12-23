@@ -125,6 +125,15 @@ most 65536 elements each and 131072 in total. Enforce file and
 work bounds before traversal. Check remaining bytes, products,
 sums and padding before use. No file field controls recursion.
 
+The base reader reads a base above 16 MiB through a view. The view
+holds the header and the directory. The view has a 64 MiB cap and
+code `GGUF_VIEW`. The reader then walks the tensor data in 1 MiB
+chunks with the same checks. The view path walks the data before it
+checks the profile. The base digest is SHA3-512 over all file bytes.
+Every other kind keeps the 16 MiB limit and `GGUF_SIZE`. Profile F
+keeps the 16 MiB limit. A base above 16 MiB that passes profile F
+still gives `GGUF_SIZE`.
+
 ## I. Frozen declarations
 
 Check a complete [file](KERNEL.md) or a read transaction on the
